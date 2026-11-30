@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SpaBase Spec</title>
+<style>
+/* Layout: iOS Settings-style — transl. top bar, sticky TOC rail, inset document column.
+   Palette: Apple semantic (systemBlue accent, grouped greys). Type: SF system stack. */
+:root{
+  --bg:#f2f2f7; --bg2:#ffffff; --card:#ffffff; --elev:#ffffff;
+  --label:#1c1c1e; --label2:#3c3c4399; --label3:#3c3c434d;
+  --sep:#c6c6c880; --sep-strong:#c6c6c8;
+  --accent:#007aff; --accent-soft:#007aff14;
+  --green:#34c759; --amber:#ff9f0a; --red:#ff3b30; --grey:#8e8e93;
+  --bar:#f2f2f7cc; --radius:14px; --radius-sm:10px;
+  --mono:ui-monospace,"SF Mono",Menlo,Monaco,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#000000; --bg2:#1c1c1e; --card:#1c1c1e; --elev:#2c2c2e;
+  --label:#ffffff; --label2:#ebebf599; --label3:#ebebf54d;
+  --sep:#54545899; --sep-strong:#545458;
+  --accent:#0a84ff; --accent-soft:#0a84ff26;
+  --green:#30d158; --amber:#ff9f0a; --red:#ff453a; --grey:#8e8e93;
+  --bar:#1c1c1ecc; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#000000; --bg2:#1c1c1e; --card:#1c1c1e; --elev:#2c2c2e;
+  --label:#ffffff; --label2:#ebebf599; --label3:#ebebf54d;
+  --sep:#54545899; --sep-strong:#545458;
+  --accent:#0a84ff; --accent-soft:#0a84ff26;
+  --green:#30d158; --amber:#ff9f0a; --red:#ff453a; --grey:#8e8e93;
+  --bar:#1c1c1ecc; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--label);font-family:var(--sans);
+  font-size:16px;line-height:1.55;letter-spacing:-0.01em;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;
+  background:var(--bar);backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:0.5px solid var(--sep-strong);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));}
+.topbar-in{max-width:1180px;margin:0 auto;height:52px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-0.02em}
+.brand .dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(145deg,var(--accent),#5e5ce6);
+  display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.brand small{color:var(--label2);font-weight:400;font-size:14px}
+.spacer{flex:1}
+.vpill{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+  padding:3px 9px;border-radius:999px;letter-spacing:0}
+.tbtn{appearance:none;border:0.5px solid var(--sep-strong);background:var(--card);color:var(--label);
+  width:34px;height:34px;border-radius:9px;font-size:15px;cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;transition:transform .12s}
+.tbtn:active{transform:scale(.92)}
+
+/* shell */
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:264px minmax(0,1fr);gap:28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px 64px;}
+
+/* toc */
+.rail{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow-y:auto;
+  padding:4px 2px 24px}
+.rail .cap{font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--label2);padding:4px 10px 8px}
+.toc-list,.toc-sub{list-style:none;margin:0;padding:0}
+.toc-list>li{margin-bottom:1px}
+.toc-top{display:block;padding:6px 10px;border-radius:8px;color:var(--label);font-size:14px;
+  font-weight:500;text-decoration:none;letter-spacing:-0.01em}
+.toc-top:hover{background:var(--accent-soft)}
+.toc-top.active{background:var(--accent);color:#fff}
+.toc-sub{margin:2px 0 8px 10px;border-left:1.5px solid var(--sep)}
+.toc-sub li a{display:block;padding:4px 10px;color:var(--label2);font-size:13px;text-decoration:none;
+  border-radius:6px;line-height:1.35}
+.toc-sub li a:hover{color:var(--accent)}
+.toc-sub li a.active{color:var(--accent);font-weight:600}
+
+/* document */
+.doc{min-width:0}
+.hero{background:var(--card);border-radius:20px;padding:30px 30px 26px;margin-bottom:26px;
+  border:0.5px solid var(--sep);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.hero h1{font-size:30px;line-height:1.18;font-weight:700;letter-spacing:-0.03em;margin:0 0 14px;
+  text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-size:13px;font-weight:500;padding:5px 11px;border-radius:999px;background:var(--bg);
+  color:var(--label2);border:0.5px solid var(--sep)}
+.chip b{color:var(--label);font-weight:600}
+.chip.status{background:#ff9f0a1f;color:var(--amber);border-color:#ff9f0a33;font-weight:600}
+
+/* typographic blocks */
+.doc h2{font-size:23px;font-weight:700;letter-spacing:-0.025em;margin:44px 0 6px;padding-top:14px;
+  border-top:0.5px solid var(--sep);text-wrap:balance}
+.doc h2:first-of-type{border-top:0;margin-top:8px}
+.doc h3{font-size:19px;font-weight:650;letter-spacing:-0.02em;margin:30px 0 4px;color:var(--label)}
+.doc h4{font-size:16px;font-weight:600;letter-spacing:-0.01em;margin:22px 0 2px;color:var(--label2)}
+.doc h5,.doc h6{font-size:14px;font-weight:600;margin:16px 0 2px;color:var(--label2)}
+.doc p{margin:10px 0;color:var(--label)}
+.doc a{color:var(--accent);text-decoration:none}
+.doc a:hover{text-decoration:underline}
+.doc strong{font-weight:650}
+.doc code{font-family:var(--mono);font-size:0.86em;background:var(--bg);color:var(--label);
+  padding:0.12em 0.42em;border-radius:6px;border:0.5px solid var(--sep)}
+.doc hr{border:0;border-top:0.5px solid var(--sep);margin:34px 0}
+.doc del{color:var(--label3)}
+
+.doc ul,.doc ol{margin:10px 0;padding-left:26px}
+.doc li{margin:5px 0}
+.doc ul{list-style:none;padding-left:4px}
+.doc ul li{position:relative;padding-left:20px}
+.doc ul li::before{content:"";position:absolute;left:4px;top:0.72em;width:5px;height:5px;
+  border-radius:50%;background:var(--accent)}
+.doc ol{padding-left:22px}
+.doc ol li::marker{color:var(--accent);font-weight:600}
+/* checklist */
+.doc ul.checklist{padding-left:2px}
+.doc ul.checklist li::before{display:none}
+.doc li.task{list-style:none;padding-left:0;display:flex;gap:9px;align-items:flex-start}
+.cbx{flex:0 0 auto;width:19px;height:19px;border-radius:6px;margin-top:1px;display:inline-flex;
+  align-items:center;justify-content:center;font-size:12px;font-weight:700;
+  border:1.5px solid var(--sep-strong);color:#fff}
+.cbx.on{background:var(--green);border-color:var(--green)}
+.cbx.off{background:transparent}
+
+/* blockquote — iOS callout */
+blockquote{margin:16px 0;padding:14px 16px;background:var(--accent-soft);
+  border-radius:var(--radius-sm);border:0.5px solid var(--accent-soft)}
+blockquote>:first-child{margin-top:0}
+blockquote>:last-child{margin-bottom:0}
+blockquote p{color:var(--label);font-size:15px}
+
+/* code block */
+pre{margin:16px 0;padding:16px 18px;background:var(--bg2);border:0.5px solid var(--sep);
+  border-radius:var(--radius);overflow-x:auto;line-height:1.5}
+pre code{font-family:var(--mono);font-size:13px;background:none;border:0;padding:0;color:var(--label)}
+
+/* tables — grouped inset card */
+.table-wrap{margin:16px 0;overflow-x:auto;background:var(--card);border:0.5px solid var(--sep);
+  border-radius:var(--radius);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:min(100%,560px)}
+thead th{text-align:left;font-weight:600;font-size:12px;letter-spacing:0.02em;text-transform:uppercase;
+  color:var(--label2);padding:11px 14px;background:var(--bg2);border-bottom:0.5px solid var(--sep-strong);
+  white-space:nowrap}
+tbody td{padding:11px 14px;border-bottom:0.5px solid var(--sep);vertical-align:top;color:var(--label)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--accent-soft)}
+td code,th code{white-space:nowrap}
+
+footer{max-width:1180px;margin:0 auto;padding:30px 16px 50px;color:var(--label2);font-size:13px;
+  text-align:center;border-top:0.5px solid var(--sep)}
+
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:0}
+  .rail{position:static;max-height:none;overflow:visible;margin-bottom:8px;
+    background:var(--card);border:0.5px solid var(--sep);border-radius:var(--radius);padding:10px}
+  .rail details{margin:0}
+  .rail summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;padding:4px 6px;
+    display:flex;align-items:center;gap:8px}
+  .rail summary::-webkit-details-marker{display:none}
+  .rail summary::before{content:"☰";color:var(--accent)}
+  .hero{padding:24px 20px}
+  .hero h1{font-size:25px}
+  .doc h2{font-size:21px}
+}
+@media (min-width:861px){.rail summary{display:none}.rail details{display:block}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <span class="brand"><span class="dot">S</span>SpaBase <small>Specification</small></span>
+  <span class="spacer"></span>
+  <span class="vpill">v3.9</span>
+  <button class="tbtn" id="themeBtn" aria-label="Đổi giao diện sáng/tối" title="Sáng / Tối">◐</button>
+</div></div>
+
+<div class="shell">
+  <nav class="rail" aria-label="Mục lục">
+    <details open>
+      <summary>Mục lục</summary>
+      <div class="cap">Mục lục</div>
+      <ul class="toc-list"><li><a class="toc-top" href="#1-t-ng-quan">1. Tổng quan</a><ul class="toc-sub"><li><a href="#1-1-m-c-ch">1.1. Mục đích</a></li><li><a href="#1-2-i-t-ng-ng-i-d-ng">1.2. Đối tượng người dùng</a></li><li><a href="#1-3-m-c-ti-u-kinh-doanh">1.3. Mục tiêu kinh doanh</a></li><li><a href="#1-4-ph-m-vi">1.4. Phạm vi</a></li></ul></li><li><a class="toc-top" href="#2-y-u-c-u-ch-c-n-ng">2. Yêu cầu chức năng</a><ul class="toc-sub"><li><a href="#2-1-user-roles">2.1. User roles</a></li><li><a href="#2-2-danh-s-ch-t-nh-n-ng-moscow">2.2. Danh sách tính năng (MoSCoW)</a></li><li><a href="#2-3-chi-ti-t-t-nh-n-ng-c-t-l-i">2.3. Chi tiết tính năng cốt lõi</a></li></ul></li><li><a class="toc-top" href="#3-y-u-c-u-phi-ch-c-n-ng">3. Yêu cầu phi chức năng</a><ul class="toc-sub"><li><a href="#3-1-performance">3.1. Performance</a></li><li><a href="#3-2-offline-tin-c-y">3.2. Offline &amp; độ tin cậy</a></li><li><a href="#3-3-security-ph-n-quy-n">3.3. Security &amp; phân quyền</a></li><li><a href="#3-4-compatibility-platform">3.4. Compatibility (Platform)</a></li><li><a href="#3-5-tu-n-th-ph-p-l">3.5. Tuân thủ &amp; pháp lý</a></li><li><a href="#3-6-ng-n-ng">3.6. Ngôn ngữ</a></li></ul></li><li><a class="toc-top" href="#4-giao-di-n-thi-t-b">4. Giao diện &amp; thiết bị</a><ul class="toc-sub"><li><a href="#4-0-quy-t-c-ux-chung">4.0. Quy tắc UX chung</a></li><li><a href="#4-1-ng-d-ng-m-n-h-nh">4.1. Ứng dụng / màn hình</a></li><li><a href="#4-2-user-flow-ch-nh-1-l-t-kh-ch">4.2. User flow chính (1 lượt khách)</a></li><li><a href="#4-3-design-reference">4.3. Design reference</a></li></ul></li><li><a class="toc-top" href="#5-d-li-u">5. Dữ liệu</a><ul class="toc-sub"><li><a href="#5-1-entity-ch-nh">5.1. Entity chính</a></li><li><a href="#5-2-data-flow">5.2. Data flow</a></li><li><a href="#5-3-data-retention">5.3. Data retention</a></li></ul></li><li><a class="toc-top" href="#6-t-ch-h-p">6. Tích hợp</a></li><li><a class="toc-top" href="#7-platform-mong-mu-n">7. Platform mong muốn</a></li><li><a class="toc-top" href="#8-k-ho-ch-phase-xu-t-po-tech-lead-i-u-ch-nh">8. Kế hoạch phase (đề xuất — PO/Tech Lead điều chỉnh)</a><ul class="toc-sub"><li><a href="#phase-1-mvp-3-chi-nh-nh">Phase 1 — MVP (3 chi nhánh)</a></li><li><a href="#phase-2-chu-n-h-a-v-n-h-nh-gi-kh-ch">Phase 2 — Chuẩn hóa vận hành &amp; giữ khách</a></li><li><a href="#saas-ch-y-song-song-phase-1-2">SaaS — Chạy song song Phase 1–2</a></li><li><a href="#phase-3-d-li-u-t-i-u">Phase 3 — Dữ liệu &amp; tối ưu</a></li></ul></li><li><a class="toc-top" href="#9-r-i-ro-gi-nh">9. Rủi ro &amp; giả định</a><ul class="toc-sub"><li><a href="#9-1-r-i-ro">9.1. Rủi ro</a></li><li><a href="#9-2-gi-nh-c-n-kh-ch-confirm">9.2. Giả định (cần khách confirm)</a></li><li><a href="#9-3-ph-thu-c">9.3. Phụ thuộc</a></li></ul></li><li><a class="toc-top" href="#10-open-questions-ch-a-ch-t">10. Open questions (chưa chốt)</a><ul class="toc-sub"><li><a href="#ch-t-v1-1">Đã chốt (v1.1)</a></li><li><a href="#ch-t-v2-4">Đã chốt (v2.4)</a></li><li><a href="#ch-t-v2-5">Đã chốt (v2.5)</a></li></ul></li><li><a class="toc-top" href="#11-saas-multi-tenant-f34-f39">11. SaaS Multi-tenant (F34–F39)</a><ul class="toc-sub"><li><a href="#11-1-ki-n-tr-c-multi-tenant">11.1. Kiến trúc multi-tenant</a></li><li><a href="#11-2-g-i-d-ch-v-entitlement">11.2. Gói dịch vụ &amp; Entitlement</a></li><li><a href="#11-3-provisioning-c-p-ph-t-tenant">11.3. Provisioning (cấp phát tenant)</a></li><li><a href="#11-4-tenant-lifecycle">11.4. Tenant lifecycle</a></li><li><a href="#11-5-platform-admin-features">11.5. Platform Admin features</a></li><li><a href="#11-6-migration-stages">11.6. Migration stages</a></li><li><a href="#11-7-c-u-h-nh-ng-theo-tenant-f40-f43">11.7. Cấu hình động theo tenant (F40–F43)</a></li><li><a href="#11-8-nguy-n-t-c-on-off-xuy-n-su-t">11.8. Nguyên tắc on/off xuyên suốt</a></li></ul></li><li><a class="toc-top" href="#12-glossary">12. Glossary</a></li><li><a class="toc-top" href="#13-changelog">13. Changelog</a></li></ul>
+    </details>
+  </nav>
+  <main class="doc" id="doc">
+<h1 id="chu-i-spa-ch-m-s-c-non-invasive-n-n-t-ng-v-n-h-nh-app-first-ai-specification" class="h1">Chuỗi Spa Chăm sóc (Non-invasive) — Nền tảng vận hành App-first + AI — Specification</h1>
+<p><strong>Version:</strong> 3.9 <strong>Ngày:</strong> 2026-11-13 <strong>BA:</strong> AI agent (Claude) <strong>Status:</strong> 🟡 Chờ khách confirm</p>
+<blockquote><p><strong>Nguồn tham chiếu:</strong> <code>30shine-research.md</code>, <code>30shine-architecture.md</code>, <code>zema-analysis.md</code>, <code>thi-truong-tham-my-tphcm-2020-2026.md</code> (cùng thư mục). Tinh thần thiết kế: học "operations-as-software" của 30Shine, điều chỉnh cho đặc thù spa nữ/chăm sóc (dịch vụ dài, đa nguồn lực) theo <code>zema-analysis.md</code>.</p></blockquote>
+<hr>
+<h2 id="1-t-ng-quan" class="h2">1. Tổng quan</h2>
+<h3 id="1-1-m-c-ch" class="h3">1.1. Mục đích</h3>
+<p>Xây dựng <strong>nền tảng SaaS</strong> vận hành cho <strong>chuỗi spa chăm sóc không xâm lấn (non-invasive) vừa và nhỏ</strong>, trong đó <strong>công nghệ (mobile app + AI + hệ thống) đảm nhận toàn bộ tầng vận hành — quản trị</strong>, và <strong>con người tập trung vào nghiệp vụ cốt lõi</strong> (telesale/tư vấn, KTV thực hiện dịch vụ, lễ tân tiếp đón) — <strong>giảm thiểu tối đa nhân sự gián tiếp</strong> (kế toán, điều phối, kiểm kho thủ công) nhờ tự động hóa.</p>
+<p><strong>Mô hình SaaS:</strong> mỗi chuỗi spa = 1 tenant, dùng chung 1 codebase/deployment, dữ liệu cô lập. Spa đăng ký → nhận ngay nền tảng sẵn sàng, không cần cài đặt/triển khai riêng. Áp dụng mô hình schema-per-tenant, subdomain routing, gói dịch vụ + entitlement.</p>
+<p><strong>Triết lý mobile-first:</strong> ở chi nhánh, <strong>giảm thiểu tối đa sử dụng máy desktop</strong> — nhân viên (KTV, lễ tân, tư vấn viên, telesale) <strong>dùng điện thoại là hoạt động được</strong>. PC chi nhánh chỉ đóng vai node đồng bộ offline + hub in ấn (chạy ngầm, ít tương tác). Ở văn phòng HQ thì dùng desktop (web admin) hoặc app đều được.</p>
+<p>Mục tiêu không phải "làm app đặt lịch cho đẹp", mà là số hóa đúng 3 chỗ ngành spa Việt đang bỏ ngỏ (theo research): <strong>lập lịch đa dịch vụ/đa nguồn lực · số hóa know-how của thợ · quản trị thu nhập thợ + giữ khách bằng dữ liệu</strong>.</p>
+<h3 id="1-2-i-t-ng-ng-i-d-ng" class="h3">1.2. Đối tượng người dùng</h3>
+<ul>
+<li><strong>Primary:</strong> Khách nữ đi spa chăm sóc (massage, chăm sóc da, gội dưỡng...), tần suất 1–2 lần/tháng, quen dùng smartphone.</li>
+<li><strong>Secondary:</strong> Nhân sự vận hành chuỗi (KTV, lễ tân, quản lý chi nhánh, telesale/tư vấn, admin/sếp HQ).</li>
+</ul>
+<h3 id="1-3-m-c-ti-u-kinh-doanh" class="h3">1.3. Mục tiêu kinh doanh</h3>
+<ul>
+<li>Vận hành chuỗi <strong>không phụ thuộc "thợ ruột"</strong> — khách thuộc về hệ thống, không thuộc về cá nhân thợ.</li>
+<li><strong>Lấp đầy công suất</strong> (phòng/giường/thợ là tài sản cố định) và <strong>tăng tỉ lệ khách quay lại</strong> (benchmark ngành ~50%, mục tiêu hướng tới mức cao hơn nhờ dữ liệu + chăm sóc chu kỳ).</li>
+<li>Chuẩn hóa trải nghiệm đồng nhất để <strong>nhân bản nhanh mà không rớt chất lượng</strong> khi mở thêm chi nhánh.</li>
+<li>Thu gọn chi phí nhân sự gián tiếp: tự động hóa tối đa các khâu quản trị (điều phối, kiểm kho, đối soát, nhắc lịch, phân tích), con người tập trung vào nghiệp vụ trực tiếp (phục vụ khách, tư vấn, bán hàng).</li>
+</ul>
+<blockquote><p><strong>Lưu ý thẳng thắn (từ research):</strong> công nghệ <strong>không tự cứu biên lợi nhuận</strong> — chi phí lõi (lương KTV + mặt bằng) vẫn còn. Giá trị của nền tảng là <strong>scale + giữ khách + chuẩn hóa</strong>, không phải "cắt người để lời".</p></blockquote>
+<h3 id="1-4-ph-m-vi" class="h3">1.4. Phạm vi</h3>
+<p><strong>In-scope (Phase 1 — xem mục 8):</strong></p>
+<ul>
+<li><strong>1 app duy nhất cho nhân viên</strong> (phân quyền theo role): KTV, lễ tân, tư vấn viên, telesale, QL — tất cả dùng chung 1 app trên điện thoại, mỗi role thấy màn hình/chức năng khác nhau.</li>
+<li>App khách riêng (đặt lịch, hồ sơ, gói liệu trình, ví trả trước, nhắc lịch).</li>
+<li>Web admin (HQ + chi nhánh) cho báo cáo &amp; cấu hình — truy cập từ browser, phân quyền theo role + chi nhánh.</li>
+<li>Smart Booking đa dịch vụ/đa nguồn lực · Customer-360 + Beauty Profile · HRM/hoa hồng · POS · Tồn kho cơ bản.</li>
+<li>Tích hợp <strong>hóa đơn điện tử</strong> + <strong>API đẩy dữ liệu sang phần mềm kế toán bên thứ 3</strong>.</li>
+<li><strong>Mô hình SaaS multi-tenant</strong> (F34–F39): cô lập dữ liệu, tenant provisioning, gói dịch vụ + entitlement, platform admin, subdomain routing.</li>
+</ul>
+<p><strong>Out-of-scope (KHÔNG làm — hoặc để sau):</strong></p>
+<ul>
+<li>❌ <strong>Phần mềm kế toán</strong> (dùng phần mềm bên thứ 3, chỉ nối API).</li>
+<li>❌ Mọi <strong>dịch vụ xâm lấn / y khoa</strong> (tiêm, laser y khoa, phẫu thuật) — ngoài phân khúc, vướng Luật KCB 2023.</li>
+<li>❌ Phần mềm desktop cài trên Windows (chỉ app mobile + web).</li>
+<li>⏭️ AI vision nâng cao (tư vấn kiểu/màu bằng ảnh), recommendation nâng cao, demand forecast sâu — <strong>xếp Phase 3</strong>, không làm trước.</li>
+<li>⏭️ Nhượng quyền, đa quốc gia, retail/e-commerce — sau.</li>
+</ul>
+<hr>
+<h2 id="2-y-u-c-u-ch-c-n-ng" class="h2">2. Yêu cầu chức năng</h2>
+<h3 id="2-1-user-roles" class="h3">2.1. User roles</h3>
+<blockquote><p><strong>Nguyên tắc:</strong> tất cả bộ phận làm việc trên <strong>1 nền tảng duy nhất</strong>, phân quyền theo role. Không dùng thêm phần mềm nào khác (ngoại trừ kế toán — tích hợp qua API).</p></blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>Role</th><th>Bộ phận</th><th>Quyền hạn</th><th>Thiết bị</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td>Guest</td><td>—</td><td>Xem dịch vụ, bảng giá, đặt lịch thử</td><td>App/Web</td><td>Chưa đăng ký</td></tr>
+<tr><td><strong>Khách</strong></td><td>—</td><td>Đặt lịch (cross-branch), xem hồ sơ/ảnh, gói liệu trình, ví, đánh giá</td><td>App điện thoại</td><td>Người dùng chính</td></tr>
+<tr><td><strong>Marketing</strong></td><td>Marketing</td><td>Tạo/quản lý campaign, voucher/khuyến mãi, referral, broadcast, phân khúc khách, tracking ROI</td><td>Web admin</td><td><strong>Active từ Phase 2</strong> — Phase 1 provisioning role nhưng chưa có feature marketing (F25/F29/F30 đều Phase 2)</td></tr>
+<tr><td><strong>Telesale</strong></td><td>Telesale</td><td>Pipeline lead, gọi/nhắn, log cuộc gọi, follow-up, chuyển lead→booking</td><td>App / Web</td><td>Tách khỏi tư vấn viên</td></tr>
+<tr><td><strong>Tư vấn viên</strong></td><td>Tư vấn</td><td>Xem Beauty Profile, AI soi da, đề xuất liệu trình/gói, chốt order trực tiếp</td><td>App / Tablet</td><td>Tách khỏi telesale — tư vấn trực tiếp tại CN</td></tr>
+<tr><td><strong>Lễ tân</strong></td><td>Lễ tân</td><td>Check-in, walk-in booking, xếp hàng, POS/thu tiền, bán gói, đóng ca/đối soát, chuyển khách cho tư vấn viên</td><td><strong>Điện thoại</strong> (mặc định) + Tablet POS (trải nghiệm tối ưu nhưng không bắt buộc)</td><td>POS có responsive phone mode</td></tr>
+<tr><td><strong>KTV / Thợ</strong></td><td>Nghiệp vụ</td><td>Xem lịch &amp; khách, chụp ảnh trước/sau, ghi chú, ghi vật tư tiêu hao, checklist quy trình. <strong>Phase 1:</strong> thống kê ngày (số khách, DV đã làm). <strong>Phase 2:</strong> KPI + hoa hồng realtime (F12)</td><td>App điện thoại</td><td>Tuyến nghiệp vụ</td></tr>
+<tr><td><strong>Quản lý chi nhánh</strong></td><td>Vận hành</td><td>Xếp ca/roster, duyệt nghỉ phép, phân bổ nhân sự, báo cáo ngày, đối soát quỹ, duyệt hoàn/hủy</td><td>PC (web admin CN) + tablet</td><td></td></tr>
+<tr><td><strong>Admin / Sếp (HQ)</strong></td><td>HQ</td><td>Báo cáo toàn chuỗi, cấu hình hệ thống, master data, phân quyền, cấu hình KPI/hoa hồng/bậc thưởng</td><td>Web admin tập trung</td><td>Số lượng hạn chế, phân quyền chặt</td></tr>
+<tr><td><strong>Platform Admin</strong></td><td>SaaS (super-admin)</td><td>Quản lý tenant, gói dịch vụ, subscription, billing, impersonate tenant</td><td>Web platform admin (<code>admin.spabase.vn</code>)</td><td><strong>KHÔNG</strong> phải role của tenant — đây là người vận hành SaaS</td></tr>
+</tbody></table></div>
+<blockquote><p><strong>Phân quyền động (RBAC):</strong> vai trò trên là <strong>preset mặc định</strong>, tạo sẵn khi khởi tạo tenant. Admin tenant có thể <strong>tự tạo vai trò mới</strong> và phân quyền linh hoạt (chọn chức năng + phạm vi dữ liệu) vì mỗi chuỗi spa có tổ chức nội bộ khác nhau. Gate bằng <strong>permission key</strong> (<code>booking.view</code>, <code>pos.manage</code>, <code>hrm.config</code>...), không bao giờ bằng role name string.</p>
+<p><strong>Hai lớp phân quyền song song</strong> (SaaS): <strong>(1) Entitlement</strong> — gói dịch vụ của tenant cho phép tính năng nào (trả 402 nếu gói không có); <strong>(2) RBAC</strong> — user trong tenant có quyền thực hiện hành động nào (trả 403 nếu thiếu permission).</p>
+<p><strong>Data scope:</strong> mỗi role mang 1 phạm vi dữ liệu: <code>all</code> (toàn tenant) · <code>branch</code> (chỉ chi nhánh mình) · <code>own</code> (chỉ dữ liệu do mình tạo). Đảm bảo KTV chỉ thấy khách mình phục vụ, QL chi nhánh thấy dữ liệu chi nhánh, Admin/Sếp thấy toàn bộ.</p>
+<p><strong>Mobile-first:</strong> ở chi nhánh, <strong>tất cả role đều dùng app điện thoại</strong> là chính. PC chi nhánh chỉ là node đồng bộ + hub in ấn (chạy nền, nhân viên không cần tương tác trực tiếp). Ở HQ, Admin/Sếp dùng web admin trên desktop hoặc app đều được.</p></blockquote>
+<h3 id="2-2-danh-s-ch-t-nh-n-ng-moscow" class="h3">2.2. Danh sách tính năng (MoSCoW)</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Feature</th><th>Priority</th><th>Phase</th></tr></thead>
+<tbody>
+<tr><td>F1</td><td>Đăng ký/đăng nhập khách (SĐT/OTP)</td><td>M</td><td>1</td></tr>
+<tr><td>F2</td><td>Smart Booking đa dịch vụ / đa nguồn lực</td><td>M</td><td>1</td></tr>
+<tr><td>F3</td><td>Check-in &amp; hàng đợi realtime tại chi nhánh</td><td>M</td><td>1</td></tr>
+<tr><td>F4</td><td>POS &amp; thanh toán (tablet) + hóa đơn điện tử</td><td>M</td><td>1</td></tr>
+<tr><td>F5</td><td>Customer-360 + Beauty Profile + ảnh trước/sau + mã KH + lịch tái khám + custom fields demographics</td><td>M</td><td>1</td></tr>
+<tr><td>F6</td><td>App KTV: lịch, khách, chụp ảnh, ghi chú, vật tư tiêu hao, checklist quy trình</td><td>M</td><td>1</td></tr>
+<tr><td>F7</td><td>Phân công thợ ↔ khách theo kỹ năng (mapping)</td><td>M</td><td>1</td></tr>
+<tr><td>F8</td><td>Web admin tập trung: báo cáo + cấu hình (HQ)</td><td>M</td><td>1</td></tr>
+<tr><td>F9</td><td>Offline-first cho POS/check-in + đồng bộ</td><td>M</td><td>1</td></tr>
+<tr><td>F10</td><td>API đẩy dữ liệu sang phần mềm kế toán bên thứ 3. <strong>⚠️ Blocked:</strong> chưa chốt provider kế toán + e-invoice (open question). Phase 1 chuẩn bị data export layer generic; tích hợp cụ thể khi có provider</td><td>S</td><td>1</td></tr>
+<tr><td>F11</td><td>Gói liệu trình nhiều buổi (prepaid/membership): catalog gói, bán gói, trừ buổi, tracking tiến độ, hủy/hoàn — <strong>Phase 1</strong>. Ví trả trước (nạp tiền, thanh toán bằng ví) — <strong>Phase 2</strong></td><td>M</td><td><strong>1</strong> <em>(ví: 2)</em></td></tr>
+<tr><td>F12</td><td>HRM: KPI toàn bộ phận (KTV + telesale + tư vấn) + hoa hồng/lương realtime + bậc thưởng</td><td>M</td><td>2</td></tr>
+<tr><td>F13</td><td>Nhắc lịch &amp; chống no-show (push/Zalo/SMS)</td><td>S</td><td>2</td></tr>
+<tr><td>F14</td><td>Quản lý tồn kho + nhập hàng + cảnh báo hết hàng (vật tư &amp; SP bán)</td><td>M</td><td>1</td></tr>
+<tr><td>F15</td><td>Kiểm soát vệ sinh/dụng cụ (QR truy xuất)</td><td>S</td><td>2</td></tr>
+<tr><td>F16</td><td>CRM giữ khách: phân khúc khách hàng (module cha của F30/F48/F49)</td><td>S</td><td>2</td></tr>
+<tr><td><del>F17</del></td><td><del>Telesale/Tư vấn</del> → <strong>tách thành F31 + F32</strong></td><td>—</td><td>—</td></tr>
+<tr><td>F18</td><td>Dashboard BI đa chi nhánh (quay lại, LTV, năng suất)</td><td>S</td><td>3</td></tr>
+<tr><td>F19</td><td>Demand forecast (dự báo khách theo mùa/giờ → xếp thợ)</td><td>C</td><td>3</td></tr>
+<tr><td>F20</td><td>AI recommendation (gợi ý dịch vụ/kiểu) + vision nâng cao</td><td>C</td><td>3</td></tr>
+<tr><td>F21</td><td>Bán mỹ phẩm / sản phẩm chăm sóc cho khách (retail)</td><td>M</td><td>1</td></tr>
+<tr><td>F22</td><td>Quản lý ca/xếp lịch nhân sự (shift roster)</td><td>M</td><td>1</td></tr>
+<tr><td>F23</td><td>Đóng ca / đối soát tiền cuối ngày</td><td>M</td><td>1</td></tr>
+<tr><td>F24</td><td>Hoàn / hủy / refund workflow</td><td>M</td><td>1</td></tr>
+<tr><td>F25</td><td>Khuyến mãi / voucher / gift card (Marketing tạo, lễ tân/tư vấn áp dụng)</td><td>S</td><td>2</td></tr>
+<tr><td>F26</td><td>Waiting list khi hết slot</td><td>S</td><td>2</td></tr>
+<tr><td>F27</td><td>Referral / giới thiệu khách (Marketing thiết kế, hệ thống tự track)</td><td>S</td><td>2</td></tr>
+<tr><td>F28</td><td>Walk-in booking (tạo lịch tại chỗ cho khách vãng lai)</td><td>M</td><td>1</td></tr>
+<tr><td>F29</td><td>Quản lý campaign + tracking ROI</td><td>S</td><td>2</td></tr>
+<tr><td>F30</td><td>Broadcast tin nhắn theo phân khúc (push/Zalo/SMS)</td><td>S</td><td>2</td></tr>
+<tr><td>F31</td><td>Pipeline lead + log cuộc gọi + auto-assign + follow-up (Telesale)</td><td>S</td><td>2</td></tr>
+<tr><td>F32</td><td>Module tư vấn: xem hồ sơ, AI soi da, đề xuất gói, chốt order (Tư vấn viên)</td><td>S</td><td>2</td></tr>
+<tr><td>F33</td><td>KPI telesale + tư vấn viên (tách khỏi KPI KTV)</td><td>S</td><td>2</td></tr>
+<tr><td></td><td><strong>--- SaaS Platform (multi-tenant) ---</strong></td><td></td><td></td></tr>
+<tr><td>F34</td><td>Quản lý tenant (platform admin)</td><td>M</td><td>SaaS</td></tr>
+<tr><td>F35</td><td>Cấp phát tenant + tạo tenant admin (provisioning)</td><td>M</td><td>SaaS</td></tr>
+<tr><td>F36</td><td>Gói dịch vụ &amp; entitlement (feature-gating theo gói)</td><td>M</td><td>SaaS</td></tr>
+<tr><td>F37</td><td>Subscription &amp; thanh toán gói (SaaS billing)</td><td>M</td><td>SaaS</td></tr>
+<tr><td>F38</td><td>Cô lập dữ liệu &amp; bảo mật tenant (schema-per-tenant)</td><td>M</td><td>SaaS</td></tr>
+<tr><td>F39</td><td>Định tuyến subdomain + onboarding tenant</td><td>M</td><td>SaaS</td></tr>
+<tr><td>F40</td><td>Custom fields (trường tùy chỉnh trên entity, on/off từng field). <strong>Phase 1:</strong> engine cơ bản (CRUD field, lưu giá trị, hiển thị trên form) cho F5 demographics + F2 booking fields. <strong>SaaS:</strong> preset management, clone khi provisioning</td><td>M</td><td><strong>1+SaaS</strong></td></tr>
+<tr><td>F41</td><td>Custom workflow / trạng thái booking tùy chỉnh</td><td>S</td><td>SaaS</td></tr>
+<tr><td>F42</td><td>Custom checklist quy trình theo dịch vụ</td><td>M</td><td>SaaS</td></tr>
+<tr><td>F43</td><td>Custom form (tư vấn / intake / feedback)</td><td>S</td><td>2</td></tr>
+<tr><td>F44</td><td>Notification center (push nội bộ cho nhân viên)</td><td>M</td><td>1</td></tr>
+<tr><td>F45</td><td>Quản lý danh mục dịch vụ + bảng giá (master data)</td><td>M</td><td>1</td></tr>
+<tr><td>F46</td><td>Mở ca đầu ngày (kiểm két, kích hoạt POS)</td><td>M</td><td>1</td></tr>
+<tr><td>F47</td><td>Quản lý sản phẩm: <strong>vật tư tiêu hao</strong> (supplies) + <strong>sản phẩm bán lẻ</strong> (products) — 2 entity riêng, tồn kho riêng, định mức</td><td>M</td><td>1</td></tr>
+<tr><td>F48</td><td>Automation flow (trigger → điều kiện → hành động, chăm sóc khách tự động)</td><td>S</td><td>2</td></tr>
+<tr><td>F49</td><td>Loyalty: tích điểm + cấp bậc + đổi quà</td><td>S</td><td>2</td></tr>
+<tr><td>F50</td><td>Operations Board: Bảng giám sát hành trình khách — <strong>web desktop: gộp vào trang Booking (pipeline view)</strong>; mobile: app QL + Lễ tân (list + filter chips). Nghiệp vụ chi tiết tại Customer Detail (F5)</td><td>M</td><td>1</td></tr>
+<tr><td>F51</td><td>Hạn mức booking tự động: capacity/giờ/nhóm DV/chi nhánh — auto-calculate từ roster (F22) + skill mapping (F7). UI chọn giờ dạng "suất" cinema-style (date strip + time grid color-coded)</td><td>M</td><td>1</td></tr>
+</tbody></table></div>
+<h3 id="2-3-chi-ti-t-t-nh-n-ng-c-t-l-i" class="h3">2.3. Chi tiết tính năng cốt lõi</h3>
+<h4 id="f2-smart-booking-a-d-ch-v-a-ngu-n-l-c-tr-i-tim-h-th-ng" class="h4">F2 — Smart Booking đa dịch vụ / đa nguồn lực <em>(trái tim hệ thống)</em></h4>
+<blockquote><p>Khác 30Shine (combo 30 phút slot cứng). Spa chăm sóc: dịch vụ <strong>dài &amp; biến thiên</strong>, 1 khách dùng <strong>nhiều dịch vụ nối tiếp</strong>, cần xếp <strong>thợ + phòng/giường + thiết bị</strong> không trống/không chồng.</p></blockquote>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>khách</strong>, tôi muốn <strong>đặt một chuỗi dịch vụ (vd gội dưỡng → chăm sóc da → massage) trong một lượt</strong>, để <strong>hệ thống tự xếp giờ nối tiếp nhau, không phải chờ giữa các bước</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Khách chọn 1 hoặc nhiều dịch vụ → hệ thống ước lượng <strong>tổng thời lượng</strong> theo loại dịch vụ + lịch sử khách.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hệ thống xếp <strong>thời lượng động</strong> (không slot cố định), phân bổ đồng thời thợ + phòng + thiết bị dùng chung.</span></li>
+<li class="task"><span class="cbx off"></span><span>Không cho <strong>double-booking</strong> cùng nguồn lực (xử lý đồng thời).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Phone-first customer search:</strong> nhập SĐT → realtime search khách cũ (hiện mã KH + tên + tier) hoặc tự hiện form tạo hồ sơ mới khi nhập đủ 10 số không match. Mã khách hàng (KH-XXXX) luôn hiển thị đi kèm.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hiển thị khung giờ trống thực tế theo chi nhánh dạng <strong>cinema-style</strong> (F51): date strip 7 ngày + prev/next (28 ngày tổng) + time grid 10 slot/giờ chia Sáng/Chiều, <strong>color-coded</strong> solid-bg theo capacity (xanh/vàng/xám); ưu tiên san tải giờ cao điểm → thấp điểm.</span></li>
+<li class="task"><span class="cbx off"></span><span>Đặt được qua app/web/fanpage; giữ slot tạm thời trong lúc khách thao tác.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Cross-branch booking:</strong> khách chọn bất kỳ chi nhánh nào khi đặt lịch; Beauty Profile (F5) tự đồng bộ sang chi nhánh được chọn.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Giá theo chi nhánh:</strong> mỗi chi nhánh có bảng giá riêng; khi khách chuyển chi nhánh, hiển thị giá đúng nơi đến.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>KTV ưa thích:</strong> khách có thể chọn KTV mong muốn khi đặt lịch. Hệ thống auto-suggest KTV quen (từ Beauty Profile F5) nếu KTV đó có ca. Nếu KTV ưa thích không trống → gợi ý khung giờ khác hoặc KTV thay thế cùng kỹ năng.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Nguồn booking (booking source) — hybrid model:</strong> mỗi booking ghi nhận <strong>nguồn khách đến từ đâu</strong> để phân tích marketing/vận hành.</span><ul>
+<li>Hệ thống cung cấp <strong>danh sách nguồn mặc định</strong> (preset): Online (app/web), Walk-in (tự đến), Facebook, Zalo, Instagram, Hotline, Referral (giới thiệu), Telesale, Đối tác.</li>
+<li>Admin tenant có thể <strong>thêm nguồn riêng</strong> (custom source) phù hợp với kênh marketing của spa mình.</li>
+<li>Nguồn mặc định có thể <strong>on/off</strong> — spa không dùng kênh nào thì tắt.</li>
+<li>Khi tạo booking (app khách / lễ tân walk-in / telesale), hệ thống <strong>tự gán source</strong> phù hợp (vd: app khách → "Online", lễ tân tạo tại quầy → "Walk-in", telesale chốt → "Telesale"); nhân viên có thể chỉnh lại.</li>
+<li>Booking từ campaign (F29) tự gắn thêm <strong>campaign_id</strong> → trace ngược nguồn chính xác.</li>
+<li>Báo cáo: tổng hợp booking/doanh thu <strong>theo nguồn</strong> → đo hiệu quả kênh (F8/F18).</li>
+</ul></li>
+<li class="task"><span class="cbx off"></span><span><strong>Custom fields trên booking (F40):</strong> ngoài nguồn, tenant có thể thêm <strong>trường tùy chỉnh</strong> bất kỳ lên booking (ví dụ: kênh quảng cáo cụ thể, mã campaign, lý do đến, ghi chú nội bộ) — cấu hình trong F40.</span></li>
+</ul>
+<p><strong>Edge cases:</strong> khách tới trễ/đổi dịch vụ tại quầy → lễ tân chỉnh lịch trên tablet, hệ thống xếp lại nguồn lực; mất mạng → vẫn check-in được (F9); khách đặt cross-branch → hệ thống kiểm tra nguồn lực chi nhánh đích, không phải chi nhánh quen; khách chọn KTV ưa thích nhưng KTV nghỉ → hệ thống thông báo rõ ràng + gợi ý thay thế.</p>
+<h4 id="f5-customer-360-beauty-profile" class="h4">F5 — Customer-360 + Beauty Profile</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>khách</strong>, tôi muốn <strong>hồ sơ lưu tình trạng da/tóc, dị ứng, ảnh trước/sau và công thức từng dùng</strong>, để <strong>lần sau được phục vụ đúng, không phải kể lại từ đầu dù đổi thợ hay chi nhánh</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Mã khách hàng</strong> (KH-XXXX) auto-generated khi tạo khách, hiển thị ở danh sách + chi tiết + hóa đơn.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hồ sơ: lịch sử dịch vụ, sở thích, tình trạng da/tóc, dị ứng, liệu trình đang theo.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Ảnh trước/sau</strong> mỗi lần (chụp bằng app KTV) + công thức (loại sản phẩm, thông số) → tái lập chính xác.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Consent chụp ảnh:</strong> flow riêng — khách ký đồng ý điện tử trước lần chụp đầu tiên; có thể rút consent bất kỳ lúc nào → hệ thống ngừng hiển thị ảnh cũ cho nhân viên.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>KTV ưa thích:</strong> lưu 1–3 KTV quen cho khách → hiển thị khi đặt lịch (F2), nhân viên xem khi phục vụ. Khách hoặc nhân viên đều có thể cập nhật.</span></li>
+<li class="task"><span class="cbx off"></span><span>Dữ liệu dùng chung <strong>toàn chuỗi</strong> (đổi chi nhánh vẫn thấy).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Unified timeline</strong> xem theo ngày đến: booking → check-in → dịch vụ → sản phẩm → tư vấn → hóa đơn → mua hàng → đánh giá → lịch tái khám. Phân trang 3 lần đến/lượt, click "Xem thêm" để load tiếp.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Lịch tái khám:</strong> nhân viên chi nhánh đặt lịch tái khám cho khách sau mỗi buổi dịch vụ. Hiển thị trong timeline. Có nhắc hẹn Zalo/SMS.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Custom fields demographics</strong> (F40): tenant cấu hình trường bổ sung (nhân khẩu, marketing, liên hệ) cho từng khách. Mỗi box thông tin có sheet chỉnh sửa riêng.</span></li>
+<li class="task"><span class="cbx off"></span><span>Nhắc <strong>chu kỳ</strong> (vd liệu trình theo buổi, dặm dưỡng theo tuần).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Rating/feedback sau dịch vụ</strong> <em>(nằm trong F5, không có feature riêng):</em></span><ul>
+<li>Sau khi lượt đến hoàn thành → push notification nhắc khách đánh giá (app khách).</li>
+<li>Khách chấm điểm (1–5 sao) + nhận xét text (tùy chọn) cho từng KTV phục vụ.</li>
+<li>Đánh giá <strong>gắn tên khách</strong> (không ẩn danh) — KTV nhìn thấy trên app.</li>
+<li>Hiển thị trong: Customer Detail timeline, App KTV (thống kê rating), web admin báo cáo.</li>
+<li>Phase 2: rating ảnh hưởng trực tiếp thu nhập thợ qua F12 (HRM) — Phase 1 chỉ hiển thị, chưa tính hoa hồng.</li>
+</ul></li>
+<li class="task"><span class="cbx off"></span><span><strong>Tab persistence:</strong> URL query param <code>?tab=</code> giữ tab đang xem khi F5/refresh.</span></li>
+</ul>
+<p><strong>Active Visit — Lượt đến đang diễn ra (v3.0):</strong></p>
+<blockquote><p>Khi khách đang có lượt đến trong pipeline hôm nay (từ Operations Board F50), Customer Detail hiển thị <strong>banner/section "Lượt đến đang diễn ra"</strong> nổi bật ở đầu trang. Đây là <strong>trung tâm thao tác nghiệp vụ</strong> cho lượt đến đó — thay vì thao tác trên board.</p></blockquote>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Active Visit banner:</strong> hiển thị ngay dưới page header khi khách đang trong pipeline. Gồm: trạng thái hiện tại (badge màu), timeline hành trình (các bước đã qua + bước hiện tại), thời gian (giờ hẹn, check-in, bắt đầu DV...).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>URL deep-link:</strong> <code>/customers/:id?visit=:visitId</code> — link từ Operations Board dẫn thẳng đến lượt đến đang diễn ra.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Form tư vấn (bước 3):</strong> khi trạng thái = "Tư vấn", hiển thị form trong Active Visit section:</span><ul>
+<li>Nội dung tư vấn: nhập text hoặc ghi âm audio (audio lưu file, transcribe sau nếu cần).</li>
+<li>Chọn dịch vụ: từ danh mục dịch vụ (F45), thêm/bớt, hiển thị <strong>giá từng dịch vụ + tổng tiền</strong>.</li>
+<li>Ghi chú bổ sung (skin condition, lưu ý cho KTV...).</li>
+<li>Beauty Profile (F5) read-only + lịch sử dịch vụ hiển thị cạnh form để TV tham khảo.</li>
+<li>Nút <strong>"Chốt dịch vụ"</strong> → xác nhận DV + chi phí → chuyển trạng thái sang "Đang làm" → board F50 tự cập nhật.</li>
+</ul></li>
+<li class="task"><span class="cbx off"></span><span><strong>Ghi nhận dịch vụ (bước 4):</strong> khi trạng thái = "Đang làm", hiển thị:</span><ul>
+<li>Danh sách DV sẽ làm (từ tư vấn hoặc booking tái khám) với checkbox tiến độ.</li>
+<li>Chọn <strong>phòng</strong> + <strong>giường/ghế</strong> (từ danh sách phòng chi nhánh).</li>
+<li>Nút <strong>"Bắt đầu"</strong> → ghi nhận thời gian bắt đầu. Timer countdown hiển thị.</li>
+<li>Ghi nhận vật tư tiêu hao (F6), checklist quy trình (F42).</li>
+<li>Nút <strong>"Hoàn thành DV"</strong> → ghi nhận thời gian kết thúc → chuyển "Chờ thanh toán".</li>
+</ul></li>
+<li class="task"><span class="cbx off"></span><span><strong>Thanh toán (bước 5):</strong> khi trạng thái = "Chờ thanh toán", hiển thị:</span><ul>
+<li>Bảng DV đã làm + chi phí tổng.</li>
+<li>Nút <strong>"Thanh toán"</strong> → mở POS (F4) với order đã được tạo sẵn. <strong>Lễ tân hoàn tất thanh toán tại POS</strong> (TV không trực tiếp thu tiền).</li>
+<li>Nút <strong>"Trừ buổi"</strong> (nếu DV thuộc gói liệu trình F11) → trừ buổi, bỏ qua thanh toán → Hoàn thành. <em>(F11 core — Phase 1)</em></li>
+</ul></li>
+<li class="task"><span class="cbx off"></span><span><strong>Hoàn thành:</strong> khi lượt đến xong, banner chuyển thành tóm tắt (thời gian, DV, tiền, rating). Tự ẩn sau khi rời trang.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Không có active visit:</strong> banner không hiển thị — Customer Detail hoạt động như bình thường (xem hồ sơ, timeline lịch sử...).</span></li>
+<li class="task"><span class="cbx off"></span><span>Lịch sử tư vấn + dịch vụ từ Active Visit tự động chảy vào <strong>Timeline</strong> (tab 2) sau khi lượt đến hoàn thành.</span></li>
+</ul>
+<h4 id="f12-hrm-kpi-to-n-b-ph-n-hoa-h-ng-l-ng-realtime-b-c-th-ng" class="h4">F12 — HRM: KPI toàn bộ phận + hoa hồng/lương realtime + bậc thưởng</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>KTV</strong>, tôi muốn <strong>xem ngay thu nhập hôm nay theo số khách + doanh số + rating</strong>, để <strong>tự biết hiệu suất và có động lực cải thiện</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<blockquote><p><strong>Nguyên tắc (v2.4):</strong> toàn bộ con số KPI, % hoa hồng, số bậc, ngưỡng, công thức thưởng team đều là <strong>cấu hình linh động theo từng tenant</strong> — admin tenant tự thiết lập, hệ thống không hardcode giá trị cụ thể.</p></blockquote>
+<p><em>Hồ sơ &amp; kỹ năng:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Hồ sơ kỹ năng theo từng loại dịch vụ → cơ sở để mapping (F7).</span></li>
+</ul>
+<p><em>Cấu trúc hoa hồng (cấu hình được theo từng chi nhánh):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Hoa hồng tính <strong>song song 2 kênh</strong>: (a) <strong>% doanh thu</strong> theo dịch vụ thực hiện, và (b) <strong>theo đầu khách</strong> phục vụ.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>% hoa hồng khác nhau theo loại dịch vụ</strong> (vd facial ≠ massage ≠ liệu trình combo) — admin cấu hình.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Upsell riêng:</strong> KTV tư vấn bán thêm sản phẩm chăm sóc → hoa hồng sản phẩm tách biệt khỏi hoa hồng dịch vụ.</span></li>
+</ul>
+<p><em>Bậc thưởng (tier):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Hệ thống <strong>bậc thưởng theo ngưỡng</strong>: khi KTV đạt/vượt định mức (vd 100% target → bậc 1, 120% → bậc 2...) → <strong>% hoa hồng tự động tăng</strong> theo bậc.</span></li>
+<li class="task"><span class="cbx off"></span><span>Ngưỡng bậc + % tương ứng do admin cấu hình, áp dụng theo chu kỳ (tháng).</span></li>
+</ul>
+<p><em>KPI cá nhân + team:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>KPI cá nhân:</strong> số khách/ngày, doanh số/tháng, rating trung bình, tỉ lệ upsell — so với định mức.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>KPI chi nhánh (team):</strong> tổng doanh số, tổng khách, rating trung bình cả chi nhánh → thưởng team khi đạt target nhóm.</span></li>
+<li class="task"><span class="cbx off"></span><span>App KTV hiển thị <strong>cả 2 bảng</strong>: tiến độ KPI cá nhân + KPI chi nhánh, cập nhật realtime.</span></li>
+</ul>
+<p><em>Phạt / trừ KPI:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Khách khiếu nại, vi phạm quy trình, đi trễ → <strong>trừ điểm KPI / trừ hoa hồng</strong> theo chính sách cấu hình.</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi lần trừ có <strong>lý do + người duyệt + audit trail</strong> (KTV nhìn thấy trên app).</span></li>
+</ul>
+<p><em>Rating → thu nhập:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Rating khách <strong>ảnh hưởng trực tiếp</strong> thu nhập/uy tín thợ — hệ số nhân hoặc trừ hoa hồng.</span></li>
+<li class="task"><span class="cbx off"></span><span>App KTV xem năng suất ngày/tuần, xếp hạng so với đồng nghiệp (cùng chi nhánh + toàn chuỗi).</span></li>
+</ul>
+<p><em>Scope mở rộng (v1.3):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>F12 là <strong>module HRM trung tâm</strong> cho toàn bộ nhân sự: KTV, telesale, tư vấn viên, lễ tân.</span></li>
+<li class="task"><span class="cbx off"></span><span>KPI telesale + tư vấn viên: chi tiết tại <strong>F33</strong> — dữ liệu chảy ngược về F12 để tổng hợp.</span></li>
+<li class="task"><span class="cbx off"></span><span>QL/Admin xem <strong>dashboard nhân sự tổng hợp</strong>: chi phí hoa hồng, hiệu suất theo bộ phận, so sánh giữa các chi nhánh.</span></li>
+</ul>
+<h4 id="f22-qu-n-l-ca-x-p-l-ch-nh-n-s-shift-roster" class="h4">F22 — Quản lý ca / xếp lịch nhân sự (shift roster)</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>quản lý chi nhánh</strong>, tôi muốn <strong>xếp ca làm cho KTV theo tuần, bao gồm nghỉ phép và xoay ca giữa các chi nhánh</strong>, để <strong>hệ thống Booking (F2) biết chính xác thợ nào trống giờ nào</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Xếp ca theo tuần/tháng cho từng chi nhánh; hỗ trợ ca sáng/chiều/cả ngày hoặc tùy chỉnh.</span></li>
+<li class="task"><span class="cbx off"></span><span>KTV đăng ký nghỉ phép → QL duyệt → lịch Booking tự cập nhật (không cho đặt thợ đang nghỉ).</span></li>
+<li class="task"><span class="cbx off"></span><span>Hỗ trợ <strong>điều chuyển tạm</strong> KTV sang chi nhánh khác (cross-branch staffing) → thợ xuất hiện trong pool chi nhánh đích trong khoảng thời gian được chỉ định.</span></li>
+<li class="task"><span class="cbx off"></span><span>App KTV (F6) hiển thị lịch ca cá nhân; push thông báo khi có thay đổi ca.</span></li>
+<li class="task"><span class="cbx off"></span><span>Roster là <strong>input bắt buộc</strong> của F2 — Booking chỉ xếp thợ đang có ca.</span></li>
+</ul>
+<h4 id="f23-ng-ca-i-so-t-ti-n-cu-i-ng-y" class="h4">F23 — Đóng ca / đối soát tiền cuối ngày</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>lễ tân</strong>, tôi muốn <strong>chốt ca cuối ngày: kiểm tiền mặt, đối soát với giao dịch hệ thống</strong>, để <strong>quản lý duyệt và không lệch số</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Lễ tân bấm "đóng ca" → hệ thống tổng hợp: tổng thu (tiền mặt / chuyển khoản / thẻ), số hóa đơn, hoàn/hủy. <em>(Ví trả trước thêm vào Phase 2 khi F11b ví sẵn sàng.)</em></span></li>
+<li class="task"><span class="cbx off"></span><span>Lễ tân nhập <strong>số tiền mặt thực đếm</strong> → hệ thống so sánh với lý thuyết, hiển thị chênh lệch.</span></li>
+<li class="task"><span class="cbx off"></span><span>Quản lý chi nhánh <strong>duyệt</strong> bảng đối soát; ghi nhận lệch (nếu có) kèm lý do.</span></li>
+<li class="task"><span class="cbx off"></span><span>Lịch sử đóng ca lưu lại, có audit trail, không sửa được sau khi QL đã duyệt.</span></li>
+</ul>
+<h4 id="f24-ho-n-h-y-refund-workflow" class="h4">F24 — Hoàn / hủy / refund workflow</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>khách</strong>, tôi muốn <strong>hủy lịch hẹn hoặc yêu cầu hoàn tiền khi dịch vụ không đạt</strong>, và <strong>biết rõ chính sách hoàn trước khi quyết định</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Khách hủy lịch trên app: hủy trước X giờ → miễn phí; hủy trễ → áp phí. <strong>Cấu hình theo tenant</strong> (thời gian, % phí); seed giá trị mặc định khi provisioning.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hoàn tiền vào <strong>ví trả trước</strong> (F11) hoặc hoàn gốc (tiền mặt/chuyển khoản) → lễ tân/QL thao tác, cần duyệt.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hủy giữa liệu trình nhiều buổi: hỗ trợ <strong>2 công thức</strong> — (a) tính số buổi đã dùng theo giá lẻ, hoàn phần còn lại; (b) công thức tùy chỉnh. <strong>Cấu hình theo tenant.</strong></span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi giao dịch hoàn/hủy có <strong>lý do + người duyệt + audit trail</strong>.</span></li>
+<li class="task"><span class="cbx off"></span><span>Dữ liệu hoàn/hủy đẩy sang API kế toán (F10) để đảm bảo đồng bộ.</span></li>
+</ul>
+<h4 id="f7-ph-n-c-ng-th-kh-ch-theo-k-n-ng-auto-assign-b-sung-v3-2" class="h4">F7 — Phân công thợ ↔ khách theo kỹ năng + Auto-assign <em>(bổ sung v3.2)</em></h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>quản lý chi nhánh</strong>, tôi muốn <strong>hệ thống tự gợi ý hoặc tự động phân KTV cho khách dựa trên kỹ năng, lịch trống và KTV ưa thích</strong>, để <strong>không phải gán thủ công từng khách và giảm thời gian chờ</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<p><em>Mapping kỹ năng:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Mỗi KTV có <strong>hồ sơ kỹ năng</strong> theo loại dịch vụ (F12) — vd facial level 3, massage level 2.</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi dịch vụ có <strong>kỹ năng yêu cầu</strong> (F45) — hệ thống chỉ gợi ý KTV đủ kỹ năng.</span></li>
+</ul>
+<p><em>Auto-assign (v3.2):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Khi TV chốt dịch vụ xong (F50 bước 3 → 4), hệ thống <strong>tự động gợi ý KTV phù hợp nhất</strong>: (1) KTV ưa thích của khách (F5) nếu đang rảnh, (2) KTV đủ kỹ năng + đang rảnh + ít khách nhất (load balancing).</span></li>
+<li class="task"><span class="cbx off"></span><span>QL chi nhánh có thể bật/tắt auto-assign: <strong>ON</strong> = hệ thống tự gán, QL chỉ can thiệp khi cần; <strong>OFF</strong> = gán thủ công như trước.</span></li>
+<li class="task"><span class="cbx off"></span><span>Auto-assign gửi <strong>push notification</strong> (F44) cho KTV được gán: "Khách [Tên] — [DV] — phòng [X]".</span></li>
+<li class="task"><span class="cbx off"></span><span>Nếu không có KTV rảnh → đưa vào <strong>hàng đợi chờ KTV</strong> + cảnh báo cho QL trên board (F50).</span></li>
+</ul>
+<p><em>Gán thủ công (mặc định OFF auto-assign):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>QL gán/đổi KTV từ Operations Board (F50) hoặc Customer Detail (F5) bất kỳ lúc nào.</span></li>
+<li class="task"><span class="cbx off"></span><span>Lễ tân có thể gán TV ở bước 2 (chờ phục vụ).</span></li>
+<li class="task"><span class="cbx off"></span><span>Gán theo <strong>danh sách KTV đang ca</strong> (F22) + trạng thái rảnh/bận realtime.</span></li>
+</ul>
+<p><strong>Edge cases:</strong> 0 KTV rảnh → cảnh báo QL + gợi ý KTV sắp xong (timer); KTV thay giữa chừng → QL gán KTV mới, hệ thống ghi nhận cả 2 trong visit; auto-assign khi mạng yếu → queue offline, gán khi sync.</p>
+<h4 id="f6-app-ktv-b-sung-v1-3" class="h4">F6 — App KTV <em>(bổ sung v1.3)</em></h4>
+<blockquote><p>Ngoài các acceptance criteria hiện có (lịch, khách, chụp ảnh, ghi chú), bổ sung:</p></blockquote>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Ghi nhận vật tư tiêu hao</strong> theo từng lượt dịch vụ (chọn sản phẩm + số lượng) → tự động trừ tồn kho (F14) và tính chi phí/lượt.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Checklist quy trình</strong> theo loại dịch vụ — KTV tick từng bước, đặc biệt hữu ích cho KTV mới; QL chi nhánh có thể xem tỉ lệ hoàn thành checklist.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Xem Beauty Profile khách</strong> trước khi bắt đầu dịch vụ: hồ sơ da/tóc, dị ứng, ảnh lần trước, công thức đã dùng, ghi chú từ lần trước (F5) — hiển thị ngay trên màn hình khách được phân.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Ghi nhận upsell:</strong> sau dịch vụ, KTV chọn sản phẩm đề xuất cho khách mua → gắn vào order (F47). <em>(Hoa hồng bán sản phẩm tính riêng — Phase 2 khi F12 HRM sẵn sàng.)</em></span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Thống kê ngày (Phase 1):</strong> KTV xem được số khách đã phục vụ hôm nay, danh sách DV đã làm, tổng thời gian làm việc — <strong>read-only, không tính hoa hồng</strong>. <em>(KPI + hoa hồng realtime → Phase 2, F12.)</em></span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Đăng ký nghỉ phép</strong> từ app: KTV submit yêu cầu nghỉ → QL CN nhận notification (F44) → duyệt/từ chối → lịch Booking tự cập nhật (F22).</span></li>
+</ul>
+<h4 id="f28-walk-in-booking-kh-ch-v-ng-lai" class="h4">F28 — Walk-in booking (khách vãng lai)</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>lễ tân</strong>, tôi muốn <strong>tạo booking ngay tại quầy cho khách vãng lai không đặt trước</strong>, để <strong>phục vụ khách walk-in mà vẫn đi qua đúng quy trình hệ thống</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Lễ tân nhập SĐT → hệ thống kiểm tra: khách cũ → load hồ sơ; khách mới → tạo nhanh tài khoản.</span></li>
+<li class="task"><span class="cbx off"></span><span>Chọn dịch vụ → hệ thống gợi ý thợ + phòng <strong>đang trống ngay</strong> (xếp lịch realtime, dùng engine F2).</span></li>
+<li class="task"><span class="cbx off"></span><span>Booking walk-in vào hàng đợi (F3) như booking thường — cùng flow, cùng data. <strong>Source tự gán "Walk-in"</strong>; lễ tân có thể đổi nếu khách cho biết nguồn khác (vd: "bạn giới thiệu" → đổi thành "Referral").</span></li>
+<li class="task"><span class="cbx off"></span><span>Nếu không có thợ trống → đưa vào waiting list (F26) hoặc khách chọn chờ.</span></li>
+</ul>
+<h4 id="f29-qu-n-l-campaign-tracking-roi-marketing" class="h4">F29 — Quản lý campaign + tracking ROI <em>(Marketing)</em></h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>marketing</strong>, tôi muốn <strong>tạo chiến dịch, gắn mã theo dõi, và biết chính xác bao nhiêu khách đến từ campaign nào</strong>, để <strong>đo ROI và tối ưu ngân sách</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Tạo campaign (tên, kênh, thời gian, ngân sách, mã UTM/mã tracking).</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi campaign có <strong>link đặt lịch riêng</strong> → đo conversion từ click → booking → doanh thu.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gắn được campaign vào khách (khách đến từ campaign nào) → chảy vào CRM (F16).</span></li>
+<li class="task"><span class="cbx off"></span><span>Dashboard ROI: chi phí campaign vs doanh thu khách mới, tỉ lệ chuyển đổi, cost-per-acquisition.</span></li>
+</ul>
+<h4 id="f30-broadcast-tin-nh-n-theo-ph-n-kh-c-marketing" class="h4">F30 — Broadcast tin nhắn theo phân khúc <em>(Marketing)</em></h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>marketing</strong>, tôi muốn <strong>gửi tin nhắn hàng loạt (push/Zalo/SMS) cho nhóm khách cụ thể</strong>, để <strong>chạy promotion đúng đối tượng</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Chọn phân khúc khách từ CRM (F16): theo tần suất, chi tiêu, dịch vụ ưa thích, chi nhánh, thời gian không quay lại...</span></li>
+<li class="task"><span class="cbx off"></span><span>Soạn nội dung + chọn kênh (push/Zalo/SMS) → gửi hàng loạt hoặc hẹn giờ.</span></li>
+<li class="task"><span class="cbx off"></span><span>Tracking: bao nhiêu gửi, bao nhiêu mở, bao nhiêu đặt lịch từ tin nhắn.</span></li>
+<li class="task"><span class="cbx off"></span><span>Giới hạn tần suất gửi (không spam quá X tin/tuần/khách).</span></li>
+</ul>
+<h4 id="f31-pipeline-lead-qu-n-l-telesale-telesale" class="h4">F31 — Pipeline lead + quản lý telesale <em>(Telesale)</em></h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>telesale</strong>, tôi muốn <strong>nhận lead từ marketing, theo dõi trạng thái từng lead, ghi log cuộc gọi, và hệ thống nhắc follow-up</strong>, để <strong>không bỏ sót khách tiềm năng</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Pipeline trạng thái: Mới → Đã liên hệ → Quan tâm → Đặt lịch → Chuyển đổi → Mất.</span></li>
+<li class="task"><span class="cbx off"></span><span>Ghi log cuộc gọi/tin nhắn: thời gian, nội dung tóm tắt, kết quả. Tích hợp <strong>Stringee API</strong> (click-to-call từ app, ghi âm, auto-log).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Auto-assign lead</strong> theo chi nhánh/khu vực hoặc round-robin cho telesale.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Follow-up tự động:</strong> hệ thống nhắc gọi lại sau X ngày nếu lead chưa chuyển trạng thái.</span></li>
+<li class="task"><span class="cbx off"></span><span>Chuyển lead → booking (F2) liền mạch: telesale tạo booking cho khách ngay trong pipeline.</span></li>
+<li class="task"><span class="cbx off"></span><span>Script/kịch bản tư vấn mẫu theo loại dịch vụ (admin cấu hình).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Mobile screens (v3.2):</strong> E30 (Dashboard Pipeline), E31 (Chi tiết Lead + Lịch sử LH + Script), E32 (KPI Telesale). Telesale làm việc chủ yếu trên điện thoại (gọi/nhắn) → app phải tối ưu: xem lead → tap gọi (Stringee) → ghi log → next lead.</span></li>
+</ul>
+<h4 id="f32-module-t-v-n-t-v-n-vi-n" class="h4">F32 — Module tư vấn <em>(Tư vấn viên)</em></h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>tư vấn viên tại chi nhánh</strong>, tôi muốn <strong>xem hồ sơ khách, dùng AI soi da để phân tích, đề xuất liệu trình phù hợp, và chốt gói ngay</strong>, để <strong>tư vấn chuyên nghiệp và tăng tỉ lệ chốt</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Xem Beauty Profile + ảnh trước/sau (F5) — tra nhanh bằng SĐT hoặc nhận từ lễ tân chuyển.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>AI soi da hỗ trợ:</strong> chụp/upload ảnh → phân tích tình trạng (độ ẩm, mụn, nám/thâm, lỗ chân lông) → gợi ý DV + gói phù hợp (công cụ hỗ trợ, không thay người). Chi tiết UI: screen doc <strong>E23</strong>. Kết quả lưu vào Beauty Profile (F5). Fallback: nếu AI service không available → cho phép TV tự nhập nhận xét thủ công.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Đề xuất liệu trình/gói:</strong> chọn từ catalog dịch vụ, tính giá (theo bảng giá chi nhánh), gửi khách xem trên app.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Chốt order:</strong> tư vấn viên tạo <strong>order draft</strong> (gói/liệu trình/dịch vụ), khách xác nhận → 2 lựa chọn: <strong>(a)</strong> chuyển order sang POS cho <strong>lễ tân hoàn tất thanh toán</strong> (mặc định — lễ tân quản lý két tiền); <strong>(b)</strong> trừ buổi gói liệu trình (F11) nếu DV thuộc gói → không qua POS. <strong>TV không trực tiếp thu tiền mặt/thẻ</strong> — đảm bảo kiểm soát tài chính qua 1 đầu mối (lễ tân/POS).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Lịch sử tư vấn:</strong> ghi lại tư vấn gì, khách phản hồi sao → lần sau không tư vấn trùng.</span></li>
+</ul>
+<h4 id="f33-kpi-telesale-t-v-n-vi-n-t-ch-kh-i-kpi-ktv" class="h4">F33 — KPI telesale + tư vấn viên <em>(tách khỏi KPI KTV)</em></h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>quản lý</strong>, tôi muốn <strong>đo hiệu suất telesale và tư vấn viên riêng biệt, với chỉ số phù hợp từng vai trò</strong>, để <strong>đánh giá đúng và thưởng đúng người</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<p><em>KPI Telesale:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Số cuộc gọi/ngày, tỉ lệ liên hệ được, tỉ lệ chuyển đổi lead→booking, doanh số từ lead.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hoa hồng telesale: theo đầu khách chuyển đổi hoặc % doanh thu lần đầu (admin cấu hình).</span></li>
+</ul>
+<p><em>KPI Tư vấn viên:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Số khách tư vấn/ngày, tỉ lệ chốt gói/liệu trình, doanh số gói bán được, giá trị trung bình/đơn.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hoa hồng tư vấn: % doanh số gói chốt được (admin cấu hình).</span></li>
+</ul>
+<p><em>Chung:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Dashboard cá nhân (app) + dashboard QL (web admin) cho cả 2 role.</span></li>
+<li class="task"><span class="cbx off"></span><span>Bậc thưởng tier áp dụng tương tự KTV (F12) — ngưỡng + % cấu hình riêng theo role.</span></li>
+<li class="task"><span class="cbx off"></span><span>Dữ liệu KPI chảy vào F12 (HRM) để tổng hợp chi phí nhân sự toàn bộ phận.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Mobile screens (v3.2):</strong> E22 (KPI Tư vấn viên), E32 (KPI Telesale) — cùng pattern với E03 (KPI KTV), metrics riêng theo role.</span></li>
+</ul>
+<h4 id="b-sung-acceptance-criteria-v2-2" class="h4">Bổ sung acceptance criteria (v2.2)</h4>
+<p><strong>F3 — Check-in &amp; hàng đợi</strong> <em>(bổ sung):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>View tổng quan ngày:</strong> lễ tân thấy toàn bộ booking hôm nay của chi nhánh (timeline hoặc danh sách), trạng thái từng booking, thợ được phân — là màn hình chính khi mở app.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Dependency F46 (Mở ca):</strong> hàng đợi check-in chỉ hoạt động <strong>sau khi lễ tân đã mở ca</strong> (F46). Nếu chưa mở ca → hiển thị banner "Vui lòng mở ca trước khi nhận khách" + nút mở ca nhanh. Booking đã đặt vẫn hiển thị (read-only), nhưng không cho check-in.</span></li>
+</ul>
+<p><strong>F8 — Web admin</strong> <em>(bổ sung):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>CRUD chi nhánh:</strong> Admin thêm/sửa/bật-tắt chi nhánh (tên, địa chỉ, nguồn lực, bảng giá).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>CRUD tài khoản nhân viên:</strong> Admin thêm/khóa/phân role + chi nhánh cho nhân viên.</span></li>
+</ul>
+<h4 id="f11-g-i-li-u-tr-nh-nhi-u-bu-i-prepaid-v-tr-tr-c" class="h4">F11 — Gói liệu trình nhiều buổi (prepaid) + ví trả trước</h4>
+<blockquote><p><strong>Phase split (v3.9):</strong> F11 chia 2 phần.</p>
+<ul>
+<li><strong>Phase 1 (F11 core):</strong> catalog gói, bán gói (TV + lễ tân), trừ buổi, tracking tiến độ (nhân viên + app khách), hủy/hoàn giữa liệu trình. <em>Lý do: pipeline F50 bước 5 cần "Trừ buổi", POS cần badge gói, gói liệu trình là mô hình doanh thu cốt lõi của spa.</em></li>
+<li><strong>Phase 2 (F11 ví):</strong> Ví trả trước (nạp tiền, thanh toán bằng ví, lịch sử giao dịch ví). <em>Lý do: ví là tính năng giữ khách, không bắt buộc cho vận hành cơ bản.</em></li>
+</ul></blockquote>
+<p><strong>User story — Admin:</strong></p>
+<blockquote><p>Là <strong>admin tenant</strong>, tôi muốn <strong>tạo và quản lý catalog gói liệu trình (số buổi, dịch vụ, giá gói, hạn dùng)</strong>, để <strong>bán gói cho khách qua tư vấn viên hoặc lễ tân</strong>.</p></blockquote>
+<p><strong>User story — Tư vấn viên:</strong></p>
+<blockquote><p>Là <strong>tư vấn viên</strong>, tôi muốn <strong>đề xuất gói liệu trình cho khách khi tư vấn, chốt bán gói ngay tại Customer Detail</strong>, để <strong>tăng doanh số gói và khách cam kết quay lại</strong>.</p></blockquote>
+<p><strong>User story — Lễ tân:</strong></p>
+<blockquote><p>Là <strong>lễ tân</strong>, tôi muốn <strong>bán gói liệu trình cho khách tại POS</strong>, để <strong>phục vụ khách muốn mua gói trực tiếp tại quầy mà không cần qua tư vấn</strong>.</p></blockquote>
+<p><strong>User story — Khách:</strong></p>
+<blockquote><p>Là <strong>khách</strong>, tôi muốn <strong>xem gói liệu trình đang theo, số buổi đã dùng / còn lại, ngày hết hạn, lịch sử từng buổi</strong>, để <strong>theo dõi tiến độ và biết khi nào cần đặt lịch buổi tiếp theo</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<p><em>Catalog gói liệu trình (admin):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>CRUD gói: tên, mô tả, danh sách DV trong gói (1 hoặc nhiều loại), số buổi, giá gói (thấp hơn giá lẻ), hạn dùng (tháng), ảnh minh họa, trạng thái on/off.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gói combo: gồm nhiều loại DV khác nhau (vd "Gói VIP Trẻ hóa" = 3 buổi facial + 2 buổi massage). Mỗi loại DV có số buổi riêng.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gói đơn: chỉ 1 loại DV (vd "Gói Chăm sóc da 5 buổi").</span></li>
+<li class="task"><span class="cbx off"></span><span>Giá gói theo chi nhánh (override giá mặc định nếu cần, giống F45).</span></li>
+<li class="task"><span class="cbx off"></span><span>Phân nhóm gói (admin tạo: trẻ hóa, chăm sóc da, body...).</span></li>
+<li class="task"><span class="cbx off"></span><span>Gói có <strong>ngày hết hạn</strong> tính từ ngày mua (vd 6 tháng, 12 tháng) — cấu hình per gói.</span></li>
+<li class="task"><span class="cbx off"></span><span>Admin xem danh sách khách đã mua gói, tiến độ sử dụng.</span></li>
+</ul>
+<p><em>Bán gói — Tư vấn viên (tại Customer Detail E21):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Tab "Gói" trên E21: TV xem gói khách đang có + nút <strong>"Đề xuất gói mới"</strong>.</span></li>
+<li class="task"><span class="cbx off"></span><span>"Đề xuất gói mới" → bottom sheet catalog gói (search + filter) → chọn gói → xem chi tiết (DV, số buổi, giá, hạn dùng) → nút <strong>"Chốt bán gói"</strong>.</span></li>
+<li class="task"><span class="cbx off"></span><span>"Chốt bán gói" → tạo order gói (draft) → 2 lựa chọn: <strong>(a) Thanh toán ngay</strong> → chuyển sang POS (F4) với order gói, <strong>(b) Gửi cho lễ tân</strong> → order gói xuất hiện trong POS tab "Chờ thanh toán".</span></li>
+<li class="task"><span class="cbx off"></span><span>Hoa hồng bán gói tính cho TV → chảy vào F12 (HRM), % cấu hình riêng per tenant.</span></li>
+</ul>
+<p><em>Bán gói — Lễ tân (tại POS E13):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>POS có nút <strong>"Bán gói"</strong> (ngoài "+ Thêm sản phẩm") → bottom sheet catalog gói → chọn gói → thêm vào order.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gói hiển thị trong order items với badge <code>[Gói]</code>, giá gói, số buổi.</span></li>
+<li class="task"><span class="cbx off"></span><span>Thanh toán gói giống thanh toán DV thường (tiền mặt/thẻ/QR). Hóa đơn ghi nhận là "Mua gói liệu trình". <em>(Phase 2: thêm phương thức "Ví" khi F11 ví sẵn sàng.)</em></span></li>
+<li class="task"><span class="cbx off"></span><span>Sau thanh toán thành công → hệ thống tự tạo package record cho khách, trạng thái "Đang sử dụng", số buổi còn lại = tổng.</span></li>
+</ul>
+<p><em>Sử dụng gói (trừ buổi):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Khi TV chốt DV tại E21, nếu khách có gói active → hiện section "Gói liệu trình đang có" + toggle <strong>"Sử dụng buổi trong gói"</strong> → DV thuộc gói hiển thị giá 0đ + badge "Trong gói".</span></li>
+<li class="task"><span class="cbx off"></span><span>Tại POS (E13), DV thuộc gói hiện badge <code>[Gói &lt;tên&gt; · X/Y]</code>. Nếu toàn bộ DV thuộc gói → nút <strong>"Trừ buổi"</strong> thay nút "Thanh toán". Nếu mix (DV gói + DV/SP ngoài) → trừ buổi + thanh toán phần ngoài.</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi lần trừ buổi: ghi nhận visit_id, ngày, DV, KTV, chi nhánh → lịch sử buổi.</span></li>
+<li class="task"><span class="cbx off"></span><span>Cảnh báo khi gói sắp hết buổi (1 buổi cuối) hoặc sắp hết hạn (&lt; 30 ngày).</span></li>
+</ul>
+<p><em>Tracking tiến độ (nhân viên):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Tab "Gói" trên Customer Detail (S10, E21, E02): progress bar buổi (X/Y), giá gói, ngày mua, ngày hết hạn, trạng thái (đang dùng / hết buổi / hết hạn), lịch sử từng buổi (ngày, DV, KTV).</span></li>
+<li class="task"><span class="cbx off"></span><span>Nút <strong>"Đặt lịch buổi tiếp"</strong> → mở form đặt lịch tái khám (pre-fill DV trong gói).</span></li>
+</ul>
+<p><em>Tracking tiến độ (app khách M07):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Trang <strong>"Liệu trình đang theo"</strong> trên app khách: danh sách gói active, mỗi gói hiện progress bar, số buổi còn, ngày hết hạn, nút "Đặt lịch".</span></li>
+<li class="task"><span class="cbx off"></span><span>Tap vào gói → chi tiết: lịch sử từng buổi (ngày, DV, KTV, chi nhánh), tổng buổi còn, hạn dùng.</span></li>
+<li class="task"><span class="cbx off"></span><span>Push notification: nhắc buổi tiếp theo, cảnh báo gói sắp hết hạn (F44).</span></li>
+</ul>
+<p><em>Hủy / hoàn gói giữa liệu trình:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Hỗ trợ <strong>2 công thức</strong> hoàn tiền — (a) tính buổi đã dùng theo giá lẻ, hoàn phần chênh lệch; (b) công thức tùy chỉnh per tenant. <strong>Cấu hình theo tenant</strong> (đã chốt v2.5, chi tiết tại F24).</span></li>
+<li class="task"><span class="cbx off"></span><span>Lễ tân / QL tạo yêu cầu hủy gói → QL duyệt → hệ thống tính số tiền hoàn → hoàn vào ví hoặc hoàn gốc.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gói đã hủy chuyển trạng thái "Đã hủy", giữ lịch sử buổi đã dùng.</span></li>
+</ul>
+<p><em>Ví trả trước (Phase 2):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Khách nạp tiền vào ví → dùng ví thanh toán DV/gói tại POS.</span></li>
+<li class="task"><span class="cbx off"></span><span>Số dư ví hiển thị tại: app khách (M05), POS (E13 phương thức "Ví"), Customer Detail tab "Gói" (S10).</span></li>
+<li class="task"><span class="cbx off"></span><span>Admin cấu hình: nạp tối thiểu, phương thức nạp (chuyển khoản / tại quầy), chính sách hoàn ví.</span></li>
+<li class="task"><span class="cbx off"></span><span>Lịch sử giao dịch ví: nạp, tiêu, hoàn — audit trail.</span></li>
+</ul>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Gói hết hạn giữa chừng (còn buổi nhưng hết hạn) → QL gia hạn hoặc khách mua lại. Buổi còn lại không tự hết.</li>
+<li>Khách dùng gói ở chi nhánh khác → cho phép (gói thuộc về khách, không thuộc chi nhánh). Giá DV theo chi nhánh đến nhưng buổi trừ từ gói.</li>
+<li>Khách mua 2 gói cùng loại DV → hiện cả 2, khách/TV chọn trừ từ gói nào (ưu tiên gói sắp hết hạn).</li>
+<li>Gói đã hết buổi → badge "Hết buổi", TV/lễ tân gợi ý mua lại.</li>
+<li>Hủy gói khi đã dùng hết → không cho hủy (không còn gì để hoàn).</li>
+</ul>
+<p><strong>F31 — Pipeline telesale</strong> <em>(bổ sung):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Xem hồ sơ khách khi gọi:</strong> telesale truy cập Beauty Profile (F5) read-only + lịch sử dịch vụ + ghi chú từ tư vấn viên/KTV — hiển thị ngay trên màn hình lead.</span></li>
+</ul>
+<hr>
+<h4 id="f44-notification-center-push-n-i-b" class="h4">F44 — Notification center (push nội bộ)</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>nhân viên</strong> (bất kỳ role), tôi muốn <strong>nhận thông báo realtime khi có việc liên quan đến mình</strong>, để <strong>không bỏ sót và phản ứng kịp thời</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Mỗi nhân viên có <strong>hộp thông báo</strong> trong app (icon chuông + badge số chưa đọc).</span></li>
+<li class="task"><span class="cbx off"></span><span>Push notification đẩy đến điện thoại (app nhân viên) + hiển thị trong web admin.</span></li>
+<li class="task"><span class="cbx off"></span><span>Các sự kiện trigger notification:</span></li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Sự kiện</th><th>Role nhận</th></tr></thead>
+<tbody>
+<tr><td>Khách mới được phân công</td><td>KTV</td></tr>
+<tr><td>Khách check-in, sắp tới lượt</td><td>KTV, Lễ tân</td></tr>
+<tr><td>Yêu cầu duyệt (nghỉ phép, hoàn/hủy, đối soát)</td><td>QL CN</td></tr>
+<tr><td>Booking mới từ app khách</td><td>Lễ tân</td></tr>
+<tr><td>Lead mới được assign</td><td>Telesale</td></tr>
+<tr><td>Nhắc follow-up lead</td><td>Telesale</td></tr>
+<tr><td>Khách chuyển từ lễ tân sang tư vấn</td><td>Tư vấn viên</td></tr>
+<tr><td>Tồn kho sắp hết (cảnh báo)</td><td>QL CN, Admin</td></tr>
+<tr><td>Ca làm thay đổi</td><td>KTV</td></tr>
+<tr><td>Rating thấp từ khách</td><td>QL CN</td></tr>
+<tr><td><strong>Nhắc chuẩn bị</strong> (10p trước khách tới)</td><td>KTV — "Khách [Tên] 09:30 — xem Beauty Profile"</td></tr>
+<tr><td><strong>Nhắc follow-up TV</strong> (tư vấn hôm qua chưa chốt)</td><td>Tư vấn viên</td></tr>
+<tr><td><strong>Khách chờ quá ngưỡng</strong> (&gt;10p chưa gán TV/KTV)</td><td>Lễ tân, QL CN</td></tr>
+<tr><td><strong>KTV quá giờ DV</strong> (vượt thời lượng ước lượng)</td><td>QL CN</td></tr>
+<tr><td>Auto-assign KTV thành công</td><td>KTV — "Bạn được gán khách [Tên] — [DV]"</td></tr>
+<tr><td>Gói liệu trình sắp hết buổi / hết hạn</td><td>Khách (app), Tư vấn viên</td></tr>
+</tbody></table></div>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Notification có thể <strong>bấm vào → mở đúng màn hình liên quan</strong> (deep link).</span></li>
+<li class="task"><span class="cbx off"></span><span>Admin cấu hình được: sự kiện nào gửi notification, role nào nhận.</span></li>
+</ul>
+<h4 id="f45-qu-n-l-danh-m-c-d-ch-v-b-ng-gi-master-data" class="h4">F45 — Quản lý danh mục dịch vụ + bảng giá (master data)</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>admin tenant</strong>, tôi muốn <strong>quản lý toàn bộ danh mục dịch vụ, phân loại, thời lượng, và bảng giá theo từng chi nhánh</strong>, để <strong>hệ thống Booking, POS, KPI đều lấy đúng thông tin</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>CRUD dịch vụ: tên, mô tả, loại (facial/massage/gội/body/combo...), thời lượng ước lượng, ảnh minh họa.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Phân nhóm dịch vụ</strong> theo danh mục (admin tự tạo danh mục, on/off).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Bảng giá theo chi nhánh:</strong> mỗi dịch vụ có giá mặc định + giá override theo chi nhánh.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Trạng thái on/off</strong> từng dịch vụ: tắt thì ẩn khỏi app khách + Booking, giữ data lịch sử.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>On/off theo chi nhánh:</strong> chi nhánh nhỏ/mới có thể tắt những dịch vụ chưa cung cấp — tắt ở CN nào thì ẩn khỏi booking CN đó, không ảnh hưởng CN khác.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gắn <strong>định mức vật tư</strong> cho mỗi dịch vụ: dịch vụ X cần sản phẩm A (số lượng), sản phẩm B (số lượng) → liên kết F14/F47.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gắn <strong>kỹ năng yêu cầu</strong> cho mỗi dịch vụ → liên kết F7 (mapping thợ).</span></li>
+<li class="task"><span class="cbx off"></span><span>Gắn <strong>checklist bước</strong> mặc định → liên kết F42.</span></li>
+<li class="task"><span class="cbx off"></span><span>Dịch vụ combo (gộp nhiều dịch vụ lẻ, giá combo riêng).</span></li>
+<li class="task"><span class="cbx off"></span><span>Hiển thị trên app khách (danh mục + giá), web admin, app nhân viên.</span></li>
+</ul>
+<h4 id="f46-m-ca-u-ng-y" class="h4">F46 — Mở ca đầu ngày</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>lễ tân</strong>, tôi muốn <strong>mở ca đầu ngày: kiểm tiền két ban đầu, xác nhận sẵn sàng</strong>, để <strong>hệ thống ghi nhận điểm bắt đầu ca và đối soát chính xác cuối ngày (F23)</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Lễ tân bấm "mở ca" → nhập <strong>số tiền mặt ban đầu trong két</strong> (carry-over từ hôm trước hoặc quỹ cố định).</span></li>
+<li class="task"><span class="cbx off"></span><span>Hệ thống ghi nhận: ai mở ca, giờ mở, số tiền ban đầu.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Phải mở ca trước</strong> khi POS (F4) cho phép giao dịch — chặn thu tiền khi chưa mở ca.</span></li>
+<li class="task"><span class="cbx off"></span><span>Mở ca = kích hoạt chế độ hoạt động cho chi nhánh: hàng đợi (F3) bắt đầu nhận check-in.</span></li>
+<li class="task"><span class="cbx off"></span><span>Số tiền ban đầu = baseline cho đối soát cuối ca (F23): <code>tiền thực đếm − tiền ban đầu = tiền thu trong ca</code>.</span></li>
+</ul>
+<h4 id="f47-qu-n-l-s-n-ph-m-v-t-t-ti-u-hao-s-n-ph-m-b-n-l-2-entity-ri-ng" class="h4">F47 — Quản lý sản phẩm: Vật tư tiêu hao + Sản phẩm bán lẻ (2 entity riêng)</h4>
+<blockquote><p>Spa có <strong>2 luồng sản phẩm tách biệt hoàn toàn:</strong></p>
+<ul>
+<li><strong>(1) Vật tư tiêu hao (supplies)</strong> — serum bulk, mask, dầu massage... mua theo thùng/lít, KTV dùng theo ml/miếng, tracking chi phí per lượt DV.</li>
+<li><strong>(2) Sản phẩm bán lẻ (products)</strong> — mỹ phẩm chai/hộp bán cho khách mang về, có giá bán, hiển thị trên app khách.</li>
+</ul>
+<p><strong>2 entity riêng, 2 tồn kho riêng, nhập hàng riêng.</strong> Ngay cả cùng 1 dòng sản phẩm (vd serum HA), phiên bản bulk dùng cho DV và phiên bản retail bán cho khách là 2 record riêng (SKU khác, đơn vị khác, giá khác, tồn kho khác).</p>
+<p><strong>Web admin:</strong> gộp trong <strong>1 trang "Sản phẩm &amp; Kho"</strong> (S24) với 6 tabs: Vật tư / SP bán / Nhập hàng / Chuyển kho / Kiểm kê / NCC.</p></blockquote>
+<p><strong>User story (vật tư):</strong></p>
+<blockquote><p>Là <strong>admin</strong>, tôi muốn <strong>quản lý vật tư tiêu hao theo chi nhánh, gắn định mức cho từng dịch vụ, và biết chi phí vật tư theo từng lượt</strong>, để <strong>kiểm soát chi phí vận hành + không để hết vật tư giữa chừng</strong>.</p></blockquote>
+<p><strong>User story (sản phẩm bán):</strong></p>
+<blockquote><p>Là <strong>admin</strong>, tôi muốn <strong>quản lý catalog sản phẩm bán lẻ, theo dõi tồn kho per chi nhánh</strong>, để <strong>KTV/TV đề xuất đúng sản phẩm cho khách và bán tại POS</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<p><em>Entity 1 — Vật tư tiêu hao (supplies):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>CRUD vật tư: tên, mã SKU, đơn vị (ml/g/miếng/giọt), nhà cung cấp, giá nhập, ảnh, on/off.</span></li>
+<li class="task"><span class="cbx off"></span><span>Phân nhóm vật tư (admin tạo: serum, mask, dầu massage, hóa chất...).</span></li>
+<li class="task"><span class="cbx off"></span><span>Gắn <strong>định mức tiêu hao</strong> cho mỗi dịch vụ (F45): DV facial cần serum X (5ml) + mask Y (1 miếng).</span></li>
+<li class="task"><span class="cbx off"></span><span>KTV ghi nhận vật tư thực dùng trên app (F6) → <strong>tự động trừ tồn kho vật tư</strong> chi nhánh.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hệ thống tính <strong>chi phí vật tư/lượt dịch vụ</strong> → phục vụ báo cáo lợi nhuận.</span></li>
+<li class="task"><span class="cbx off"></span><span>Cho phép KTV ghi vượt định mức (có lý do) → QL CN nhận cảnh báo.</span></li>
+<li class="task"><span class="cbx off"></span><span>Tồn kho vật tư <strong>per chi nhánh</strong> (<code>supply_inventory</code>).</span></li>
+</ul>
+<p><em>Entity 2 — Sản phẩm bán lẻ (products):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>CRUD sản phẩm: tên, mã SKU, đơn vị (chai/hộp/tuýp), nhà cung cấp, giá nhập, <strong>giá bán</strong>, ảnh, on/off.</span></li>
+<li class="task"><span class="cbx off"></span><span>Phân nhóm sản phẩm (admin tạo: chăm sóc da, chống nắng, trang điểm...).</span></li>
+<li class="task"><span class="cbx off"></span><span>KTV/Tư vấn viên <strong>đề xuất sản phẩm</strong> cho khách sau dịch vụ (gợi ý dựa trên DV vừa làm + Beauty Profile).</span></li>
+<li class="task"><span class="cbx off"></span><span>Bán tại POS (F4): lễ tân quét/chọn sản phẩm → tính tiền chung với dịch vụ hoặc đơn riêng.</span></li>
+<li class="task"><span class="cbx off"></span><span>Bán qua app tư vấn viên (F32): chốt order sản phẩm kèm gói liệu trình.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Hoa hồng bán sản phẩm</strong> cho KTV/tư vấn viên → chảy vào F12 (HRM), % riêng biệt.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hiển thị trên <strong>app khách</strong> (F21): danh mục + ảnh + mô tả + giá + gợi ý theo Beauty Profile.</span></li>
+<li class="task"><span class="cbx off"></span><span>Tồn kho sản phẩm bán <strong>per chi nhánh</strong> (<code>product_inventory</code>).</span></li>
+</ul>
+<p><em>Tồn kho + nhập hàng (chung cả 2 loại):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Tồn kho <strong>per chi nhánh, per loại</strong> — vật tư và SP bán riêng biệt.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Nhập hàng:</strong> phiếu nhập ghi rõ loại (vật tư / SP bán), NCC, items + số lượng + giá nhập → cộng tồn kho đúng loại.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Cảnh báo hết hàng:</strong> khi tồn kho xuống dưới ngưỡng → notification (F44) cho QL CN + Admin — áp dụng cả vật tư và SP bán.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Kiểm kho:</strong> QL CN tạo phiên kiểm kê (chọn loại: vật tư / SP bán) → nhập thực đếm → so sánh chênh lệch → ghi nhận + lý do.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Chuyển kho giữa chi nhánh:</strong> chọn loại (vật tư / SP bán), CN xuất → CN nhận, xác nhận 2 đầu.</span></li>
+<li class="task"><span class="cbx off"></span><span>Lịch sử xuất/nhập/chuyển kho có <strong>audit trail</strong>.</span></li>
+</ul>
+<p><em>Nhà cung cấp (chung):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Quản lý danh sách nhà cung cấp: tên, liên hệ, link tới vật tư + SP bán mà NCC cung cấp.</span></li>
+<li class="task"><span class="cbx off"></span><span>Lịch sử nhập hàng theo nhà cung cấp.</span></li>
+</ul>
+<p><strong>Edge cases:</strong> vật tư hết giữa lúc KTV đang làm DV → app cho phép chọn vật tư thay thế + ghi nhận; sản phẩm ngừng KD → off, giữ lịch sử; NCC cung cấp cả vật tư lẫn SP bán → hiển thị cả 2 loại trong chi tiết NCC.</p>
+<h4 id="f21-b-n-s-n-ph-m-ch-m-s-c-cho-kh-ch-retail-entity-products" class="h4">F21 — Bán sản phẩm chăm sóc cho khách <em>(retail — entity <code>products</code>)</em></h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>khách</strong>, tôi muốn <strong>mua sản phẩm chăm sóc mà spa dùng cho mình</strong>, để <strong>duy trì kết quả ở nhà giữa các lần đến spa</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Khách xem được <strong>danh mục sản phẩm bán lẻ</strong> (<code>products</code>) trên app (ảnh, mô tả, giá, đánh giá) — F47 entity riêng, không lẫn với vật tư tiêu hao.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gợi ý sản phẩm <strong>dựa trên dịch vụ đã dùng + Beauty Profile</strong> (vd: vừa làm facial → gợi ý serum cùng dòng).</span></li>
+<li class="task"><span class="cbx off"></span><span>Mua tại quầy (POS, F4) hoặc đặt qua app (giao tại chi nhánh lần tới, hoặc đặt kèm khi booking).</span></li>
+<li class="task"><span class="cbx off"></span><span>Tự động trừ <code>product_inventory</code> per chi nhánh khi bán.</span></li>
+<li class="task"><span class="cbx off"></span><span>Lịch sử mua sản phẩm nằm trong <strong>Customer-360</strong> (F5).</span></li>
+<li class="task"><span class="cbx off"></span><span>Doanh thu bán lẻ tách biệt trong báo cáo (F8/F18) — không gộp với doanh thu dịch vụ.</span></li>
+</ul>
+<h4 id="f48-automation-flow-ch-m-s-c-kh-ch-t-ng" class="h4">F48 — Automation flow (chăm sóc khách tự động)</h4>
+<blockquote><p>Mô hình: <strong>Trigger → Điều kiện (phân khúc) → Hành động</strong>. Admin tenant cấu hình, hệ thống chạy tự động. Kết hợp F16 (phân khúc), F25 (voucher), F30 (broadcast), F31 (telesale), F49 (loyalty).</p></blockquote>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>admin/marketing</strong>, tôi muốn <strong>tạo các flow tự động chăm sóc khách theo sự kiện và phân khúc</strong>, để <strong>giữ khách quay lại mà không cần nhân viên nhớ và gọi từng người</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<p><em>Trigger (khi nào chạy):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Thời gian:</strong> khách không quay lại sau X ngày; Y ngày trước sinh nhật; Z ngày sau lần đầu đăng ký.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Sự kiện:</strong> sau khi hoàn thành dịch vụ; sau khi mua gói; sau khi hết liệu trình; sau rating ≤ 3 sao; sau đăng ký mới.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Chu kỳ:</strong> đến kỳ tái chăm sóc (theo liệu trình/Beauty Profile); đến kỳ gội dưỡng (2 tuần).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Ngưỡng:</strong> tổng chi tiêu vượt X; điểm loyalty đạt mốc; sắp hết hạn gói/ví.</span></li>
+</ul>
+<p><em>Điều kiện / phân khúc (áp dụng cho ai):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Lọc theo: phân khúc khách (F16), dịch vụ đã dùng, chi nhánh, tần suất, cấp bậc loyalty (F49), custom field (F40).</span></li>
+<li class="task"><span class="cbx off"></span><span>Kết hợp nhiều điều kiện (AND/OR).</span></li>
+</ul>
+<p><em>Hành động (làm gì):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Gửi tin nhắn (push/Zalo/SMS) — template có biến cá nhân hóa (<code>{tên}</code>, <code>{dịch_vụ}</code>, <code>{ngày}</code>...).</span></li>
+<li class="task"><span class="cbx off"></span><span>Tặng voucher tự động (liên kết F25).</span></li>
+<li class="task"><span class="cbx off"></span><span>Cộng điểm loyalty bonus (liên kết F49).</span></li>
+<li class="task"><span class="cbx off"></span><span>Giao lead cho telesale (chuyển vào pipeline F31).</span></li>
+<li class="task"><span class="cbx off"></span><span>Giao task tư vấn viên (F32).</span></li>
+<li class="task"><span class="cbx off"></span><span>Gợi ý đặt lịch (deep link vào app khách → F2).</span></li>
+<li class="task"><span class="cbx off"></span><span>Chuỗi hành động nối tiếp: vd gửi push → chờ 3 ngày → nếu chưa đặt lịch → giao telesale.</span></li>
+</ul>
+<p><em>Flow mẫu (preset — tenant bật/tắt/tùy chỉnh):</em></p>
+<div class="table-wrap"><table>
+<thead><tr><th>Flow</th><th>Trigger</th><th>Hành động</th></tr></thead>
+<tbody>
+<tr><td><strong>Win-back</strong></td><td>Không quay lại 30 ngày</td><td>Zalo + voucher 20%</td></tr>
+<tr><td><strong>Chúc sinh nhật</strong></td><td>3 ngày trước birthday</td><td>Push + voucher quà tặng</td></tr>
+<tr><td><strong>Nhắc liệu trình</strong></td><td>Hết buổi thứ N</td><td>Push nhắc + link booking</td></tr>
+<tr><td><strong>Cứu rating thấp</strong></td><td>Rating ≤ 3 sao</td><td>Giao telesale + voucher xin lỗi</td></tr>
+<tr><td><strong>Upsell sau dịch vụ</strong></td><td>1 ngày sau hoàn thành</td><td>Gợi ý sản phẩm retail</td></tr>
+<tr><td><strong>Chào khách mới</strong></td><td>1 giờ sau đăng ký</td><td>Welcome + hướng dẫn đặt lịch</td></tr>
+</tbody></table></div>
+<p><em>Quản lý &amp; tracking:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Dashboard: flow nào đang chạy, bao nhiêu khách triggered, bao nhiêu chuyển đổi (đặt lịch/mua gói).</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi flow có <strong>trạng thái on/off</strong> — tắt không xóa, bật lại chạy tiếp.</span></li>
+<li class="task"><span class="cbx off"></span><span>Lịch sử: khách X nhận flow nào, khi nào, kết quả.</span></li>
+<li class="task"><span class="cbx off"></span><span>Giới hạn tần suất: 1 khách không nhận quá Y tin nhắn/tuần (tránh spam, cấu hình được).</span></li>
+</ul>
+<h4 id="f49-loyalty-t-ch-i-m-c-p-b-c-i-qu" class="h4">F49 — Loyalty: tích điểm + cấp bậc + đổi quà</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>khách</strong>, tôi muốn <strong>tích điểm mỗi lần dùng dịch vụ, lên hạng để nhận ưu đãi tốt hơn, và đổi điểm lấy quà/dịch vụ miễn phí</strong>, để <strong>có lý do quay lại spa này thay vì đi nơi khác</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<p><em>Tích điểm (earn):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Quy tắc tích điểm do admin cấu hình:</span></li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Hành động</th><th>Điểm (ví dụ)</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td>Chi tiêu dịch vụ</td><td>1 điểm / 10.000đ</td><td>Quy đổi theo doanh thu</td></tr>
+<tr><td>Mua sản phẩm retail</td><td>1 điểm / 10.000đ</td><td>F47</td></tr>
+<tr><td>Hoàn thành đánh giá</td><td>+5 điểm</td><td>Khuyến khích feedback</td></tr>
+<tr><td>Giới thiệu bạn (F27)</td><td>+50 điểm</td><td>Khi bạn đặt lần đầu</td></tr>
+<tr><td>Đặt giờ thấp điểm</td><td>+10 điểm</td><td>Bonus san tải</td></tr>
+<tr><td>Check-in đúng hẹn</td><td>+5 điểm</td><td>Chống no-show</td></tr>
+</tbody></table></div>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Admin thêm/sửa/on-off từng quy tắc; thay đổi tỉ lệ không ảnh hưởng điểm đã tích.</span></li>
+<li class="task"><span class="cbx off"></span><span>Cấp bậc cao hơn được <strong>bonus % điểm</strong> (vd Gold +20%).</span></li>
+</ul>
+<p><em>Cấp bậc (tier):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Admin định nghĩa các bậc: tên, ngưỡng (điểm tích lũy hoặc tổng chi tiêu/năm), quyền lợi.</span></li>
+<li class="task"><span class="cbx off"></span><span>Bậc mặc định (preset, admin tùy chỉnh):</span></li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Bậc</th><th>Ngưỡng (ví dụ)</th><th>Quyền lợi</th></tr></thead>
+<tbody>
+<tr><td><strong>Member</strong></td><td>Mặc định</td><td>Tích điểm cơ bản</td></tr>
+<tr><td><strong>Silver</strong></td><td>≥ 500 điểm hoặc ≥ 5tr/năm</td><td>+10% bonus điểm, ưu tiên đặt lịch</td></tr>
+<tr><td><strong>Gold</strong></td><td>≥ 1.500 điểm hoặc ≥ 15tr/năm</td><td>+20% bonus, giảm 5% dịch vụ, booking ưu tiên</td></tr>
+<tr><td><strong>Platinum</strong></td><td>≥ 5.000 điểm hoặc ≥ 50tr/năm</td><td>+30% bonus, giảm 10%, dịch vụ VIP, quà sinh nhật</td></tr>
+</tbody></table></div>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Auto-upgrade:</strong> đạt ngưỡng → lên bậc tự động + thông báo chúc mừng (F44).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Chính sách giữ bậc / downgrade:</strong> admin cấu hình (vd: đánh giá lại mỗi năm, không đạt ngưỡng → xuống 1 bậc).</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi bậc có <strong>trạng thái on/off</strong> — tắt bậc thì gộp vào bậc gần nhất.</span></li>
+</ul>
+<p><em>Đổi quà (redeem):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Admin tạo <strong>catalog quà đổi</strong>: dịch vụ miễn phí, sản phẩm, voucher giảm giá, upgrade dịch vụ.</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi phần quà có: tên, mô tả, ảnh, số điểm cần, số lượng (hạn mức hoặc vô hạn), hạn dùng, <strong>on/off</strong>.</span></li>
+<li class="task"><span class="cbx off"></span><span>Khách đổi điểm trên app → nhận voucher/quyền lợi → dùng khi đặt lịch hoặc thanh toán (POS F4).</span></li>
+<li class="task"><span class="cbx off"></span><span>Giới hạn: tối đa X điểm đổi / tháng (nếu admin muốn).</span></li>
+<li class="task"><span class="cbx off"></span><span>Lịch sử đổi quà có audit trail.</span></li>
+</ul>
+<p><em>Trên app khách:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Tab Loyalty / Thành viên:</strong> điểm hiện tại, bậc, thanh tiến độ lên bậc tiếp, quyền lợi bậc hiện tại.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Lịch sử:</strong> tích bao nhiêu (từ đâu), đổi bao nhiêu (lấy gì), còn lại bao nhiêu.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Catalog quà đổi:</strong> xem + đổi ngay.</span></li>
+<li class="task"><span class="cbx off"></span><span>Push thông báo: sắp lên bậc, điểm sắp hết hạn (nếu có expiry).</span></li>
+</ul>
+<p><em>Trên web admin:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Cấu hình toàn bộ: quy tắc tích, bậc, catalog quà, chính sách downgrade.</span></li>
+<li class="task"><span class="cbx off"></span><span>Dashboard loyalty: phân bố khách theo bậc, tỉ lệ redemption, điểm phát hành vs sử dụng.</span></li>
+<li class="task"><span class="cbx off"></span><span>Xuất báo cáo chi phí loyalty (giá trị quà đã đổi).</span></li>
+</ul>
+<h4 id="f50-operations-board-b-ng-gi-m-s-t-h-nh-tr-nh-kh-ch-t-i-chi-nh-nh" class="h4">F50 — Operations Board: Bảng giám sát hành trình khách tại chi nhánh</h4>
+<blockquote><p><strong>Bảng giám sát realtime</strong> (không phải nơi thao tác nghiệp vụ). Hiển thị toàn bộ khách trong ngày, mỗi khách là 1 card di chuyển qua 6 cột pipeline. QL chi nhánh nhìn bao quát, phát hiện tắc nghẽn, điều phối nhân sự. <strong>Mọi thao tác nghiệp vụ chi tiết (tư vấn, ghi nhận DV, thanh toán) đều thực hiện tại Customer Detail (F5)</strong> — board chỉ giữ 3 chức năng: <strong>(1) theo dõi trạng thái</strong>, <strong>(2) chuyển trạng thái nhanh</strong>, <strong>(3) gán nhân viên</strong>.</p></blockquote>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>quản lý chi nhánh</strong>, tôi muốn <strong>nhìn thấy toàn bộ khách đang ở bước nào trong hành trình</strong> (đã đặt → chờ phục vụ → tư vấn → đang làm → thanh toán → xong), để <strong>kiểm soát vận hành, phát hiện tắc nghẽn, và điều phối nhân sự kịp thời</strong>.</p></blockquote>
+<p><strong>Nguyên tắc thiết kế:</strong></p>
+<blockquote><p><strong>Board = giám sát. Customer Detail = thao tác.</strong> Click vào card trên board → navigate đến Customer Detail (F5), nơi tập trung toàn bộ nghiệp vụ cho lượt đến đó. Không nhúng form nghiệp vụ (tư vấn, chọn DV, chọn phòng/giường, thanh toán) vào board. Lý do: (1) mobile-first — nhân viên thao tác trên điện thoại, Customer Detail tối ưu cho mobile hơn Kanban; (2) single source of truth — tránh logic phân tán giữa board và Customer Detail; (3) board nhẹ = realtime mượt.</p></blockquote>
+<p><strong>Adaptation cho mobile (v3.2):</strong></p>
+<blockquote><p>Kanban 6 cột <strong>không khả thi trên màn hình điện thoại</strong>. Board trên mobile dùng <strong>list view + filter chips theo stage</strong> (thay vì 6 cột ngang). Mỗi stage là 1 chip filter, tap chip → lọc cards theo stage. Section <strong>"Cần xử lý"</strong> nổi bật ở đầu (khách chờ lâu, chưa gán NV, quá giờ). Chi tiết: xem E40 (QL mobile), E10 (Lễ tân mobile).</p></blockquote>
+<p><strong>Web desktop — gộp vào trang Booking (v3.4):</strong></p>
+<blockquote><p>Bỏ trang Operations Board riêng trên web desktop. Trang Booking (S03) thêm <strong>view "Pipeline"</strong> (toggle Calendar / Pipeline / Danh sách): stat cards theo trạng thái (click để filter), cards nhóm theo status, quick actions giữ nguyên. Lý do: (1) Lễ tân chỉ cần 1 màn hình booking xuyên suốt thay vì chuyển qua lại 2 trang; (2) mobile apps QL/Lễ tân đã đảm nhiệm operations monitoring realtime; (3) giảm context switching.</p></blockquote>
+<p><strong>Pipeline 6 bước:</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>Bước</th><th>Cột Kanban</th><th>Trên board: chỉ giám sát + gán</th><th>Nghiệp vụ chi tiết: tại Customer Detail (F5)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>Đã đặt</strong></td><td>Hiển thị booking đã confirm. Quick action: <strong>Check-in</strong></td><td>—</td></tr>
+<tr><td>2</td><td><strong>Chờ phục vụ</strong></td><td>Hiển thị thời gian chờ, cảnh báo. Quick action: <strong>Gán TV</strong> (chọn luôn hoặc hàng đợi), <strong>Bỏ qua TV</strong></td><td>—</td></tr>
+<tr><td>3</td><td><strong>Tư vấn</strong> <em>(optional)</em></td><td>Hiển thị TV đang phụ trách. Quick action: <strong>Chốt xong</strong> (chuyển trạng thái)</td><td>Form tư vấn, chọn DV, chốt chi phí → tại Customer Detail</td></tr>
+<tr><td>4</td><td><strong>Đang làm</strong></td><td>Hiển thị KTV + timer còn lại, cảnh báo quá giờ. Quick action: <strong>Hoàn thành DV</strong></td><td>Ghi nhận phòng/giường, checklist, vật tư → tại Customer Detail / App KTV (F6)</td></tr>
+<tr><td>5</td><td><strong>Chờ thanh toán</strong></td><td>Hiển thị tổng tiền. Quick action: <strong>Đã thanh toán</strong> / <strong>Trừ buổi</strong></td><td>Thanh toán thực tế → tại POS (F4) hoặc Customer Detail</td></tr>
+<tr><td>6</td><td><strong>Hoàn thành</strong></td><td>Tóm tắt: thời gian, DV, tiền, rating</td><td>—</td></tr>
+</tbody></table></div>
+<p><strong>Acceptance criteria — Tổng quan board:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Mỗi chi nhánh có board riêng; QL chọn chi nhánh trên header.</span></li>
+<li class="task"><span class="cbx off"></span><span>Board hiển thị <strong>chỉ khách trong ngày hôm nay</strong> (đã đặt + walk-in).</span></li>
+<li class="task"><span class="cbx off"></span><span>Auto-refresh realtime (hoặc polling ngắn) — card tự chuyển cột khi trạng thái thay đổi.</span></li>
+<li class="task"><span class="cbx off"></span><span>Thanh thống kê nhanh: tổng khách hôm nay, đang trong pipeline, thời gian chờ trung bình, KTV rảnh/tổng.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Click card → navigate đến Customer Detail</strong> (<code>/customers/:id?visit=:visitId</code>) — không mở sheet nghiệp vụ trên board.</span></li>
+</ul>
+<p><strong>Acceptance criteria — Card trên board (hiển thị):</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Card: tên khách, membership tier, dịch vụ (tóm tắt), giờ hẹn.</span></li>
+<li class="task"><span class="cbx off"></span><span>Nhân viên phụ trách: TV (khi đang tư vấn), KTV (khi đang làm).</span></li>
+<li class="task"><span class="cbx off"></span><span>Thời gian: giờ hẹn, thời gian chờ (bước 2), timer còn lại (bước 4), giờ xong (bước 6).</span></li>
+<li class="task"><span class="cbx off"></span><span>Cảnh báo: dị ứng (đỏ), quá giờ (đỏ), chờ lâu &gt;10p (đỏ).</span></li>
+<li class="task"><span class="cbx off"></span><span>Ghi chú (tối đa 2 dòng). Rating (chỉ cột Hoàn thành).</span></li>
+</ul>
+<p><strong>Acceptance criteria — Quick actions trên board (chuyển trạng thái + gán):</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Bước 1 → 2:</strong> Nút <strong>"Check-in"</strong> trên card → chuyển sang Chờ phục vụ.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Bước 2 → 3:</strong> Dropdown <strong>gán TV</strong> (chọn TV đang rảnh) + nút <strong>"Chuyển tư vấn"</strong>. Hoặc nút <strong>"Bỏ qua TV"</strong> → chuyển thẳng Đang làm.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Bước 3 → 4:</strong> Nút <strong>"Chốt xong"</strong> → chuyển sang Đang làm (chỉ khi TV đã chốt DV tại Customer Detail).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Bước 4 → 5:</strong> Nút <strong>"Hoàn thành DV"</strong> → chuyển sang Chờ thanh toán.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Bước 5 → 6:</strong> Nút <strong>"Đã thanh toán"</strong> hoặc <strong>"Trừ buổi"</strong> (liệu trình prepaid) → chuyển Hoàn thành.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Gán KTV:</strong> QL có thể gán/đổi KTV trực tiếp trên board (dropdown trên card bước 2–4).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Hủy:</strong> nút "Hủy" trên card bất kỳ bước → nhập lý do → card rời pipeline.</span></li>
+<li class="task"><span class="cbx off"></span><span>Quick actions hiển thị dạng <strong>icon button nhỏ</strong> hoặc <strong>context menu</strong> trên card — không mở sheet/form.</span></li>
+</ul>
+<p><strong>Acceptance criteria — Bước 6: Hoàn thành:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Card tóm tắt: tổng thời gian từ check-in đến xong, dịch vụ, tổng tiền, phương thức thanh toán, rating (nếu có).</span></li>
+<li class="task"><span class="cbx off"></span><span>Cột hoàn thành chỉ hiển thị <strong>3 khách gần nhất</strong> + nút "Xem thêm".</span></li>
+</ul>
+<p><strong>Nghiệp vụ chi tiết — tại Customer Detail (F5), KHÔNG trên board:</strong></p>
+<blockquote><p>Các thao tác sau <strong>không còn nằm trên Operations Board</strong>. Nhân viên click card → navigate đến Customer Detail → thao tác tại section "Lượt đến đang diễn ra":</p>
+<ul>
+<li>Form ghi nhận tư vấn (nội dung, chọn DV, chốt chi phí) — <strong>bước 3</strong></li>
+<li>Ghi nhận phòng/giường/ghế, checklist quy trình, vật tư tiêu hao — <strong>bước 4</strong></li>
+<li>Thanh toán / xuất hóa đơn — <strong>bước 5</strong> (liên kết POS F4)</li>
+<li>Chụp ảnh trước/sau, ghi chú Beauty Profile — <strong>bước 4</strong> (KTV dùng App F6)</li>
+</ul></blockquote>
+<p><strong>Liên kết module:</strong></p>
+<ul>
+<li>Booking (F2): nguồn card cột "Đã đặt".</li>
+<li>Check-in &amp; hàng đợi (F3): xử lý bước check-in.</li>
+<li><strong>Customer-360 (F5): trung tâm thao tác — mọi nghiệp vụ chi tiết cho lượt đến diễn ra tại đây.</strong></li>
+<li>Module tư vấn (F32): form tư vấn chạy trong Customer Detail.</li>
+<li>App KTV (F6): KTV thao tác trên mobile qua Customer Detail hoặc app riêng.</li>
+<li>POS (F4): thanh toán + hóa đơn (liên kết từ Customer Detail bước 5).</li>
+<li>Gói liệu trình (F11): kiểm tra dịch vụ thuộc gói → trừ buổi.</li>
+<li>Notification (F44): push khi khách check-in, chuyển bước, chờ lâu.</li>
+<li>HRM (F12): ghi nhận dịch vụ → tính KPI + hoa hồng.</li>
+</ul>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Khách đổi dịch vụ giữa chừng (đang tư vấn hoặc đang làm) → TV/KTV cập nhật lại tại Customer Detail, board tự cập nhật.</li>
+<li>Khách bỏ về giữa chừng → nhân viên đánh dấu "Hủy" trên board → card rời pipeline, lý do được ghi lại.</li>
+<li>Khách vãng lai walk-in không booking → lễ tân tạo booking nhanh + check-in ngay → vào pipeline từ bước 2.</li>
+<li>Cùng lúc nhiều khách chờ tư vấn → tư vấn viên pick theo thứ tự hàng đợi (FIFO) hoặc QL chi nhánh ưu tiên.</li>
+<li>KTV thay giữa chừng (vd nghỉ giữa buổi) → QL gán KTV mới trên board, Customer Detail ghi nhận cả 2.</li>
+<li>Mất mạng → F9 offline-first, card vẫn chuyển bước được, đồng bộ khi có mạng.</li>
+</ul>
+<h4 id="f51-h-n-m-c-booking-t-ng-booking-capacity-v3-7" class="h4">F51 — Hạn mức booking tự động (Booking Capacity) <em>(v3.7)</em></h4>
+<blockquote><p>Kiểm soát lượng booking tránh quá tải chi nhánh. Hạn mức <strong>tự động tính</strong> từ số KTV có ca (F22) + skill mapping (F7), không cần admin set cứng.</p></blockquote>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>khách</strong>, tôi muốn <strong>nhìn thấy ngay khung giờ nào còn chỗ hay đã đầy</strong> khi đặt lịch, <strong>dạng trực quan như chọn suất xem phim</strong>, để <strong>không mất thời gian chọn giờ rồi bị báo hết chỗ</strong>.</p></blockquote>
+<blockquote><p>Là <strong>QL chi nhánh</strong>, tôi muốn <strong>hệ thống tự giới hạn booking theo năng lực nhân sự thực tế</strong>, để <strong>không bị quá tải vào giờ cao điểm, ảnh hưởng chất lượng dịch vụ</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<p><em>Tính capacity (time-based):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Capacity tính theo <strong>phút khả dụng</strong>, không đếm đầu KTV. Công thức per slot (1 giờ) per nhóm DV:</span><ul>
+<li><strong>Tổng phút khả dụng</strong> = số KTV có ca (từ roster F22) có skill nhóm DV đó (từ F7) × 60 phút.</li>
+<li><strong>Phút đã đặt</strong> = tổng thời lượng booking đã đặt chồng lên slot đó (DV 90p chồng 2 slot liên tiếp).</li>
+<li><strong>Capacity còn lại</strong> = tổng phút khả dụng − phút đã đặt.</li>
+<li><strong>Hiển thị:</strong> quy đổi thành "số khách ước lượng còn nhận được" = capacity còn lại ÷ thời lượng trung bình DV nhóm đó (làm tròn xuống).</li>
+</ul></li>
+<li class="task"><span class="cbx off"></span><span>Tính <strong>realtime</strong> mỗi khi hiển thị slot: roster thay đổi (KTV nghỉ/đổi ca) → capacity cập nhật ngay.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Nhóm dịch vụ</strong> (service group/category từ F45): mỗi nhóm tính capacity riêng. VD: Facial cần KTV da, Massage cần KTV massage — capacity mỗi nhóm phụ thuộc số KTV có skill tương ứng.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Combo đa nhóm:</strong> khi khách chọn DV thuộc nhiều nhóm, <strong>check từng nhóm riêng</strong> — tất cả nhóm đều phải còn capacity thì slot mới khả dụng.</span></li>
+<li class="task"><span class="cbx off"></span><span>DV kéo dài &gt; 1 giờ (VD: 90p) → chiếm phút đã đặt ở <strong>cả 2 slot liên tiếp</strong> (giờ bắt đầu + giờ kế tiếp). DV &lt; 1 giờ (VD: 30p) → 1 KTV phục vụ được 2 khách/slot, capacity phản ánh đúng.</span></li>
+</ul>
+<p><em>UI chọn giờ dạng "suất" (cinema-style) — thay thế calendar cũ:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>Date strip ngang:</strong> hiển thị <strong>7 ngày cùng lúc</strong> (grid-cols-7), tổng <strong>28 ngày</strong> với nút prev/next phân trang. Mỗi ô: thứ viết tắt + số ngày (không hiện tháng). <strong>Ngoại lệ:</strong> ngày 1 hàng tháng hiển thị thêm "Th{n}" để đánh dấu đổi tháng. Hôm nay mặc định selected; khi không selected → <strong>underline</strong> số ngày (không dùng text "Nay").</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Time grid:</strong> khi chọn ngày → hiển thị <strong>10 slot giờ</strong> (8:00–17:00, interval 1 giờ), chia 2 nhóm <strong>Sáng</strong> (8–12) + <strong>Chiều</strong> (13–17). Mỗi slot là ô tappable.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Color-coding 3 mức</strong> bằng <strong>solid background</strong> (không viền) dựa trên capacity còn lại:</span><ul>
+<li>🟢 <strong>Xanh (available):</strong> còn ≥ 50% capacity → bg-emerald.</li>
+<li>🟡 <strong>Vàng (filling):</strong> còn 1–49% capacity → bg-amber.</li>
+<li>⚫ <strong>Xám (full):</strong> 0% capacity → bg-muted, <strong>disabled</strong> không chọn được.</li>
+</ul></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi slot hiển thị <strong>text phụ</strong> (VD: "Còn 3" hoặc "Hết") để khách biết rõ.</span></li>
+<li class="task"><span class="cbx off"></span><span>Slot chọn được: tap → selected (bg-primary). Slot disabled: không tap được, text "Hết".</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Giờ đã qua</strong> trong ngày hôm nay: disabled, style mờ (không hiện capacity — đã qua rồi).</span></li>
+<li class="task"><span class="cbx off"></span><span>Sau khi chọn slot → phần chọn KTV (tùy chọn) hiển thị bên dưới, chỉ gồm KTV trống tại slot đã chọn.</span></li>
+</ul>
+<p><em>Xem capacity trong Settings chi nhánh:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Tab <strong>"Hạn mức booking"</strong> trong S16 Settings → chọn chi nhánh + ngày → bảng grid hiển thị capacity/giờ/nhóm DV (read-only, tính tự động).</span></li>
+<li class="task"><span class="cbx off"></span><span>Hiển thị: tổng KTV có ca, số booking đã đặt, capacity còn lại — per slot per nhóm DV.</span></li>
+<li class="task"><span class="cbx off"></span><span>Mục đích: Admin/QL CN <strong>theo dõi</strong> năng lực phục vụ, phát hiện giờ cao điểm thiếu nhân sự → điều chỉnh roster (F22).</span></li>
+</ul>
+<p><strong>Liên kết:</strong></p>
+<ul>
+<li><strong>F22 (Roster):</strong> nguồn dữ liệu ca làm KTV → input tính capacity.</li>
+<li><strong>F7 (Skill mapping):</strong> KTV nào làm được nhóm DV nào → phân bổ capacity theo nhóm.</li>
+<li><strong>F2 (Smart Booking):</strong> booking wizard sử dụng capacity API để hiển thị slot + màu sắc.</li>
+<li><strong>F45 (Service catalog):</strong> nhóm dịch vụ (category) là đơn vị tính capacity.</li>
+<li><strong>F26 (Waiting list):</strong> khi slot hết capacity → gợi ý "Đăng ký chờ" (Phase 2).</li>
+</ul>
+<h4 id="f9-offline-first" class="h4">F9 — Offline-first</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>lễ tân</strong>, tôi muốn <strong>vẫn check-in khách và thu tiền được khi mất internet tại chi nhánh</strong>, để <strong>không gián đoạn phục vụ chỉ vì hạ tầng mạng</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<p><em>Phạm vi offline (Phase 1):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span><strong>POS + check-in vẫn hoạt động khi mất mạng</strong> tại chi nhánh — 2 nghiệp vụ bắt buộc offline.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Booking read-only offline:</strong> xem danh sách booking đã đặt hôm nay (đã sync trước đó), không tạo booking mới khi offline (cần check capacity realtime).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Customer profile read-only offline:</strong> xem thông tin khách đã cache (tên, SĐT, dị ứng, ghi chú gần nhất). Không sửa Beauty Profile offline.</span></li>
+</ul>
+<p><em>Sync strategy:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Giao dịch offline được lưu vào <strong>hàng đợi local</strong> (queue) với timestamp + unique ID (UUID).</span></li>
+<li class="task"><span class="cbx off"></span><span>Khi có mạng trở lại → <strong>tự động đồng bộ</strong> theo thứ tự FIFO, retry tối đa 3 lần nếu lỗi.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Idempotent sync:</strong> dùng unique transaction ID — server reject nếu đã nhận → chống nhân đôi giao dịch.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hiển thị <strong>trạng thái sync</strong> cho lễ tân: badge "X giao dịch chờ đồng bộ", trạng thái (đang sync / lỗi / hoàn thành).</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Conflict resolution:</strong> nếu 2 thiết bị cùng sửa 1 record offline → <strong>last-write-wins</strong> cho dữ liệu không tài chính; <strong>manual resolve</strong> cho giao dịch tiền (hiện cảnh báo cho QL CN).</span></li>
+</ul>
+<p><em>PC chi nhánh (node đồng bộ):</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>1 PC/chi nhánh chạy <strong>service nền</strong> đóng vai local sync hub: cache dữ liệu ngày (booking, khách, dịch vụ, giá), nhận giao dịch offline từ app nhân viên qua LAN, đẩy lên server khi có internet.</span></li>
+<li class="task"><span class="cbx off"></span><span>PC cũng đóng vai <strong>hub in ấn</strong>: nhận lệnh in hóa đơn/phiếu từ app nhân viên qua LAN → in ra máy in/két tiền.</span></li>
+<li class="task"><span class="cbx off"></span><span>Phần mềm PC: <strong>web app chạy trên browser</strong> (không cài native), auto-start khi bật máy, dashboard đơn giản hiển thị trạng thái sync + hàng đợi in.</span></li>
+</ul>
+<p><em>Giới hạn offline:</em></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Không tạo booking mới offline (cần capacity check realtime).</span></li>
+<li class="task"><span class="cbx off"></span><span>Không duyệt hoàn/hủy offline (cần QL approve online).</span></li>
+<li class="task"><span class="cbx off"></span><span>Thời gian offline tối đa khuyến nghị: <strong>4 giờ</strong> — sau đó cảnh báo lễ tân ưu tiên khôi phục mạng.</span></li>
+</ul>
+<hr>
+<h2 id="3-y-u-c-u-phi-ch-c-n-ng" class="h2">3. Yêu cầu phi chức năng</h2>
+<h3 id="3-1-performance" class="h3">3.1. Performance</h3>
+<ul>
+<li>Đặt lịch / check-in: phản hồi &lt; <strong>2s</strong> ở điều kiện mạng bình thường.</li>
+<li>Chịu tải cao điểm cuối tuần/lễ (nhiều chi nhánh đồng thời) không khóa lẫn nhau.</li>
+</ul>
+<h3 id="3-2-offline-tin-c-y" class="h3">3.2. Offline &amp; độ tin cậy</h3>
+<ul>
+<li><strong>Offline-first</strong> cho nghiệp vụ tại chi nhánh (F9); mất mạng vẫn phục vụ &amp; thu tiền được.</li>
+<li>Đồng bộ idempotent (chống nhân đôi giao dịch khi mạng chập chờn).</li>
+</ul>
+<h3 id="3-3-security-ph-n-quy-n" class="h3">3.3. Security &amp; phân quyền</h3>
+<ul>
+<li>Đăng nhập khách bằng SĐT/OTP; nhân sự có tài khoản phân vai (mục 2.1).</li>
+<li><strong>RBAC động</strong>: permission key + data scope, không hardcode role name. Admin tenant tự tạo/sửa vai trò.</li>
+<li><strong>Cô lập dữ liệu tenant</strong> (schema-per-tenant): tenant A không bao giờ truy cập dữ liệu tenant B, kể cả lỗi code.</li>
+<li><strong>2 lớp gate:</strong> Entitlement (gói SaaS, 402) → RBAC (quyền user, 403).</li>
+<li>Dữ liệu khách (ảnh, hồ sơ) mã hóa khi lưu &amp; truyền; HTTPS bắt buộc.</li>
+<li>Nhật ký thao tác (audit) cho các hành động nhạy cảm (sửa hóa đơn, chỉnh lương, impersonate).</li>
+</ul>
+<h3 id="3-4-compatibility-platform" class="h3">3.4. Compatibility (Platform)</h3>
+<ul>
+<li><strong>App khách:</strong> iOS + Android (điện thoại).</li>
+<li><strong>App nhân viên:</strong> iOS + Android (điện thoại) — 1 app duy nhất, phân quyền role. Hỗ trợ chế độ tablet cho lễ tân POS.</li>
+<li><strong>PC chi nhánh:</strong> chạy nền (node đồng bộ + in ấn) — không yêu cầu nhân viên tương tác trực tiếp.</li>
+<li><strong>Web admin:</strong> trình duyệt (Chrome, Safari, Firefox) trên desktop/laptop — cho HQ + QL CN + Marketing.</li>
+<li><strong>Web platform admin:</strong> trình duyệt — cho super-admin SaaS.</li>
+</ul>
+<h3 id="3-5-tu-n-th-ph-p-l" class="h3">3.5. Tuân thủ &amp; pháp lý</h3>
+<ul>
+<li>Xuất <strong>hóa đơn điện tử</strong> theo quy định VN (qua nhà cung cấp bên thứ 3).</li>
+<li>Thiết kế dữ liệu/hồ sơ số sẵn sàng cho khả năng "chăm sóc sắc đẹp" bị đưa vào <strong>diện kinh doanh có điều kiện</strong> (cảnh báo trong <code>thi-truong-*.md</code>) — chuỗi bài bản sẽ hưởng lợi khi sàng lọc.</li>
+</ul>
+<h3 id="3-6-ng-n-ng" class="h3">3.6. Ngôn ngữ</h3>
+<ul>
+<li>Tiếng Việt (giai đoạn đầu).</li>
+</ul>
+<hr>
+<h2 id="4-giao-di-n-thi-t-b" class="h2">4. Giao diện &amp; thiết bị</h2>
+<blockquote><p><strong>Triết lý: đơn giản, gọn, mobile-first.</strong> Ở chi nhánh, nhân viên dùng <strong>điện thoại</strong> là chính — không bắt buộc ngồi trước PC. PC chi nhánh chạy nền (node đồng bộ + in ấn), nhân viên không cần tương tác thường xuyên.</p></blockquote>
+<h3 id="4-0-quy-t-c-ux-chung" class="h3">4.0. Quy tắc UX chung</h3>
+<h4 id="4-0-1-right-sheet-slide-over-thay-v-page-ri-ng-cho-crud" class="h4">4.0.1. Right Sheet (slide-over) — thay vì page riêng cho CRUD</h4>
+<blockquote><p><strong>Nguyên tắc:</strong> người dùng <strong>không bao giờ rời khỏi danh sách/dashboard</strong> khi thêm mới, cập nhật, hoặc xem chi tiết một bản ghi. Mọi thao tác CRUD mở dạng <strong>right sheet</strong> (panel trượt từ bên phải), giữ nguyên ngữ cảnh phía sau.</p></blockquote>
+<p><strong>Khi nào dùng Right Sheet (mặc định):</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>Thao tác</th><th>Ví dụ</th><th>Giao diện</th></tr></thead>
+<tbody>
+<tr><td><strong>Thêm mới</strong> (Create)</td><td>Thêm khách, thêm dịch vụ, thêm nhân viên, tạo booking, tạo phiếu nhập kho</td><td>Right sheet chứa form — submit xong đóng sheet, danh sách tự refresh</td></tr>
+<tr><td><strong>Cập nhật</strong> (Update)</td><td>Sửa thông tin khách, sửa giá dịch vụ, sửa ca làm</td><td>Right sheet chứa form (pre-filled) — giống thêm mới nhưng có data</td></tr>
+<tr><td><strong>Xem chi tiết</strong> (Read)</td><td>Click 1 booking, click 1 khách, click 1 phiếu nhập kho</td><td>Right sheet hiển thị thông tin chi tiết + actions (sửa, xóa, chuyển trạng thái)</td></tr>
+<tr><td><strong>Cấu hình nhanh</strong></td><td>Cấu hình custom field, on/off dịch vụ, chỉnh checklist</td><td>Right sheet chứa form cấu hình</td></tr>
+<tr><td><strong>Xác nhận hành động</strong></td><td>Duyệt nghỉ phép, duyệt hoàn/hủy, duyệt đối soát</td><td>Dialog (nhẹ hơn sheet) hoặc right sheet nếu cần nhập thông tin</td></tr>
+</tbody></table></div>
+<p><strong>Khi nào dùng Page riêng (ngoại lệ):</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>Loại màn hình</th><th>Ví dụ</th><th>Lý do</th></tr></thead>
+<tbody>
+<tr><td><strong>Dashboard / báo cáo</strong></td><td>Dashboard ngày, BI đa chi nhánh, báo cáo doanh thu</td><td>Cần toàn bộ không gian cho chart + KPI</td></tr>
+<tr><td><strong>Flow nhiều bước</strong></td><td>Đặt lịch đa dịch vụ (F2), tạo gói liệu trình phức tạp</td><td>Wizard nhiều step, cần full-screen</td></tr>
+<tr><td><strong>Builder / cấu hình phức tạp</strong></td><td>Automation flow builder (F48), xếp ca tuần (F22)</td><td>Cần kéo thả / timeline / canvas</td></tr>
+<tr><td><strong>POS thanh toán</strong></td><td>Màn hình POS lễ tân (F4)</td><td>Full-screen chuyên dụng cho tablet</td></tr>
+<tr><td><strong>Danh sách chính</strong></td><td>Danh sách khách, danh sách booking, danh sách nhân viên</td><td>Là page gốc — sheet mở từ đây</td></tr>
+</tbody></table></div>
+<p><strong>Hành vi Right Sheet:</strong></p>
+<ul>
+<li><strong>Desktop (web admin):</strong> panel trượt từ <strong>bên phải</strong>, chiều rộng ~40–60% viewport (tùy nội dung), có overlay mờ phía sau.</li>
+<li><strong>Mobile (app nhân viên):</strong> sheet trượt từ <strong>dưới lên</strong> (bottom sheet) hoặc <strong>full-screen sheet</strong> với nút X đóng ở góc.</li>
+<li><strong>Nested sheet:</strong> đang xem chi tiết khách → bấm "Thêm booking" → sheet booking mở <strong>chồng lên</strong> (đẩy sheet cũ sang trái hoặc thu nhỏ). Tối đa <strong>2 lớp lồng</strong> — sâu hơn thì chuyển sang page riêng.</li>
+<li><strong>Đóng sheet:</strong> click overlay / nút X / Escape / swipe down (mobile). Nếu form có thay đổi chưa lưu → hiện dialog xác nhận.</li>
+<li><strong>URL không đổi</strong> khi mở sheet (không thêm <code>/edit/:id</code> vào URL) — giữ trải nghiệm "vẫn ở danh sách". Ngoại lệ: nếu cần share link chi tiết → dùng query param <code>?detail=:id</code> để deep-link vào sheet.</li>
+<li><strong>Sau khi submit:</strong> sheet đóng, danh sách phía sau <strong>tự cập nhật</strong> (optimistic update hoặc refetch), hiện toast xác nhận.</li>
+</ul>
+<p><strong>Ví dụ cụ thể trong SpaBase:</strong></p>
+<pre><code>Danh sách khách (page) → click 1 khách → [Right Sheet: Chi tiết khách + Beauty Profile + lịch sử]
+                                            → bấm "Thêm booking" → [Nested Sheet: Form booking nhanh]
+                                            → bấm "Sửa hồ sơ" → [Right Sheet: Form chỉnh thông tin]
+
+Danh sách dịch vụ (page) → bấm "Thêm dịch vụ" → [Right Sheet: Form tạo dịch vụ mới]
+                          → click 1 dịch vụ → [Right Sheet: Chi tiết + sửa giá + on/off + checklist]
+
+Cấu hình KPI (page) → click 1 bậc thưởng → [Right Sheet: Form sửa ngưỡng + % hoa hồng]
+
+Dashboard ngày (PAGE RIÊNG — không sheet, cần full-screen cho timeline + KPI)
+POS thanh toán (PAGE RIÊNG — full-screen tablet)
+Automation flow builder (PAGE RIÊNG — cần canvas kéo thả)</code></pre>
+<blockquote><p><strong>Quy tắc vàng:</strong> nếu phân vân giữa sheet và page → <strong>mặc định chọn sheet</strong>. Chỉ dùng page riêng khi có lý do rõ ràng (full-screen, flow nhiều bước, builder).</p></blockquote>
+<h4 id="4-0-2-soft-delete-x-a-m-m-m-c-nh" class="h4">4.0.2. Soft-delete — Xóa mềm mặc định</h4>
+<blockquote><p><strong>Mọi entity đều xóa mềm</strong> (soft-delete). Không xóa cứng trừ data tạm/log hết hạn.</p></blockquote>
+<ul>
+<li><strong>Xóa:</strong> nút "Xóa" trong chi tiết (right sheet) hoặc action menu trên row → <strong>AlertDialog</strong> xác nhận (tên bản ghi + cảnh báo) → backend <code>SET deleted_at = NOW()</code>, KHÔNG <code>DELETE FROM</code>.</li>
+<li><strong>Ẩn tự động:</strong> bản ghi đã xóa tự ẩn khỏi danh sách mặc định (<code>WHERE deleted_at IS NULL</code>).</li>
+<li><strong>Xem đã xóa:</strong> Admin có tab/filter "Đã xóa" trong các danh sách chính.</li>
+<li><strong>Khôi phục:</strong> nút "Khôi phục" trong tab "Đã xóa" → <code>SET deleted_at = NULL</code> → bản ghi quay lại danh sách.</li>
+<li><strong>Xóa vĩnh viễn:</strong> chỉ qua cron/retention policy hoặc admin action đặc biệt, không expose cho user thường.</li>
+<li><strong>Cột DB chuẩn:</strong> mọi bảng có <code>created_at</code>, <code>updated_at</code>, <code>deleted_at TIMESTAMPTZ DEFAULT NULL</code>.</li>
+</ul>
+<h4 id="4-0-3-branch-context-ph-m-vi-chi-nh-nh" class="h4">4.0.3. Branch Context — Phạm vi chi nhánh</h4>
+<blockquote><p><strong>Nguyên tắc:</strong> dữ liệu trong SpaBase tổ chức theo <strong>Tenant → Chi nhánh</strong>. Trên web admin và app nhân viên, người dùng luôn thao tác trong <strong>ngữ cảnh 1 chi nhánh cụ thể</strong> (hoặc "Tất cả" cho admin HQ).</p></blockquote>
+<p><strong>Global branch selector (web admin):</strong></p>
+<ul>
+<li><strong>Vị trí:</strong> dropdown trên <strong>top-nav</strong>, bên trái nhóm navigation, luôn hiển thị.</li>
+<li><strong>Chọn 1 lần</strong> → áp dụng cho <strong>mọi trang</strong> (booking, khách hàng, dịch vụ, tồn kho, POS, báo cáo...) cho đến khi đổi.</li>
+<li><strong>Lưu trạng thái:</strong> nhớ chi nhánh đã chọn (localStorage) — F5/refresh/đổi trang không mất.</li>
+<li><strong>Tùy chọn:</strong> "Tất cả chi nhánh" (chỉ dành cho role có data scope = <code>all</code>: Admin HQ, Sếp) — xem tổng hợp.</li>
+<li><strong>Auto-set:</strong> role QL chi nhánh / lễ tân / KTV tự gán chi nhánh mặc định (chi nhánh mình); admin có thể đổi.</li>
+</ul>
+<p><strong>Phạm vi dữ liệu theo chi nhánh:</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>Entity</th><th>Scope</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td>Booking</td><td>Branch</td><td>Booking thuộc chi nhánh nơi dịch vụ diễn ra; cross-branch booking hiển thị ở CN đích</td></tr>
+<tr><td>Khách hàng</td><td>Tenant-wide</td><td>Khách đi CN nào cũng được, không gắn cố định; hệ thống ghi nhận <strong>"CN hay đến nhất"</strong> (tính từ lịch sử)</td></tr>
+<tr><td>Dịch vụ (catalog)</td><td>Tenant-wide</td><td>Danh mục dịch vụ dùng chung; <strong>giá có thể khác theo CN</strong> (bảng giá per-branch); <strong>bật/tắt dịch vụ theo CN</strong> (CN nhỏ không cung cấp hết DV)</td></tr>
+<tr><td>Sản phẩm (catalog)</td><td>Tenant-wide</td><td>Catalog chung; <strong>tồn kho theo CN</strong> (F47)</td></tr>
+<tr><td>Tồn kho</td><td>Branch</td><td>Mỗi CN có số tồn riêng</td></tr>
+<tr><td>POS / ca làm</td><td>Branch</td><td>Theo CN đang chọn</td></tr>
+<tr><td>Nhân viên</td><td>Branch (primary)</td><td>Nhân viên gắn CN chính; có thể làm ca ở CN khác (cross-branch shift)</td></tr>
+<tr><td>Báo cáo</td><td>Branch hoặc All</td><td>Filter theo CN đang chọn; "Tất cả" = tổng hợp toàn tenant</td></tr>
+</tbody></table></div>
+<p><strong>App nhân viên (mobile):</strong></p>
+<ul>
+<li>Chi nhánh <strong>tự detect</strong> theo tài khoản nhân viên → không cần chọn thủ công (1 nhân viên thường chỉ làm ở 1 CN/ngày).</li>
+<li>Nếu nhân viên có ca ở CN khác → app hiển thị banner "Hôm nay bạn làm tại [CN X]" và chuyển context tự động.</li>
+</ul>
+<p><strong>App khách:</strong></p>
+<ul>
+<li>Khi đặt lịch: khách <strong>chọn chi nhánh</strong> (cross-branch F2).</li>
+<li>Các trang khác (hồ sơ, gói, lịch sử): hiển thị <strong>toàn bộ</strong> (không filter theo CN).</li>
+</ul>
+<h4 id="4-0-4-quy-t-c-ux-kh-c" class="h4">4.0.4. Quy tắc UX khác</h4>
+<ul>
+<li>Áp dụng cho cả <strong>web admin</strong> (desktop) và <strong>app nhân viên</strong> (mobile).</li>
+<li><strong>Mọi danh sách</strong> phải có: search text + filter (ẩn mặc định) + phân trang (20 items/trang mặc định).</li>
+<li><strong>Toast notification</strong> cho mọi action thành công/thất bại (không dùng alert).</li>
+</ul>
+<h3 id="4-1-ng-d-ng-m-n-h-nh" class="h3">4.1. Ứng dụng / màn hình</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>App/Màn</th><th>Người dùng</th><th>Thiết bị</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td>A1</td><td><strong>App khách</strong></td><td>Khách</td><td>Điện thoại</td><td>Đặt lịch, hồ sơ, gói, ví, đánh giá</td></tr>
+<tr><td>A2</td><td><strong>App nhân viên</strong> (1 app, phân quyền role)</td><td>KTV, Lễ tân, Tư vấn viên, Telesale, QL CN</td><td>Điện thoại</td><td>Mỗi role thấy dashboard + chức năng khác nhau; POS có responsive phone mode (simplified) + tablet mode (full, trải nghiệm tối ưu nhưng không bắt buộc)</td></tr>
+<tr><td>A3</td><td><strong>Web admin</strong></td><td>QL CN, Admin/Sếp HQ, Marketing</td><td>Desktop/Laptop browser</td><td>Báo cáo, cấu hình, campaign; phân quyền role + chi nhánh</td></tr>
+<tr><td>A4</td><td><strong>Web platform admin</strong></td><td>Platform Admin (super-admin SaaS)</td><td>Desktop browser</td><td>Quản lý tenant, gói, billing — tách hoàn toàn khỏi tenant</td></tr>
+<tr><td>A5</td><td>PC chi nhánh (headless)</td><td>— (chạy nền)</td><td>1 PC/chi nhánh</td><td>Node đồng bộ offline + hub in hóa đơn/kết nối máy in-két; ít tương tác trực tiếp</td></tr>
+<tr><td>A6</td><td>(Tùy chọn) Màn hình hàng đợi</td><td>Hiển thị tại cửa hàng</td><td>Màn hình/tablet gắn tường</td><td>Sau</td></tr>
+</tbody></table></div>
+<blockquote><p><strong>Gộp app nhân viên:</strong> thay vì app KTV riêng, app lễ tân riêng... → <strong>1 app duy nhất</strong>, đăng nhập bằng tài khoản nhân viên → hệ thống hiển thị giao diện theo role. Giảm chi phí phát triển + bảo trì, nhân viên chỉ cần cài 1 app.</p></blockquote>
+<h3 id="4-2-user-flow-ch-nh-1-l-t-kh-ch" class="h3">4.2. User flow chính (1 lượt khách)</h3>
+<p><strong>2 nơi, 2 vai trò:</strong></p>
+<ul>
+<li><strong>Operations Board (F50):</strong> QL chi nhánh <strong>giám sát</strong> pipeline + <strong>chuyển trạng thái</strong> + <strong>gán nhân viên</strong>. Không thao tác nghiệp vụ chi tiết.</li>
+<li><strong>Customer Detail (F5):</strong> nhân viên (TV, KTV, lễ tân) <strong>thao tác nghiệp vụ</strong> — tư vấn, ghi nhận DV, thanh toán. Tất cả tại 1 chỗ: section "Lượt đến đang diễn ra".</li>
+</ul>
+<pre><code>Booking (F2: app/telesale/walk-in)
+  → Khách đến chi nhánh
+  → [Board F50] QL/Lễ tân check-in → gán TV
+  → [Customer Detail F5] TV mở hồ sơ khách → form tư vấn, chọn DV, chốt chi phí
+    ↳ Tái khám/dịch vụ đã chốt sẵn → bỏ qua tư vấn
+  → [Customer Detail F5] KTV mở hồ sơ khách → xem Beauty Profile, bắt đầu DV, ghi nhận phòng/giường
+    → Phân thợ theo kỹ năng (F7)
+  → [Customer Detail F5 → POS F4] Thanh toán + e-invoice
+    ↳ Dịch vụ trong gói liệu trình (F11) → trừ buổi, bỏ qua thanh toán
+  → Hoàn thành → khách đánh giá
+  → Hoa hồng KTV cộng realtime (F12) → nhắc chu kỳ (F13/F16) → doanh thu đẩy kế toán (F10)</code></pre>
+<p><strong>Operations Board (F50)</strong> hiển thị toàn bộ flow dạng Kanban 6 cột. QL chi nhánh nhìn tổng quan. Click card → navigate đến <strong>Customer Detail (F5)</strong> để thao tác nghiệp vụ.</p>
+<h3 id="4-3-design-reference" class="h3">4.3. Design reference</h3>
+<ul>
+<li><em>(Chờ khách cung cấp Figma/mockup — hiện chưa có.)</em></li>
+</ul>
+<hr>
+<h2 id="5-d-li-u" class="h2">5. Dữ liệu</h2>
+<h3 id="5-1-entity-ch-nh" class="h3">5.1. Entity chính</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Entity</th><th>Mô tả</th><th>Thuộc tính chính</th></tr></thead>
+<tbody>
+<tr><td><strong>Tenant</strong></td><td>Chuỗi spa đăng ký SaaS</td><td>id, slug, tên, gói, trạng thái (trial/active/suspended), schema name</td></tr>
+<tr><td>Khách</td><td>Người dùng dịch vụ (thuộc tenant)</td><td>id, <strong>code (KH-XXXX)</strong>, SĐT, hồ sơ, ví, điểm loyalty, <strong>primary_branch_id</strong> (CN hay đến nhất — auto-calculated), custom_field_values</td></tr>
+<tr><td>Beauty Profile</td><td>Hồ sơ da/tóc + ảnh + công thức</td><td>tình trạng, dị ứng, ảnh trước/sau, liệu trình</td></tr>
+<tr><td>Lịch tái khám</td><td>Hẹn tái khám sau dịch vụ</td><td>ngày hẹn, ghi chú, dịch vụ, KTV, nhân viên tạo, liên kết booking, trạng thái nhắc hẹn</td></tr>
+<tr><td>Nhân sự</td><td>KTV/lễ tân/telesale/quản lý/admin</td><td>id, vai trò, kỹ năng, chi nhánh</td></tr>
+<tr><td>Chi nhánh</td><td>Điểm vận hành</td><td>id, địa chỉ, nguồn lực</td></tr>
+<tr><td>Dịch vụ</td><td>Dịch vụ lẻ</td><td>id, loại, thời lượng ước lượng, <strong>giá mặc định</strong> + bảng giá per-branch, <strong>on/off per-branch</strong></td></tr>
+<tr><td>Gói liệu trình</td><td>Nhiều buổi trả trước</td><td>số buổi, hạn dùng, doanh thu ghi nhận theo buổi</td></tr>
+<tr><td>Nguồn lực</td><td>Phòng/giường/thiết bị</td><td>id, loại, lịch bận</td></tr>
+<tr><td>Booking</td><td>Lịch hẹn</td><td>khách, chuỗi dịch vụ, thợ+phòng+thiết bị, thời lượng, <strong>source</strong> (nguồn booking), campaign_id (nullable), chi nhánh, custom_field_values</td></tr>
+<tr><td>Booking Source</td><td>Nguồn booking (preset + custom)</td><td>id, tên, icon, loại (preset/custom), on/off, tenant_id</td></tr>
+<tr><td>Booking Capacity <em>(computed)</em></td><td>Hạn mức booking/giờ/nhóm DV — <strong>không lưu DB</strong>, tính realtime từ roster + skill + bookings</td><td>branch_id, date, hour (8–17), service_group_id → { total_ktv, booked, remaining }</td></tr>
+<tr><td>Hóa đơn/Order</td><td>Thanh toán</td><td>dịch vụ, sản phẩm, VAT, hình thức, e-invoice</td></tr>
+<tr><td><strong>Vật tư (Supply)</strong></td><td>Vật tư tiêu hao dùng trong DV</td><td>id, SKU, tên, đơn vị (ml/g/miếng), nhóm vật tư, NCC, giá nhập, on/off</td></tr>
+<tr><td><strong>Sản phẩm bán lẻ (Product)</strong></td><td>Mỹ phẩm/SP bán cho khách</td><td>id, SKU, tên, đơn vị (chai/hộp), nhóm SP, NCC, giá nhập, <strong>giá bán</strong>, on/off</td></tr>
+<tr><td>Định mức tiêu hao</td><td>Lượng vật tư cần per DV</td><td>supply_id, service_id, số lượng, đơn vị</td></tr>
+<tr><td>Tồn kho vật tư (supply_inventory)</td><td>Số lượng vật tư per chi nhánh</td><td>supply_id, branch_id, quantity, threshold</td></tr>
+<tr><td>Tồn kho SP bán (product_inventory)</td><td>Số lượng SP bán per chi nhánh</td><td>product_id, branch_id, quantity, threshold</td></tr>
+<tr><td>Nhà cung cấp</td><td>Đối tác cung ứng (vật tư + SP bán)</td><td>id, tên, liên hệ, link tới supplies + products</td></tr>
+<tr><td>Phiếu nhập hàng (purchase_order)</td><td>Nhập kho từ NCC</td><td>type (supply/product), NCC, items, confirm → cộng tồn</td></tr>
+<tr><td>Phiếu chuyển kho (stock_transfer)</td><td>Chuyển kho CN→CN</td><td>type (supply/product), CN xuất, CN nhận, xác nhận 2 đầu</td></tr>
+<tr><td>Phiếu kiểm kê (stock_check)</td><td>Kiểm kho thực đếm</td><td>type (supply/product), CN, items, chênh lệch, lý do</td></tr>
+<tr><td>Rating</td><td>Đánh giá sau dịch vụ</td><td>điểm, gắn KTV → thu nhập</td></tr>
+<tr><td>Loyalty Point</td><td>Điểm tích lũy khách</td><td>khách, điểm hiện tại, bậc, lịch sử tích/đổi</td></tr>
+<tr><td>Loyalty Tier</td><td>Cấp bậc thành viên</td><td>tên bậc, ngưỡng, quyền lợi, on/off</td></tr>
+<tr><td>Reward</td><td>Phần quà đổi điểm</td><td>tên, loại (dịch vụ/sản phẩm/voucher), điểm cần, on/off</td></tr>
+<tr><td>Automation Flow</td><td>Flow chăm sóc tự động</td><td>trigger, điều kiện, hành động, trạng thái on/off</td></tr>
+<tr><td>Payroll/Commission</td><td>Thu nhập thợ</td><td>realtime theo doanh số + rating</td></tr>
+<tr><td>Visit (lượt đến)</td><td>1 hành trình khách tại CN trong ngày</td><td>id, khách, chi nhánh, ngày, booking_id, trạng thái pipeline (booked→checkin→consultation→in_service→pending_checkout→completed), thời gian từng bước</td></tr>
+<tr><td>Consultation log</td><td>Ghi nhận tư vấn</td><td>visit_id, tư vấn viên, nội dung text, audio_url, dịch vụ đã chốt, tổng chi phí</td></tr>
+<tr><td>Service execution</td><td>Ghi nhận thực hiện DV</td><td>visit_id, dịch vụ, KTV, phòng, giường/ghế, thời gian bắt đầu/kết thúc</td></tr>
+</tbody></table></div>
+<h3 id="5-2-data-flow" class="h3">5.2. Data flow</h3>
+<ul>
+<li>Mỗi lượt khách sinh event → cập nhật hồ sơ, hoa hồng, báo cáo (vòng khép kín kiểu 30Shine).</li>
+<li>Dữ liệu doanh thu/hóa đơn → <strong>đẩy API sang phần mềm kế toán bên thứ 3</strong> (F10).</li>
+<li>Dữ liệu offline tại chi nhánh → đồng bộ về trung tâm khi có mạng (F9).</li>
+</ul>
+<h3 id="5-3-data-retention" class="h3">5.3. Data retention</h3>
+<ul>
+<li><strong>Hồ sơ khách, ảnh, Beauty Profile:</strong> giữ suốt vòng đời khách (không tự động xóa khi khách ngừng hoạt động).</li>
+<li><strong>Log giao dịch / hóa đơn:</strong> giữ tối thiểu theo quy định kế toán/thuế VN (hiện hành: 10 năm).</li>
+<li><strong>Dữ liệu tenant bị suspended:</strong> <em>(chưa chốt — giữ open question nếu cần).</em></li>
+</ul>
+<hr>
+<h2 id="6-t-ch-h-p" class="h2">6. Tích hợp</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>Mục đích</th><th>Bắt buộc?</th></tr></thead>
+<tbody>
+<tr><td>Nhà cung cấp <strong>hóa đơn điện tử</strong></td><td>Xuất e-invoice theo luật VN</td><td>Có</td></tr>
+<tr><td><strong>Phần mềm kế toán bên thứ 3</strong> (qua API)</td><td>Nhận dữ liệu doanh thu/hóa đơn/công nợ</td><td>Có</td></tr>
+<tr><td>Cổng thanh toán / máy POS (thẻ, QR)</td><td>Thu tiền tại quầy</td><td>Có</td></tr>
+<tr><td><strong>Stringee</strong></td><td>Cuộc gọi telesale (click-to-call, ghi âm, log)</td><td>Có (Phase 2, F31)</td></tr>
+<tr><td>Zalo/SMS/Push</td><td>Nhắc lịch, chăm sóc chu kỳ</td><td>Nên có (Phase 2)</td></tr>
+<tr><td>AI soi da / vision</td><td>Hỗ trợ tư vấn (tư vấn viên)</td><td>Nice-to-have (Phase 2–3)</td></tr>
+</tbody></table></div>
+<blockquote><p><strong>Nguyên tắc:</strong> phần mềm kế toán <strong>tách rời</strong>, nhưng <strong>luồng dữ liệu không được tách</strong> — bắt buộc có cổng API đồng bộ để tránh lệch số vận hành ↔ kế toán.</p></blockquote>
+<hr>
+<h2 id="7-platform-mong-mu-n" class="h2">7. Platform mong muốn</h2>
+<blockquote><p><strong>Nguyên tắc: 1 nền tảng SaaS, mobile-first tại chi nhánh, desktop ở HQ.</strong></p></blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>Platform</th><th>Cần?</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><strong>App khách</strong> (iOS+Android)</td><td>✅</td><td>Đặt lịch, hồ sơ, gói, ví — app riêng cho khách cuối</td></tr>
+<tr><td><strong>App nhân viên</strong> (iOS+Android)</td><td>✅</td><td><strong>1 app duy nhất</strong>, phân quyền role: KTV, lễ tân, tư vấn, telesale, QL CN. Hỗ trợ chế độ tablet cho lễ tân POS</td></tr>
+<tr><td>PC chi nhánh (headless)</td><td>✅</td><td><strong>1 PC/chi nhánh</strong>: node đồng bộ offline + hub in hóa đơn/máy in-két. Chạy nền, nhân viên ít tương tác</td></tr>
+<tr><td><strong>Web admin</strong></td><td>✅</td><td>HQ + QL CN: báo cáo, cấu hình, campaign. Phân quyền role+chi nhánh. Truy cập từ desktop/laptop browser</td></tr>
+<tr><td><strong>Web platform admin</strong></td><td>✅</td><td>Super-admin SaaS: quản lý tenant/gói/billing. Tách bề mặt đăng nhập (<code>admin.spabase.vn</code>)</td></tr>
+<tr><td>Backend/API</td><td>✅</td><td>Luôn cần</td></tr>
+<tr><td>Màn hình hàng đợi (IoT)</td><td>⏭️</td><td>Tùy chọn, sau</td></tr>
+</tbody></table></div>
+<blockquote><p><strong>So với spec cũ:</strong> gộp "App KTV" + "App lễ tân" + "App tư vấn" + "App telesale" thành <strong>1 app nhân viên</strong> — giảm chi phí dev/bảo trì, nhân viên chỉ cài 1 app, hệ thống tự hiển thị đúng giao diện theo role.</p>
+<p>Tech stack cụ thể do <strong>Tech Lead</strong> quyết (ngoài phạm vi BA). Đề xuất: kiến trúc <strong>modular monolith</strong> (Node.js + PostgreSQL + Redis), đủ cho quy mô spa vừa nhỏ nhiều tenant, dễ scale sau khi cần.</p></blockquote>
+<hr>
+<h2 id="8-k-ho-ch-phase-xu-t-po-tech-lead-i-u-ch-nh" class="h2">8. Kế hoạch phase (đề xuất — PO/Tech Lead điều chỉnh)</h2>
+<h3 id="phase-1-mvp-3-chi-nh-nh" class="h3">Phase 1 — MVP (3 chi nhánh)</h3>
+<p><strong>Mục tiêu:</strong> vận hành được 1 lượt khách trọn vòng trên app, không cần phần mềm desktop. <strong>Features:</strong> F1–F9, F11 core <em>(gói liệu trình: catalog, bán gói, trừ buổi, tracking, hủy/hoàn — không bao gồm ví trả trước)</em>, F14 (tồn kho+nhập hàng), F21 (bán SP retail tại POS+app), F22–F24, F28, F40 basic <em>(custom fields engine cho F5 demographics + F2 booking fields)</em>, F44–F47, F50–F51 (Booking + cross-branch, check-in/queue + dependency mở ca, POS+e-invoice, Customer-360+consent+rating/feedback, app KTV+Beauty Profile+upsell+nghỉ phép+thống kê ngày, mapping thợ, web admin+CRUD CN/nhân viên, offline, shift roster, mở ca+đóng ca, hoàn/hủy/refund, walk-in, notification center, danh mục dịch vụ+bảng giá, <strong>vật tư tiêu hao + SP bán lẻ: 2 entity riêng, tồn kho per CN, nhập hàng, chuyển kho, kiểm kê, NCC</strong>, operations pipeline, booking capacity).</p>
+<p><strong>Thay đổi so với v3.8:</strong></p>
+<ul>
+<li><strong>F10 (API kế toán):</strong> hạ xuống <strong>Should</strong> — Phase 1 chuẩn bị data export layer generic; tích hợp cụ thể khi chốt provider kế toán + e-invoice (open question).</li>
+<li><strong>F11 core kéo lên Phase 1:</strong> pipeline F50 bước 5 cần "Trừ buổi", POS cần badge gói, gói liệu trình là mô hình doanh thu cốt lõi.</li>
+<li><strong>F40 basic kéo lên Phase 1:</strong> F5 demographics + F2 custom fields phụ thuộc engine custom fields.</li>
+<li><strong>KTV app Phase 1:</strong> thống kê ngày đơn giản (số khách, DV), chưa có KPI/hoa hồng realtime (→ Phase 2 F12).</li>
+</ul>
+<h3 id="phase-2-chu-n-h-a-v-n-h-nh-gi-kh-ch" class="h3">Phase 2 — Chuẩn hóa vận hành &amp; giữ khách</h3>
+<p><strong>Features:</strong> F10 <em>(tích hợp API kế toán + e-invoice cụ thể — khi đã chốt provider)</em>, F11 ví <em>(ví trả trước: nạp tiền, thanh toán bằng ví)</em>, F12 (HRM/KPI/hoa hồng), F13 (nhắc lịch), F15 (vệ sinh/QR), F16 (CRM phân khúc), F25 (voucher), F26 (waiting list), F27 (referral), F29 (campaign/ROI), F30 (broadcast), F31 (pipeline telesale), F32 (module tư vấn), F33 (KPI telesale+tư vấn), F43 (custom form), <strong>F48 (automation flow)</strong>, <strong>F49 (loyalty: điểm+bậc+đổi quà)</strong>.</p>
+<h3 id="saas-ch-y-song-song-phase-1-2" class="h3">SaaS — Chạy song song Phase 1–2</h3>
+<p><strong>Mục tiêu:</strong> chuyển nền tảng từ single-tenant → SaaS multi-tenant, phục vụ nhiều chuỗi spa. <strong>Features:</strong> F34–F39 (tenant management, provisioning, gói+entitlement, billing, cô lập dữ liệu, subdomain), F40 advanced <em>(preset management, clone khi provisioning — engine cơ bản đã ở Phase 1)</em>, F41 (custom workflow), F42 (custom checklist). <strong>Cách triển khai:</strong> 6 stage tăng dần (xem §11.6), mỗi stage giữ test xanh, không phá feature đang chạy.</p>
+<h3 id="phase-3-d-li-u-t-i-u" class="h3">Phase 3 — Dữ liệu &amp; tối ưu</h3>
+<p><strong>Features:</strong> F18 (BI đa chi nhánh), F19 (demand forecast), F20 (AI recommendation/vision nâng cao).</p>
+<blockquote><p><strong>Timeline:</strong> khách <strong>cập nhật sau</strong> (Open questions).</p></blockquote>
+<hr>
+<h2 id="9-r-i-ro-gi-nh" class="h2">9. Rủi ro &amp; giả định</h2>
+<h3 id="9-1-r-i-ro" class="h3">9.1. Rủi ro</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Rủi ro</th><th>Impact</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Spa nữ <strong>khó chuẩn hóa</strong> (dịch vụ dài, đa nguồn lực) → Booking phức tạp</td><td>Cao</td><td>Đầu tư kỹ F2; làm thời lượng động, không ép slot cứng</td></tr>
+<tr><td><strong>Offline sync</strong> làm ẩu → lệch số/trùng giao dịch</td><td>Cao</td><td>Thiết kế idempotent + node đồng bộ tại PC chi nhánh ngay từ đầu</td></tr>
+<tr><td>Lệch số <strong>vận hành ↔ kế toán</strong> do tách phần mềm</td><td>Cao</td><td>Bắt buộc cổng API đồng bộ (F10), đối soát định kỳ</td></tr>
+<tr><td>Kỳ vọng "AI thay người" quá mức</td><td>Trung bình</td><td>AI chỉ <strong>hỗ trợ</strong> tư vấn; chốt gói giá cao vẫn cần telesale (người)</td></tr>
+<tr><td>Công nghệ <strong>không cải thiện biên lợi nhuận</strong> ngay</td><td>Trung bình</td><td>Đặt KPI đúng: công suất ghế, tỉ lệ quay lại, không kỳ vọng cắt chi phí lõi</td></tr>
+<tr><td>Pháp lý siết "kinh doanh có điều kiện" với spa</td><td>Trung bình</td><td>Chuẩn hóa hồ sơ số sớm; chuỗi bài bản hưởng lợi khi sàng lọc</td></tr>
+<tr><td><strong>SaaS: rò rỉ dữ liệu giữa tenant</strong></td><td>Rất cao</td><td>Schema-per-tenant + test isolation nghiêm ngặt; ESLint rule cấm query trực tiếp cross-schema</td></tr>
+<tr><td><strong>SaaS: tenant provisioning lỗi giữa chừng</strong></td><td>Cao</td><td>Provisioning idempotent + rollback; mỗi bước ghi log, retry được</td></tr>
+<tr><td><strong>Mobile-first: offline sync phức tạp trên điện thoại</strong></td><td>Cao</td><td>Thiết kế sync idempotent; PC chi nhánh làm hub đồng bộ trung gian giảm tải cho app</td></tr>
+</tbody></table></div>
+<h3 id="9-2-gi-nh-c-n-kh-ch-confirm" class="h3">9.2. Giả định (cần khách confirm)</h3>
+<ul>
+<li>Mỗi chi nhánh có <strong>1 PC</strong> làm web admin chi nhánh + hub in ấn + node đồng bộ offline <em>(khách đã OK giả định này)</em>.</li>
+<li>Dịch vụ <strong>không xâm lấn</strong> hoàn toàn (không tiêm/laser y khoa) → không cần giấy phép phòng khám/bác sĩ.</li>
+<li>Danh mục dịch vụ theo <strong>đề xuất BA</strong> (xem Glossary/dưới), bổ sung sau.</li>
+</ul>
+<h3 id="9-3-ph-thu-c" class="h3">9.3. Phụ thuộc</h3>
+<ul>
+<li>Cần <strong>tài khoản/nhà cung cấp hóa đơn điện tử</strong> và <strong>phần mềm kế toán</strong> có API từ phía khách.</li>
+<li>Cần <strong>danh mục dịch vụ + bảng giá + định mức thời lượng</strong> thực tế để cấu hình Booking.</li>
+<li>Cần <strong>Figma/mockup</strong> trước khi code FE.</li>
+</ul>
+<hr>
+<h2 id="10-open-questions-ch-a-ch-t" class="h2">10. Open questions (chưa chốt)</h2>
+<ul class="checklist">
+<li class="task"><span class="cbx on">✓</span><span><del><strong>Danh mục dịch vụ chính</strong> cụ thể + thời lượng + giá.</del> → Đã chốt v2.5: seed 7–10 dịch vụ spa tiêu chuẩn (tên, giá, thời lượng) khi khởi tạo tenant; tenant tùy chỉnh sau.</span></li>
+<li class="task"><span class="cbx off"></span><span><strong>Timeline</strong> mong muốn cho Phase 1 (3 chi nhánh).</span></li>
+<li class="task"><span class="cbx off"></span><span>Phần mềm <strong>kế toán</strong> nào (để biết API)? → <strong>⚠️ Blocking F10:</strong> không thể thiết kế API tích hợp cụ thể khi chưa biết target. F10 hạ xuống Should Phase 1 (generic export layer); tích hợp thực tế đẩy Phase 2 khi chốt.</span></li>
+<li class="task"><span class="cbx off"></span><span>Nhà cung cấp <strong>hóa đơn điện tử</strong> nào? → <strong>⚠️ Blocking F4 e-invoice:</strong> POS Phase 1 cần xuất hóa đơn điện tử (yêu cầu pháp lý), nhưng chưa biết provider. <strong>Cần chốt sớm</strong> — hoặc tạm xuất PDF/in giấy Phase 1, bổ sung e-invoice khi có provider.</span></li>
+<li class="task"><span class="cbx on">✓</span><span><del>Chính sách <strong>ví trả trước / gói liệu trình</strong>.</del> → Đã chốt v2.5: cấu hình theo từng tenant, cập nhật sau chi tiết.</span></li>
+<li class="task"><span class="cbx on">✓</span><span><del><strong>Data retention</strong> cho ảnh &amp; hồ sơ khách.</del> → Đã chốt v2.4</span></li>
+<li class="task"><span class="cbx on">✓</span><span><del>Telesale: in-house hay thuê ngoài?</del> → Đã chốt v2.5: in-house, tích hợp Stringee API cho cuộc gọi.</span></li>
+<li class="task"><span class="cbx on">✓</span><span><del><strong>Chính sách hủy lịch</strong> (F24).</del> → Đã chốt v2.5: cấu hình theo từng tenant; seed giá trị mặc định khi khởi tạo tenant.</span></li>
+<li class="task"><span class="cbx on">✓</span><span><del><strong>Chính sách hoàn liệu trình</strong> (F24).</del> → Đã chốt v2.5: hỗ trợ cả 2 cách (giá lẻ + công thức khác), cấu hình theo từng tenant.</span></li>
+<li class="task"><span class="cbx on">✓</span><span><del><strong>Bậc thưởng KPI</strong> (F12): cụ thể bao nhiêu bậc, ngưỡng % và % hoa hồng tương ứng?</del> → Đã chốt v2.4: admin tenant tự cấu hình</span></li>
+<li class="task"><span class="cbx on">✓</span><span><del><strong>Hoa hồng dịch vụ</strong> (F12): % hoa hồng cụ thể cho từng loại dịch vụ (facial, massage, combo...)?</del> → Đã chốt v2.4: admin tenant tự cấu hình</span></li>
+<li class="task"><span class="cbx on">✓</span><span><del><strong>KPI team</strong> (F12): thưởng team dạng gì (thưởng tiền cố định, % thêm cho mỗi người, hay khác)?</del> → Đã chốt v2.4: admin tenant tự cấu hình</span></li>
+</ul>
+<h3 id="ch-t-v1-1" class="h3">Đã chốt (v1.1)</h3>
+<ul>
+<li>✅ <strong>Giá theo chi nhánh:</strong> mỗi chi nhánh có bảng giá riêng (cập nhật vào F2).</li>
+<li>✅ <strong>Booking cross-branch:</strong> khách đặt lịch bất kỳ chi nhánh nào (cập nhật vào F2).</li>
+<li>✅ <strong>Consent chụp ảnh:</strong> flow riêng, ký đồng ý điện tử, rút consent bất kỳ lúc nào (cập nhật vào F5).</li>
+</ul>
+<h3 id="ch-t-v2-4" class="h3">Đã chốt (v2.4)</h3>
+<ul>
+<li>✅ <strong>Data retention:</strong> giữ suốt vòng đời khách (ảnh, hồ sơ, Beauty Profile); log giao dịch/hóa đơn giữ theo quy định kế toán/thuế VN. Cập nhật vào §5.3.</li>
+<li>✅ <strong>KPI + hoa hồng + bậc thưởng (F12):</strong> toàn bộ là <strong>cấu hình linh động theo từng tenant</strong> — admin tenant tự thiết lập số bậc, ngưỡng, % hoa hồng theo loại dịch vụ, công thức thưởng team. Hệ thống không hardcode con số, chỉ cung cấp engine cấu hình.</li>
+</ul>
+<h3 id="ch-t-v2-5" class="h3">Đã chốt (v2.5)</h3>
+<ul>
+<li>✅ <strong>Danh mục dịch vụ:</strong> seed 7–10 dịch vụ spa tiêu chuẩn (tên, giá, thời lượng) khi provisioning tenant. Tenant tùy chỉnh sau. Cập nhật vào F45 + §11.3.</li>
+<li>✅ <strong>Ví trả trước / gói liệu trình:</strong> chính sách cấu hình theo từng tenant (chi tiết cập nhật sau).</li>
+<li>✅ <strong>Telesale:</strong> in-house. Tích hợp <strong>Stringee API</strong> cho cuộc gọi. Cập nhật vào F31 + §6.</li>
+<li>✅ <strong>Chính sách hủy lịch (F24):</strong> cấu hình theo tenant; hệ thống seed giá trị mặc định khi khởi tạo.</li>
+<li>✅ <strong>Chính sách hoàn liệu trình (F24):</strong> hỗ trợ cả 2 công thức (tính theo giá lẻ + công thức tùy chỉnh), cấu hình theo tenant.</li>
+</ul>
+<hr>
+<h2 id="11-saas-multi-tenant-f34-f39" class="h2">11. SaaS Multi-tenant (F34–F39)</h2>
+<blockquote><p>Chi tiết quyết định kiến trúc: <code>docs/adr/ADR-001-multi-tenant-saas.md</code>.</p></blockquote>
+<h3 id="11-1-ki-n-tr-c-multi-tenant" class="h3">11.1. Kiến trúc multi-tenant</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Khía cạnh</th><th>Quyết định</th></tr></thead>
+<tbody>
+<tr><td><strong>Isolation</strong></td><td>Schema-per-tenant (mỗi chuỗi spa = 1 PostgreSQL schema riêng, dữ liệu hoàn toàn cô lập)</td></tr>
+<tr><td><strong>Routing</strong></td><td>Subdomain: <code>&lt;slug&gt;.spabase.vn</code> → tenant; <code>admin.spabase.vn</code> → platform admin</td></tr>
+<tr><td><strong>Auth</strong></td><td>JWT mang <code>tenant_id</code>; middleware reject nếu <code>jwt.tenant_id ≠ request tenant context</code></td></tr>
+<tr><td><strong>Platform schema</strong></td><td>Schema <code>platform</code> chứa: tenants, plans, subscriptions, saas_invoices, platform_admins</td></tr>
+</tbody></table></div>
+<h3 id="11-2-g-i-d-ch-v-entitlement" class="h3">11.2. Gói dịch vụ &amp; Entitlement</h3>
+<p>Mỗi tenant đăng ký 1 gói. Gói quyết định:</p>
+<ul>
+<li><strong>Feature được dùng</strong> (entitlement): vd gói Cơ bản không có AI soi da, gói Pro có.</li>
+<li><strong>Giới hạn</strong> (limits): số chi nhánh tối đa, số nhân viên, dung lượng ảnh.</li>
+<li>Middleware <code>requireEntitlement('feature.key')</code> kiểm tra trước RBAC → trả 402 nếu gói không có.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Gói (đề xuất BA)</th><th>Chi nhánh</th><th>Nhân viên</th><th>Feature nổi bật</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><strong>Starter</strong></td><td>1</td><td>≤ 10</td><td>Booking, POS, Customer-360, KPI cơ bản</td><td>Spa đơn lẻ</td></tr>
+<tr><td><strong>Growth</strong></td><td>≤ 5</td><td>≤ 30</td><td>+ CRM, campaign, telesale, tư vấn, voucher</td><td>Chuỗi nhỏ</td></tr>
+<tr><td><strong>Pro</strong></td><td>≤ 15</td><td>≤ 100</td><td>+ AI soi da, BI dashboard, demand forecast</td><td>Chuỗi trung bình</td></tr>
+</tbody></table></div>
+<blockquote><p>Gói cụ thể do <strong>PO/business</strong> chốt. Bảng trên là đề xuất BA để hình dung feature-gating.</p></blockquote>
+<h3 id="11-3-provisioning-c-p-ph-t-tenant" class="h3">11.3. Provisioning (cấp phát tenant)</h3>
+<p>Khi chuỗi spa đăng ký:</p>
+<ol>
+<li>Platform admin tạo tenant (hoặc tự đăng ký nếu có self-service)</li>
+<li>Hệ thống: tạo schema riêng → chạy migrations → seed role preset (9 role mặc định) + permission catalog + <strong>seed 7–10 dịch vụ spa tiêu chuẩn</strong> (tên, giá, thời lượng) + seed chính sách mặc định (hủy lịch, hoàn liệu trình) → tạo tenant admin account → gắn gói + trial</li>
+<li>Tenant admin nhận email kích hoạt → đăng nhập tại <code>&lt;slug&gt;.spabase.vn</code> → cấu hình chi nhánh, nhân viên, dịch vụ</li>
+</ol>
+<h3 id="11-4-tenant-lifecycle" class="h3">11.4. Tenant lifecycle</h3>
+<pre><code>Đăng ký → Trial (30 ngày) → Active (đã thanh toán)
+                ↓                     ↓
+          Hết trial              Hết hạn/chưa gia hạn
+                ↓                     ↓
+         Khóa mềm (trang "nâng gói", giữ dữ liệu)
+                ↓ (quá lâu)
+         Suspended → (xóa theo chính sách)</code></pre>
+<h3 id="11-5-platform-admin-features" class="h3">11.5. Platform Admin features</h3>
+<ul>
+<li>Dashboard: danh sách tenant, trạng thái, usage</li>
+<li>CRUD tenant + gán gói</li>
+<li>Subscription management: tạo subscription, ghi nhận thanh toán, xuất invoice</li>
+<li>Impersonate: đăng nhập thay vào tenant (có audit log + banner cảnh báo)</li>
+<li>Monitoring: tenant nào gần hết hạn, usage gần limit</li>
+</ul>
+<h3 id="11-6-migration-stages" class="h3">11.6. Migration stages</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>Tên</th><th>Mô tả</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Platform schema + default tenant</td><td>Dựng tầng platform, app vẫn chạy như single-tenant</td></tr>
+<tr><td>1</td><td>Tenant context plumbing</td><td>Data layer chạy theo <code>search_path</code> per request</td></tr>
+<tr><td>2</td><td>Provisioning</td><td>Tạo tenant mới end-to-end</td></tr>
+<tr><td>3</td><td>Platform features</td><td>Admin UI, plans, entitlement, billing thủ công</td></tr>
+<tr><td>4</td><td>Subdomain routing + onboarding</td><td>Mỗi tenant 1 subdomain</td></tr>
+<tr><td>5</td><td>Billing tự động + custom domain</td><td>Cổng thanh toán + SSL (Phase sau)</td></tr>
+</tbody></table></div>
+<blockquote><p><strong>Nguyên tắc:</strong> mỗi stage là 1 PR, giữ test xanh, có thể dừng ở bất kỳ stage nào.</p></blockquote>
+<h3 id="11-7-c-u-h-nh-ng-theo-tenant-f40-f43" class="h3">11.7. Cấu hình động theo tenant (F40–F43)</h3>
+<blockquote><p>Đúng chuẩn SaaS: mỗi chuỗi spa có nghiệp vụ khác nhau — không hardcode, tenant tự cấu hình.</p></blockquote>
+<h4 id="f40-custom-fields-tr-ng-t-y-ch-nh" class="h4">F40 — Custom fields (trường tùy chỉnh)</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>admin tenant</strong>, tôi muốn <strong>thêm trường dữ liệu riêng vào hồ sơ khách, dịch vụ, booking, nhân viên...</strong>, để <strong>hệ thống khớp với cách vận hành và phân loại của spa mình, không cần sửa code</strong>.</p></blockquote>
+<p><strong>Entity hỗ trợ custom fields:</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>Entity</th><th>Ví dụ field tùy chỉnh</th></tr></thead>
+<tbody>
+<tr><td>Hồ sơ khách / Beauty Profile</td><td>Loại da (hệ phân loại riêng), vùng nhạy cảm, tiền sử dị ứng chi tiết, sở thích mùi hương</td></tr>
+<tr><td>Dịch vụ</td><td>Vùng điều trị, cấp độ áp lực, biến thể dịch vụ</td></tr>
+<tr><td>Booking</td><td>Ghi chú đặc biệt, yêu cầu riêng, nguồn giới thiệu</td></tr>
+<tr><td>Nhân viên / KTV</td><td>Chứng chỉ, chuyên môn hẹp, level nội bộ</td></tr>
+<tr><td>Vật tư / Sản phẩm</td><td>Nhà cung cấp, nhãn hiệu, phân nhóm nội bộ</td></tr>
+<tr><td>Chi nhánh</td><td>Đặc điểm riêng (có phòng xông, có bồn ngâm...)</td></tr>
+</tbody></table></div>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Admin tenant vào cấu hình → chọn entity → thêm field mới.</span></li>
+<li class="task"><span class="cbx off"></span><span>Kiểu field: text, số, ngày, dropdown (tự định nghĩa options), checkbox, multi-select, ảnh.</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi field có <strong>trạng thái on/off</strong> — tắt field thì ẩn khỏi form nhưng <strong>giữ nguyên dữ liệu cũ</strong> (không mất data, bật lại thấy lại).</span></li>
+<li class="task"><span class="cbx off"></span><span>Đánh dấu field bắt buộc hoặc tùy chọn.</span></li>
+<li class="task"><span class="cbx off"></span><span>Sắp xếp thứ tự hiển thị field trên form (kéo thả hoặc số thứ tự).</span></li>
+<li class="task"><span class="cbx off"></span><span>Field tự động xuất hiện trên form tương ứng trong <strong>app nhân viên + web admin</strong>.</span></li>
+<li class="task"><span class="cbx off"></span><span>Dữ liệu custom field có thể dùng để <strong>lọc danh sách, báo cáo, phân khúc CRM</strong> (F16).</span></li>
+<li class="task"><span class="cbx off"></span><span>Hệ thống cung cấp <strong>bộ field mặc định</strong> (preset) khi tạo tenant mới — admin có thể on/off hoặc bổ sung thêm.</span></li>
+</ul>
+<p><strong>Edge cases:</strong> đổi kiểu field (text→dropdown) khi đã có data → chỉ cho phép nếu data tương thích, nếu không → cảnh báo và yêu cầu tạo field mới; xóa field → soft-delete (ẩn + giữ data), admin có thể phục hồi.</p>
+<h4 id="f41-custom-workflow-tr-ng-th-i-booking" class="h4">F41 — Custom workflow / trạng thái booking</h4>
+<blockquote><p><strong>Quan hệ với F50:</strong> Pipeline 6 bước của F50 (<code>booked → waiting → consultation → in_service → pending_checkout → completed</code>) là <strong>bộ trạng thái mặc định</strong> (preset). F41 cho phép tenant tùy chỉnh trên bộ này: thêm bước (vd "Chờ phòng"), tắt bước (vd tắt "Tư vấn" cho spa không có tư vấn viên), đổi tên, đổi thứ tự. F50 Pipeline view + Customer Detail Active Visit đọc cấu hình từ F41 để hiển thị đúng flow của từng tenant.</p></blockquote>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>admin tenant</strong>, tôi muốn <strong>tự định nghĩa các trạng thái của booking và thứ tự chuyển trạng thái</strong>, để <strong>phản ánh đúng quy trình thực tế tại spa mình</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Admin tenant định nghĩa danh sách trạng thái booking (thêm/bớt/đổi tên/đổi thứ tự/đổi màu).</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi trạng thái có <strong>trạng thái on/off</strong> — tắt thì bỏ qua bước đó trong flow, bật lại khi cần.</span></li>
+<li class="task"><span class="cbx off"></span><span>Định nghĩa <strong>luật chuyển trạng thái</strong> (trạng thái A có thể chuyển sang B, C nhưng không sang D).</span></li>
+<li class="task"><span class="cbx off"></span><span>Hệ thống có <strong>bộ trạng thái mặc định</strong> (đồng bộ với F50 pipeline): Đã đặt → Chờ phục vụ → Tư vấn → Đang làm → Chờ thanh toán → Hoàn thành. Tenant tùy chỉnh thêm (vd: "Chờ phòng"), tắt bước (vd tắt "Tư vấn"), đổi tên.</span></li>
+<li class="task"><span class="cbx off"></span><span>Trạng thái tùy chỉnh hiển thị đúng trên app nhân viên, hàng đợi (F3), web admin, Pipeline view (S03), Customer Detail Active Visit (F5).</span></li>
+</ul>
+<h4 id="f42-custom-checklist-quy-tr-nh-theo-d-ch-v" class="h4">F42 — Custom checklist quy trình theo dịch vụ</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>admin tenant</strong>, tôi muốn <strong>tạo checklist các bước thực hiện riêng cho từng dịch vụ</strong>, để <strong>KTV làm đúng quy trình, đặc biệt KTV mới, và giữ đồng nhất chất lượng toàn chuỗi</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Mỗi dịch vụ có <strong>danh sách bước</strong> (tên bước, mô tả ngắn, sản phẩm dùng, thời gian ước lượng).</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi bước có <strong>trạng thái on/off</strong> — tắt bước khi tạm không áp dụng (vd: hết sản phẩm X, tạm bỏ bước đó) mà không xóa.</span></li>
+<li class="task"><span class="cbx off"></span><span>Admin thêm/bớt/sắp xếp bước; áp dụng cho toàn chuỗi hoặc theo chi nhánh.</span></li>
+<li class="task"><span class="cbx off"></span><span>Trên app KTV (F6): khi thực hiện dịch vụ → hiển thị checklist → KTV tick từng bước.</span></li>
+<li class="task"><span class="cbx off"></span><span>QL chi nhánh xem <strong>tỉ lệ hoàn thành checklist</strong> theo KTV / theo dịch vụ — phát hiện ai bỏ bước.</span></li>
+<li class="task"><span class="cbx off"></span><span>Cho phép gắn <strong>custom field</strong> (F40) vào từng bước (vd: bước "thoa serum" cần ghi nhận loại serum + liều lượng).</span></li>
+</ul>
+<h4 id="f43-custom-form-t-v-n-intake-feedback" class="h4">F43 — Custom form (tư vấn / intake / feedback)</h4>
+<p><strong>User story:</strong></p>
+<blockquote><p>Là <strong>admin tenant</strong>, tôi muốn <strong>tạo form khảo sát/tư vấn riêng với các câu hỏi phù hợp spa mình</strong>, để <strong>thu thập đúng thông tin cần thiết ở mỗi giai đoạn phục vụ khách</strong>.</p></blockquote>
+<p><strong>Acceptance criteria:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Admin tạo form: đặt tên, chọn loại (intake / tư vấn / feedback / khác), thêm câu hỏi.</span></li>
+<li class="task"><span class="cbx off"></span><span>Câu hỏi = custom field (dùng lại engine F40): text, số, dropdown, checkbox, multi-select, thang điểm, ảnh.</span></li>
+<li class="task"><span class="cbx off"></span><span>Mỗi câu hỏi / form có <strong>trạng thái on/off</strong>.</span></li>
+<li class="task"><span class="cbx off"></span><span>Gắn form vào <strong>thời điểm</strong>: trước dịch vụ (intake), khi tư vấn (F32), sau dịch vụ (feedback), hoặc trigger tùy chỉnh.</span></li>
+<li class="task"><span class="cbx off"></span><span>Hệ thống cung cấp <strong>form mẫu</strong> (preset): intake cơ bản (dị ứng, mong muốn), feedback 3 câu (sạch sẽ, kỹ thuật, thái độ). Tenant on/off hoặc chỉnh sửa.</span></li>
+<li class="task"><span class="cbx off"></span><span>Dữ liệu form chảy vào <strong>Beauty Profile</strong> (F5) và dùng được trong báo cáo/CRM.</span></li>
+</ul>
+<h3 id="11-8-nguy-n-t-c-on-off-xuy-n-su-t" class="h3">11.8. Nguyên tắc on/off xuyên suốt</h3>
+<blockquote><p>Áp dụng cho <strong>tất cả cấu hình động</strong> (F40–F43):</p></blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>Hành động</th><th>Hành vi</th></tr></thead>
+<tbody>
+<tr><td><strong>Tắt (off)</strong></td><td>Ẩn khỏi giao diện (form, danh sách, báo cáo), <strong>giữ nguyên dữ liệu cũ</strong> — không mất data</td></tr>
+<tr><td><strong>Bật (on)</strong></td><td>Hiển thị lại, dữ liệu cũ vẫn còn</td></tr>
+<tr><td><strong>Xóa</strong></td><td>Soft-delete — ẩn + đánh dấu xóa, admin có thể phục hồi trong X ngày; sau đó mới xóa cứng</td></tr>
+<tr><td><strong>Clone từ preset</strong></td><td>Tenant nhận bộ mặc định khi tạo → tùy chỉnh trên bản copy, không ảnh hưởng preset gốc</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id="12-glossary" class="h2">12. Glossary</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Thuật ngữ</th><th>Định nghĩa</th></tr></thead>
+<tbody>
+<tr><td>Non-invasive</td><td>Dịch vụ chăm sóc <strong>không xâm lấn</strong> (massage, chăm sóc da, gội dưỡng...), không tiêm/laser y khoa/phẫu thuật</td></tr>
+<tr><td>Nghiệp vụ</td><td>Phần việc tay nghề do KTV thực hiện trực tiếp lên khách</td></tr>
+<tr><td>Đa nguồn lực</td><td>Xếp lịch đồng thời nhiều tài nguyên: thợ + phòng/giường + thiết bị</td></tr>
+<tr><td>Beauty Profile</td><td>Hồ sơ da/tóc + ảnh trước/sau + công thức của khách</td></tr>
+<tr><td>Offline-first</td><td>Thiết kế để app hoạt động cả khi mất mạng, đồng bộ lại sau</td></tr>
+<tr><td>POS</td><td>Point of Sale — bán hàng/thanh toán tại quầy</td></tr>
+<tr><td>LTV</td><td>Giá trị trọn đời của khách</td></tr>
+<tr><td><strong>Dịch vụ đề xuất (BA)</strong></td><td>Chăm sóc da mặt (facial) · Massage/thư giãn body · Gội dưỡng sinh &amp; chăm sóc da đầu-tóc · Chăm sóc body (tẩy tế bào chết, ủ dưỡng, xông) · Gói liệu trình nhiều buổi. <em>Bổ sung sau theo khách.</em></td></tr>
+<tr><td><strong>Tenant</strong></td><td>Một chuỗi spa đăng ký sử dụng nền tảng SaaS — dữ liệu cô lập, subdomain riêng</td></tr>
+<tr><td><strong>Platform Admin</strong></td><td>Super-admin vận hành SaaS (quản lý tenant, gói, billing) — không phải role trong tenant</td></tr>
+<tr><td><strong>Entitlement</strong></td><td>Tính năng mà gói dịch vụ của tenant cho phép (gate ở tầng SaaS, trước RBAC)</td></tr>
+<tr><td><strong>Schema-per-tenant</strong></td><td>Mỗi tenant 1 PostgreSQL schema riêng, cô lập hoàn toàn dữ liệu</td></tr>
+<tr><td><strong>RBAC</strong></td><td>Phân quyền theo vai trò + permission key + phạm vi dữ liệu (branch/own/all)</td></tr>
+<tr><td><strong>Mobile-first</strong></td><td>Thiết kế ưu tiên trải nghiệm trên điện thoại; desktop là bổ sung, không bắt buộc tại chi nhánh</td></tr>
+<tr><td><strong>Custom field</strong></td><td>Trường dữ liệu do admin tenant tự tạo, gắn vào entity (khách, dịch vụ, booking...), có trạng thái on/off</td></tr>
+<tr><td><strong>Custom workflow</strong></td><td>Danh sách trạng thái + luật chuyển trạng thái do tenant tự định nghĩa</td></tr>
+<tr><td><strong>Preset</strong></td><td>Bộ cấu hình mặc định (field, workflow, form, checklist) được tạo sẵn khi provisioning tenant — tenant clone và tùy chỉnh</td></tr>
+<tr><td><strong>Automation flow</strong></td><td>Luồng chăm sóc khách tự động: trigger → điều kiện (phân khúc) → hành động</td></tr>
+<tr><td><strong>Loyalty tier</strong></td><td>Cấp bậc thành viên khách hàng (Member/Silver/Gold/Platinum...), gắn quyền lợi theo bậc</td></tr>
+<tr><td><strong>Redemption</strong></td><td>Khách đổi điểm loyalty lấy quà (dịch vụ, sản phẩm, voucher)</td></tr>
+<tr><td><strong>Booking Source</strong></td><td>Nguồn khách đến (Online, Walk-in, Facebook, Zalo, Referral, Telesale...) — hybrid: preset + tenant custom</td></tr>
+<tr><td><strong>Branch Context</strong></td><td>Ngữ cảnh chi nhánh đang chọn trên web admin; mọi dữ liệu branch-scoped filter theo CN này</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id="13-changelog" class="h2">13. Changelog</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Version</th><th>Ngày</th><th>Thay đổi</th><th>Author</th></tr></thead>
+<tbody>
+<tr><td>1.0</td><td>2026-10-28</td><td>Initial draft</td><td>AI BA</td></tr>
+<tr><td>1.1</td><td>2026-11-10</td><td>Bổ sung F22–F27; cross-branch booking + giá theo CN vào F2; consent ảnh vào F5; cập nhật Phase 1 &amp; 2</td><td>AI BA</td></tr>
+<tr><td>1.2</td><td>2026-11-10</td><td>Chi tiết hóa F12: hoa hồng 2 kênh, bậc thưởng tier, KPI cá nhân + team, upsell riêng, phạt/trừ</td><td>AI BA</td></tr>
+<tr><td>1.3</td><td>2026-11-10</td><td>1 nền tảng/phân quyền role: thêm role Marketing + Tư vấn viên; F17→F31+F32; thêm F28–F33; bổ sung F6; mở rộng F12 scope</td><td>AI BA</td></tr>
+<tr><td>2.0</td><td>2026-11-10</td><td><strong>SaaS multi-tenant + mobile-first:</strong> thêm F34–F39; gộp app nhân viên; thêm §11 SaaS; RBAC động 2 lớp; Platform Admin</td><td>AI BA</td></tr>
+<tr><td>2.1</td><td>2026-11-10</td><td>Cấu hình động tenant: F40–F43; §11.7–11.8; on/off; UX right sheet (§4.0)</td><td>AI BA</td></tr>
+<tr><td>2.2</td><td>2026-11-10</td><td>Rà soát theo role: F44–F47; F21 Won't→Should; bổ sung F3/F6/F8/F11/F31; entity kho</td><td>AI BA</td></tr>
+<tr><td>2.3</td><td>2026-11-10</td><td><strong>CRM nâng cao:</strong> F48 (automation flow: trigger→điều kiện→hành động, 6 preset, chuỗi hành động); F49 (loyalty: tích điểm+cấp bậc+đổi quà+auto-upgrade/downgrade); F16 thành module cha; entity Loyalty+Reward+Automation Flow</td><td>AI BA</td></tr>
+<tr><td>2.4</td><td>2026-11-10</td><td>Chốt: data retention (giữ suốt vòng đời khách + theo luật thuế); KPI/hoa hồng/bậc thưởng = cấu hình linh động per-tenant. Đóng 4 open questions</td><td>AI BA</td></tr>
+<tr><td>2.5</td><td>2026-11-10</td><td>Chốt 5 câu hỏi: seed dịch vụ khi provisioning; ví/liệu trình per-tenant; telesale in-house + Stringee API; hủy lịch/hoàn liệu trình cấu hình per-tenant + seed mặc định. Còn 2 open questions</td><td>AI BA</td></tr>
+<tr><td>2.6</td><td>2026-11-10</td><td>Mở rộng §4.0 Right Sheet: bảng khi nào dùng sheet vs page, hành vi chi tiết (desktop/mobile/nested/URL/submit), ví dụ cụ thể SpaBase, quy tắc vàng "mặc định chọn sheet"</td><td>AI BA</td></tr>
+<tr><td>2.7</td><td>2026-11-10</td><td>Thêm §4.0.2 Soft-delete: xóa mềm mặc định cho mọi entity (deleted_at), AlertDialog xác nhận, tab "Đã xóa" + khôi phục, cột DB chuẩn</td><td>AI BA</td></tr>
+<tr><td>2.8</td><td>2026-11-10</td><td><strong>Customer-360 nâng cấp:</strong> mã KH (KH-XXXX) auto-generated; unified timeline per visit (booking→checkin→DV→SP→tư vấn→HĐ→mua hàng→đánh giá→tái khám); lịch tái khám (thay đặt lịch chung); custom fields demographics per tenant (F40 tích hợp); 3 tabs (Hồ sơ &amp; Beauty default, Timeline, Gói); mỗi box có edit sheet riêng; tab persistence ?tab=; entity Lịch tái khám</td><td>AI BA</td></tr>
+<tr><td>2.9</td><td>2026-11-10</td><td><strong>F50 Operations Board:</strong> Kanban 6 cột hành trình khách (booking→check-in→tư vấn→dịch vụ→thanh toán→xong); bước tư vấn optional (bỏ qua cho tái khám); ghi nhận phòng/giường/ghế; 2 option gán TV (chọn luôn hoặc hàng đợi); bỏ qua thanh toán cho liệu trình prepaid; liên kết F2/F3/F4/F5/F6/F11/F12/F32/F44</td><td>AI BA</td></tr>
+<tr><td>3.0</td><td>2026-11-11</td><td><strong>Board = giám sát, Customer Detail = thao tác.</strong> F50 Operations Board chuyển thành bảng giám sát thuần (tracking + chuyển trạng thái + gán nhân viên) — loại bỏ toàn bộ form nghiệp vụ (tư vấn, chọn DV, chọn phòng/giường, thanh toán) khỏi board. F5 Customer Detail bổ sung section "Lượt đến đang diễn ra" (Active Visit) — trung tâm thao tác nghiệp vụ cho mỗi lượt đến. Click card trên board → navigate đến Customer Detail. Cập nhật user flow §4.2 phản ánh 2 nơi/2 vai trò mới</td><td>AI BA</td></tr>
+<tr><td>3.1</td><td>2026-11-11</td><td><strong>F11 Gói liệu trình chi tiết:</strong> acceptance criteria đầy đủ — catalog gói (admin CRUD), flow bán gói (TV chốt tại E21 + lễ tân bán tại POS E13), sử dụng gói (trừ buổi, badge, mix payment), tracking tiến độ (nhân viên tab Gói + app khách M07), hủy/hoàn giữa liệu trình (2 công thức per tenant), ví trả trước. Thêm screen docs: S23 (quản lý gói web admin), M07 (liệu trình app khách). Cập nhật E21/E13/S10/M05</td><td>AI BA</td></tr>
+<tr><td>3.2</td><td>2026-11-12</td><td><strong>Đánh giá mobile-first &amp; bổ sung toàn diện:</strong> (1) Thêm 9 screen docs thiếu: E22 KPI TV, E23 AI soi da, E30-E32 Telesale (Pipeline, Lead Detail, KPI), E43 Báo cáo QL mobile, M08 Ưu đãi, M09 Loyalty. (2) F2 bổ sung "KTV ưa thích" trong booking. (3) F5 bổ sung field "KTV ưa thích" trong Beauty Profile. (4) F7 chi tiết hóa: auto-assign rules (KTV rảnh + skill match + load balancing), QL bật/tắt. (5) F32 AI soi da: bổ sung chi tiết phân tích + fallback + screen ref E23. (6) F44 bổ sung 6 trigger notification mới (nhắc chuẩn bị KTV, follow-up TV, chờ quá ngưỡng, quá giờ DV, auto-assign, gói sắp hết). (7) F50 bổ sung "Adaptation cho mobile": list + filter chips thay Kanban, section "Cần xử lý". (8) Lễ tân POS: clarify phone mode (responsive, simplified) + tablet mode (tối ưu nhưng không bắt buộc). (9) F31 + F33 bổ sung mobile screen references. Xem <code>docs/evaluation-mobile-first-2026-11-12.md</code></td><td>AI BA</td></tr>
+<tr><td>3.3</td><td>2026-11-12</td><td><strong>Booking source + branch context + sản phẩm/tồn kho mockup:</strong> (1) F2 bổ sung <strong>nguồn booking (booking source)</strong> — hybrid model: preset mặc định (Online, Walk-in, Facebook, Zalo, Instagram, Hotline, Referral, Telesale, Đối tác) + tenant custom thêm nguồn riêng, on/off, auto-assign theo channel, liên kết campaign F29, báo cáo theo nguồn. (2) F2 bổ sung custom fields trên booking (qua F40). (3) §4.0.3 mới: <strong>Branch Context</strong> — global branch selector trên top-nav web admin; dữ liệu scope theo CN (booking, tồn kho = branch; khách, DV = tenant-wide); auto-detect CN trên app nhân viên; khách hàng ghi nhận CN hay đến nhất (auto-calculated). (4) F45 bổ sung <strong>on/off dịch vụ theo chi nhánh</strong>. (5) F28 walk-in bổ sung source auto-assign + cho phép lễ tân chỉnh. (6) Entity: Booking thêm source + campaign_id + custom_field_values; thêm entity Booking Source; Khách thêm primary_branch_id; Dịch vụ thêm giá per-branch + on/off per-branch. (7) Thêm screen docs: S24 (Sản phẩm), S25 (Tồn kho), S26 (Nhà cung cấp) cho F47/F14/F21 — <strong>mockup mới cần tạo</strong></td><td>AI BA</td></tr>
+<tr><td>3.4</td><td>2026-11-12</td><td><strong>Gộp Operations Board vào Booking page (web desktop):</strong> Bỏ trang Operations Board riêng (S22) trên web. Trang Booking (S03) thêm view "Pipeline" (3 toggle: Calendar/Pipeline/Danh sách) với stat cards trạng thái + cards nhóm theo status + click-to-filter. Mobile apps QL/Lễ tân giữ nguyên operations view. Cập nhật F50, nav, bento menu.</td><td>AI BA</td></tr>
+<tr><td>3.5</td><td>2026-11-12</td><td><strong>Rà soát đồng bộ:</strong> (1) Thống nhất pipeline statuses giữa F50 và S03: 6 bước chuẩn (booked→waiting→consultation→in_service→pending_checkout→completed) + cancelled. (2) Làm rõ F41↔F50: pipeline stages là preset mặc định, tenant tùy chỉnh qua F41. (3) Chốt click behavior Pipeline view: navigate đến Customer Detail (giống F50), Calendar/Danh sách views giữ Right Sheet. (4) Cập nhật TASKS_OPERATIONS theo v3.4 (bỏ standalone page, gộp pipeline vào Booking page). (5) Bổ sung tasks thiếu: booking source, KTV ưa thích, custom fields booking, app khách product catalog, định mức tiêu hao. (6) Sửa PLAN.md: gộp F50 vào Module 1.4. (7) Đồng bộ task counts STATE/TASKS. (8) Xóa mockup dead code operations-board.tsx</td><td>AI BA</td></tr>
+<tr><td>3.6</td><td>2026-11-12</td><td><strong>Tái cấu trúc Sản phẩm &amp; Kho (Phase 1):</strong> (1) Kéo F47, F14, F21 từ Phase 2 lên Phase 1 (full scope). (2) Tách 1 entity <code>products</code> cũ → <strong>2 entity riêng</strong>: <code>supplies</code> (vật tư tiêu hao — dùng trong DV) + <code>products</code> (SP bán lẻ — bán cho khách), mỗi entity có tồn kho, nhập hàng, kiểm kê riêng. (3) Gộp 3 trang web (S24 Products, S25 Inventory, S26 Suppliers) → <strong>1 trang "Sản phẩm &amp; Kho"</strong> (S24) với 6 tabs. (4) Cập nhật F47 description, F21 description, §5.1 entity list, §8 phase plan. (5) S25, S26 deprecated → nội dung gộp vào S24</td><td>AI BA</td></tr>
+<tr><td>3.7</td><td>2026-11-12</td><td><strong>Hạn mức booking + UI cinema-style (F51):</strong> (1) Thêm F51 — Booking Capacity: auto-calculate capacity/giờ/nhóm DV/chi nhánh từ roster (F22) + skill mapping (F7), combo đa nhóm check từng nhóm riêng. (2) Redesign UI chọn giờ booking wizard: bỏ calendar, thay bằng <strong>date strip (hôm nay + 7 ngày) → time grid (8h–17h, 10 slot/giờ)</strong> color-coded 3 mức (xanh/vàng/xám). (3) Tab "Hạn mức booking" trong Settings chi nhánh (S16) để theo dõi capacity read-only. (4) Cập nhật F2 acceptance criteria, entity list (Booking Capacity computed), S04/M03 Step 3, S16</td><td>AI BA</td></tr>
+<tr><td>3.8</td><td>2026-11-12</td><td><strong>Phone-first customer search + UI polish:</strong> (1) F2 bổ sung AC: phone-first search — nhập SĐT → match khách cũ (hiện mã KH + tier) hoặc tự mở form tạo hồ sơ mới khi 10 số không match. Áp dụng cho wizard step 1 + right sheet tạo booking mới. (2) Date strip: 7 ngày visible (grid-cols-7) + 28 ngày tổng, prev/next phân trang. Chỉ hiện số ngày, tháng (Th{n}) chỉ khi ngày 1. Today indicator = underline (không text "Nay"). (3) Time grid: solid-bg (không viền), chia Sáng/Chiều. (4) Right sheet: status dùng button group thay select. (5) Đồng bộ S04, S03, M03 screen docs</td><td>AI BA</td></tr>
+<tr><td>3.9</td><td>2026-11-13</td><td><strong>Rà soát mâu thuẫn nghiệp vụ (14 điểm):</strong> (1) <strong>F11 core kéo lên Phase 1</strong> — pipeline F50/F5 bước 5 cần "Trừ buổi", gói liệu trình là doanh thu cốt lõi spa; ví trả trước giữ Phase 2. (2) <strong>F40 basic kéo lên Phase 1</strong> — F5 demographics + F2 custom fields phụ thuộc engine; SaaS giữ preset management. (3) <strong>F10 hạ xuống Should</strong> — blocked bởi open question (chưa chốt provider kế toán + e-invoice); Phase 1 chuẩn bị data export generic, tích hợp cụ thể đẩy Phase 2. (4) <strong>KTV app Phase 1:</strong> bỏ "KPI + hoa hồng realtime" (F12 Phase 2), thay bằng thống kê ngày đơn giản (số khách, DV). (5) <strong>Ví trả trước bỏ khỏi POS Phase 1</strong> — F23 đóng ca chỉ đối soát tiền mặt/CK/thẻ. (6) <strong>Marketing role</strong> ghi rõ active từ Phase 2. (7) <strong>F32 payment flow thống nhất:</strong> TV tạo order draft → lễ tân thu tiền tại POS; TV không trực tiếp thu tiền mặt/thẻ. (8) <strong>F9 offline-first mở rộng AC:</strong> sync strategy (idempotent, conflict resolution, trạng thái sync), PC chi nhánh (web app nền, hub in ấn), giới hạn offline (booking read-only, không duyệt hoàn/hủy, max 4h). (9) <strong>F51 capacity formula time-based:</strong> tính theo phút khả dụng thay vì đếm đầu KTV — DV 30p cho phép 2 khách/slot, DV 90p chiếm 2 slot đúng. (10) <strong>F3 dependency F46:</strong> check-in chặn khi chưa mở ca, hiện banner + nút mở ca nhanh. (11) <strong>§1.1 sửa "2 tuyến"</strong> → "giảm thiểu nhân sự gián tiếp". (12) <strong>F5 Rating/feedback chi tiết hóa</strong> — chấm điểm 1–5 sao per KTV, nhận xét text, gắn tên khách, Phase 1 hiển thị, Phase 2 ảnh hưởng hoa hồng F12. (13) <strong>F5 Active Visit bước 5</strong> clarify lễ tân hoàn tất thanh toán. (14) <strong>§8 Phase 1/2 cập nhật</strong> phản ánh tất cả thay đổi trên</td><td>AI BA</td></tr>
+</tbody></table></div>
+<hr>
+<p><strong>Signoff:</strong></p>
+<ul class="checklist">
+<li class="task"><span class="cbx off"></span><span>Khách hàng đã đọc và đồng ý</span></li>
+<li class="task"><span class="cbx off"></span><span>Ngày confirm: ________</span></li>
+<li class="task"><span class="cbx off"></span><span>Tên người confirm: ________</span></li>
+</ul>
+  </main>
+</div>
+<footer>SpaBase — tài liệu đặc tả · render từ <code>spec.md</code> · phong cách Apple HIG</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  try{var s=localStorage.getItem('spabase-theme'); if(s) root.setAttribute('data-theme',s);}catch(e){}
+  function cur(){var a=root.getAttribute('data-theme');
+    if(a==='dark'||a==='light') return a;
+    return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}
+  btn.addEventListener('click',function(){
+    var n=cur()==='dark'?'light':'dark';
+    root.setAttribute('data-theme',n);
+    try{localStorage.setItem('spabase-theme',n);}catch(e){}
+  });
+  // scrollspy
+  var links=[].slice.call(document.querySelectorAll('.rail a'));
+  var map={}; links.forEach(function(a){var id=a.getAttribute('href').slice(1); (map[id]=map[id]||[]).push(a);});
+  var heads=[].slice.call(document.querySelectorAll('#doc h2[id],#doc h3[id]'));
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(!e.isIntersecting) return;
+      var id=e.target.id;
+      links.forEach(function(a){a.classList.remove('active');});
+      (map[id]||[]).forEach(function(a){a.classList.add('active');});
+    });
+  },{rootMargin:'-52px 0px -70% 0px',threshold:0});
+  heads.forEach(function(h){obs.observe(h);});
+})();
+</script>
+</body>
+</html>
