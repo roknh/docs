@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Bốn Mươi Chín Ngày Trùng Tang — Tư Mệnh Sư. Ông nội vừa mất, thầy cúng phán nhà họ Nguyễn phạm &quot;trùng tang liên ba&quot;: trong bốn mươi chín ngày sẽ chết thêm ba người. Nguyễn Hữu Quang, giám định v">
+<meta name="author" content="Tư Mệnh Sư">
+<title>Bốn Mươi Chín Ngày Trùng Tang — Tư Mệnh Sư</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#ffffff; --surface-1:#f4f4f4; --surface-2:#e0e0e0;
+  --ink:#161616; --ink-muted:#525252; --ink-subtle:#8c8c8c;
+  --hairline:#e0e0e0; --hairline-strong:#161616;
+  --primary:#0f62fe; --blue-hover:#0050e6; --on-primary:#ffffff;
+  --inverse-canvas:#161616; --inverse-ink:#ffffff;
+  --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+  --serif:'IBM Plex Serif',Georgia,serif;
+  --measure:42rem; --nav-w:17rem;
+}
+:root[data-theme="dark"]{
+  --canvas:#161616; --surface-1:#262626; --surface-2:#393939;
+  --ink:#f4f4f4; --ink-muted:#c6c6c6; --ink-subtle:#8d8d8d;
+  --hairline:#393939; --hairline-strong:#6f6f6f;
+  --primary:#78a9ff; --blue-hover:#a6c8ff; --on-primary:#161616;
+  --inverse-canvas:#f4f4f4; --inverse-ink:#161616;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--canvas); color:var(--ink);
+  font-family:var(--sans); font-size:16px; font-weight:400;
+  line-height:1.5; letter-spacing:0.16px; overflow-x:hidden;
+  overflow-wrap:break-word; word-break:break-word;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  transition:background-color .15s ease, color .15s ease;
+}
+a{color:var(--primary); text-decoration:none;}
+a:hover{color:var(--blue-hover); text-decoration:underline;}
+
+/* reading progress */
+#progress{position:fixed; top:0; left:0; height:3px; width:0%;
+  background:var(--primary); z-index:60; transition:width .1s linear;}
+
+/* top nav */
+.top-nav{position:sticky; top:0; z-index:50; height:48px;
+  background:var(--canvas); border-bottom:1px solid var(--hairline);
+  display:flex; align-items:center; gap:16px; padding:0 16px;}
+.top-nav .brand{font-size:14px; font-weight:600; letter-spacing:0.16px;
+  color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.top-nav .spacer{flex:1;}
+.top-nav .top-meta{font-size:12px; color:var(--ink-subtle); letter-spacing:0.32px;}
+.menu-btn{display:none; appearance:none; background:transparent; border:0;
+  color:var(--ink); font-family:var(--sans); font-size:14px; cursor:pointer;
+  padding:8px 10px; align-items:center; gap:6px;}
+.menu-btn:hover{background:var(--surface-1);}
+
+/* theme toggle */
+.theme-toggle{appearance:none; background:transparent; border:1px solid var(--hairline);
+  color:var(--ink); cursor:pointer; width:32px; height:32px; padding:0;
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;}
+.theme-toggle:hover{background:var(--surface-1); border-color:var(--hairline-strong);}
+.theme-toggle .icon-moon{display:none;}
+:root[data-theme="dark"] .theme-toggle .icon-sun{display:none;}
+:root[data-theme="dark"] .theme-toggle .icon-moon{display:block;}
+
+/* shell */
+.shell{display:block; max-width:1584px; margin:0 auto;}
+.side-nav{display:none;}
+.content{width:100%; min-width:0;}
+@media(min-width:1056px){
+  .shell{display:flex; align-items:flex-start;}
+  .side-nav{display:block; width:var(--nav-w); flex:0 0 var(--nav-w);
+    position:sticky; top:48px; align-self:flex-start;
+    height:calc(100vh - 48px); overflow-y:auto;
+    border-right:1px solid var(--hairline); padding:24px 0 48px;}
+  .content{flex:1 1 0%; min-width:0;}
+  .toc-mobile{display:none !important;}
+  .menu-btn{display:none !important;}
+}
+.inner{max-width:var(--measure); margin:0 auto; padding:0 20px 80px;}
+
+/* toc */
+.toc-wrap .toc-cap{font-size:12px; letter-spacing:0.32px; color:var(--ink-subtle);
+  padding:0 24px 12px; text-transform:none;}
+.toc-list{list-style:none; margin:0; padding:0;}
+.toc-part{font-size:12px; font-weight:600; letter-spacing:0.16px; color:var(--ink-muted);
+  padding:20px 24px 6px; border-top:1px solid var(--hairline); margin-top:6px;}
+.toc-list li:first-child.toc-part{border-top:0; margin-top:0;}
+.toc-list a{display:flex; gap:10px; padding:7px 24px; color:var(--ink);
+  border-left:3px solid transparent; line-height:1.3;}
+.toc-list a:hover{background:var(--surface-1); text-decoration:none;}
+.toc-list a.active{border-left-color:var(--primary); background:var(--surface-1);
+  font-weight:600;}
+.toc-num{font-size:11px; color:var(--ink-subtle); min-width:58px; letter-spacing:0.16px;
+  padding-top:2px;}
+.toc-title{font-size:13px;}
+
+/* mobile toc panel */
+.toc-mobile{display:block; border-bottom:1px solid var(--hairline);
+  background:var(--canvas);}
+.toc-mobile[open]{padding-bottom:8px;}
+.toc-mobile summary{display:none;}
+@media(max-width:1055px){
+  .menu-btn{display:inline-flex;}
+  .toc-mobile{position:fixed; top:48px; left:0; right:0; bottom:0; z-index:45;
+    overflow-y:auto; transform:translateX(-100%); transition:transform .2s ease;
+    border-bottom:0;}
+  .toc-mobile.show{transform:translateX(0);}
+  .toc-mobile .toc-cap{padding:20px 24px 12px; font-size:12px;}
+}
+
+/* cover hero */
+.cover{padding:40px 20px 8px; border-bottom:1px solid var(--hairline);
+  margin-bottom:8px;}
+.cover-eyebrow{font-size:14px; color:var(--ink-muted); letter-spacing:0.16px;
+  margin:0 0 12px;}
+.cover-title{font-size:clamp(30px,6.2vw,52px); font-weight:300; line-height:1.12;
+  letter-spacing:-0.4px; margin:0 0 12px; color:var(--ink); overflow-wrap:break-word;}
+.cover-img{border:1px solid var(--hairline); background:var(--surface-1);
+  display:block; width:100%; max-width:360px; margin:0 auto 24px;}
+.cover-tags{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px;}
+.cover-tags span{border:1px solid var(--hairline); padding:4px 12px;
+  font-size:12px; letter-spacing:0.32px; color:var(--ink-muted);}
+.cover-logline{font-size:18px; line-height:1.5; color:var(--ink-muted);
+  border-left:3px solid var(--primary); padding-left:16px; margin:0 0 24px;}
+.cover-stats{display:flex; flex-wrap:wrap; gap:0; border:1px solid var(--hairline);
+  margin-bottom:24px;}
+.cover-stats .stat{flex:1; min-width:96px; padding:16px; border-right:1px solid var(--hairline);}
+.cover-stats .stat:last-child{border-right:0;}
+.cover-stats .num{font-size:28px; font-weight:300; line-height:1.1; color:var(--ink);}
+.cover-stats .lab{font-size:12px; color:var(--ink-subtle); letter-spacing:0.32px; margin-top:4px;}
+.btn-primary{display:inline-block; background:var(--primary); color:var(--on-primary);
+  font-size:14px; letter-spacing:0.16px; padding:12px 16px; border:0; cursor:pointer;
+  font-family:var(--sans);}
+.btn-primary:hover{background:var(--blue-hover); color:var(--on-primary); text-decoration:none;}
+
+/* characters section */
+.characters{margin:48px 0 0;}
+.section-title{font-size:24px; font-weight:400; margin:0 0 24px; color:var(--ink);
+  border-bottom:1px solid var(--hairline); padding-bottom:12px;}
+.char-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;}
+.char-card{background:var(--surface-1); padding:20px; border:1px solid var(--hairline);}
+.char-name{font-size:16px; font-weight:600; color:var(--ink);}
+.char-role{font-size:13px; color:var(--primary); letter-spacing:0.16px; margin-top:4px;}
+.char-desc{font-size:14px; color:var(--ink-muted); line-height:1.5; margin-top:8px;}
+
+/* chapter */
+.chapter{padding:48px 0 8px; border-bottom:1px solid var(--hairline);}
+.chapter:last-child{border-bottom:0;}
+.eyebrow{font-size:14px; color:var(--ink-muted); letter-spacing:0.16px; margin:0 0 12px;}
+.ch-title{font-size:clamp(28px,5vw,42px); font-weight:300; line-height:1.18;
+  letter-spacing:0; margin:0 0 28px; color:var(--ink);}
+.chapter p{
+  font-family:var(--serif); font-size:18px; line-height:1.75;
+  margin:0 0 20px; color:var(--ink); letter-spacing:0;
+}
+.chapter strong{font-weight:600;}
+.chapter em{font-style:italic;}
+.chapter blockquote{margin:24px 0; padding:16px 20px; border-left:3px solid var(--primary);
+  background:var(--surface-1); color:var(--ink-muted); font-family:var(--serif);
+  font-size:17px; line-height:1.6;}
+.chapter blockquote p{margin:0 0 12px; color:var(--ink-muted);}
+.chapter blockquote p:last-child{margin:0;}
+
+/* scene break */
+hr.scene-break{border:0; text-align:center; margin:32px 0;}
+hr.scene-break::before{content:"· · ·"; color:var(--ink-subtle); letter-spacing:8px; font-size:14px;}
+
+/* dialogue & message */
+.dialogue{padding-left:0;}
+.message{font-style:italic; color:var(--ink-muted);}
+
+/* chapter foot */
+.ch-foot{margin:32px 0 8px;}
+.totop{font-size:13px; color:var(--ink-muted); letter-spacing:0.16px;}
+.totop:hover{color:var(--primary);}
+
+/* footer */
+.page-footer{background:var(--surface-1); color:var(--ink-muted); padding:48px 20px; margin-top:0;}
+.page-footer .fin{max-width:var(--measure); margin:0 auto;}
+.page-footer .fbrand{font-size:20px; font-weight:300; color:var(--ink); margin:0 0 8px;}
+.page-footer p{font-size:14px; line-height:1.5; margin:0 0 6px;}
+.page-footer .fmeta{font-size:12px; color:var(--ink-subtle); letter-spacing:0.32px; margin-top:16px;}
+
+/* selection */
+::selection{background:#0f62fe40; color:var(--ink);}
+
+</style>
+</head>
+<body id="top">
+<div id="progress"></div>
+<header class="top-nav">
+  <button class="menu-btn" id="menuBtn">≡ Mục lục</button>
+  <span class="brand">Bốn Mươi Chín Ngày Trùng Tang</span>
+  <span class="spacer"></span>
+  <span class="top-meta">Tư Mệnh Sư · 5 chương</span>
+  <button class="theme-toggle" id="themeToggle" aria-label="Chuyển giao diện sáng/tối" title="Chuyển giao diện sáng/tối">
+    <svg class="icon-sun" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="8" cy="8" r="3.2"/><path d="M8 .8v2M8 13.2v2M15.2 8h-2M2.8 8h-2M13.14 2.86l-1.41 1.41M4.27 11.73l-1.41 1.41M13.14 13.14l-1.41-1.41M4.27 4.27L2.86 2.86"/></svg>
+    <svg class="icon-moon" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 9.28A5.7 5.7 0 1 1 6.72 2.5a4.5 4.5 0 0 0 6.78 6.78z"/></svg>
+  </button>
+</header>
+<div class="toc-mobile" id="tocMobile"><div class="toc-wrap"><p class="toc-cap">Mục lục</p><ul class="toc-list"><li class="toc-part">Arc I: Tuần đầu</li>
+<li><a href="#ch01"><span class="toc-num">Chương 01</span><span class="toc-title">Giờ Dần</span></a></li>
+<li><a href="#ch02"><span class="toc-num">Chương 02</span><span class="toc-title">Trấn</span></a></li>
+<li><a href="#ch03"><span class="toc-num">Chương 03</span><span class="toc-title">Đưa tang</span></a></li>
+<li><a href="#ch04"><span class="toc-num">Chương 04</span><span class="toc-title">Mở cửa mả</span></a></li>
+<li><a href="#ch05"><span class="toc-num">Chương 05</span><span class="toc-title">Di chúc</span></a></li></ul></div></div>
+<div class="shell">
+  <aside class="side-nav"><div class="toc-wrap"><p class="toc-cap">Mục lục</p><ul class="toc-list"><li class="toc-part">Arc I: Tuần đầu</li>
+<li><a href="#ch01"><span class="toc-num">Chương 01</span><span class="toc-title">Giờ Dần</span></a></li>
+<li><a href="#ch02"><span class="toc-num">Chương 02</span><span class="toc-title">Trấn</span></a></li>
+<li><a href="#ch03"><span class="toc-num">Chương 03</span><span class="toc-title">Đưa tang</span></a></li>
+<li><a href="#ch04"><span class="toc-num">Chương 04</span><span class="toc-title">Mở cửa mả</span></a></li>
+<li><a href="#ch05"><span class="toc-num">Chương 05</span><span class="toc-title">Di chúc</span></a></li></ul></div></aside>
+  <div class="content">
+    <div class="inner">
+      <section class="cover">
+        <p class="cover-eyebrow">Tư Mệnh Sư · 2026</p>
+        <h1 class="cover-title">Bốn Mươi Chín Ngày Trùng Tang</h1>
+        <div class="cover-tags"><span>Trinh thám</span><span>Tâm linh dân gian</span><span>Gia tộc</span><span>Bắc Ninh</span></div>
+        <p class="cover-logline">Ông nội vừa mất, thầy cúng phán nhà họ Nguyễn phạm &quot;trùng tang liên ba&quot;: trong bốn mươi chín ngày sẽ chết thêm ba người. Nguyễn Hữu Quang, giám định viên bồi thường bảo hiểm, là người duy nhất trong họ không tin. Di chúc của ông giữ anh lại làng, và người đầu tiên chết đúng hẹn.</p>
+        <div class="cover-stats">
+          <div class="stat"><div class="num">5/60</div><div class="lab">Chương</div></div>
+          <div class="stat"><div class="num">~12k</div><div class="lab">Từ</div></div>
+          <div class="stat"><div class="num">8%</div><div class="lab">Tiến độ</div></div>
+        </div>
+        <a class="btn-primary" href="#ch01">Bắt đầu đọc ↓</a>
+      </section>
+      <section class="characters" id="characters">
+        <h2 class="section-title">Nhân vật</h2>
+        <div class="char-grid">
+<div class="char-card"><div class="char-name">Nguyễn Hữu Quang</div><div class="char-role">Người kể · 31 tuổi</div><div class="char-desc">Giám định viên bồi thường bảo hiểm nhân thọ ở Hà Nội. Ghi giờ mọi cái chết. Không tin trùng tang.</div></div>
+<div class="char-card"><div class="char-name">Nguyễn Hữu Lộc</div><div class="char-role">Bố của Quang · 60 tuổi</div><div class="char-desc">Giáo viên Vật lý về hưu, con thứ hai của ông Đạm. Ít về quê, luôn bảo con đỗ xe ngoài ngõ.</div></div>
+<div class="char-card"><div class="char-name">Đỗ Thị Mùi</div><div class="char-role">Bà nội · 83 tuổi</div><div class="char-desc">Lẫn đã vài năm. Hay ngồi ở bậc cửa gian bếp cũ, gọi người khác bằng một cái tên không ai nhắc.</div></div>
+<div class="char-card"><div class="char-name">Nguyễn Hữu Hưng</div><div class="char-role">Bác cả · 64 tuổi</div><div class="char-desc">Giữ nhà thờ họ, nuôi cá ở ao sau vườn. Uống rượu đều, nói như ra lệnh.</div></div>
+<div class="char-card"><div class="char-name">Phạm Thị Thơm</div><div class="char-role">Vợ bác Hưng · 61 tuổi</div><div class="char-desc">Người trông ông nội đêm ông mất. Nói nhanh, nhỏ, mắt không nhìn ai lâu.</div></div>
+<div class="char-card"><div class="char-name">Nguyễn Hữu Kiên</div><div class="char-role">Con bác Hưng · 38 tuổi</div><div class="char-desc">Cười nhiều, hút thuốc nhiều, hỏi nhiều về tiền.</div></div>
+<div class="char-card"><div class="char-name">Lục Văn Ngọ</div><div class="char-role">Thầy cúng · 52 tuổi</div><div class="char-desc">Thầy cúng làng Đông Vĩ, theo bố làm nghề từ năm mười hai tuổi.</div></div>
+<div class="char-card"><div class="char-name">Lê Thị Dung</div><div class="char-role">Mẹ của Quang · 57 tuổi</div><div class="char-desc">Kế toán về hưu, người phố Hàng Bông. Nhìn một con số đến khi nó tự lộ chỗ sai.</div></div>
+<div class="char-card"><div class="char-name">Nguyễn Thị Ánh</div><div class="char-role">Con chú Tâm · 28 tuổi</div><div class="char-desc">Điều dưỡng bệnh viện tỉnh, người chăm bà nội hằng ngày.</div></div>
+<div class="char-card"><div class="char-name">Trịnh Thu Yến</div><div class="char-role">Đại úy công an xã · 31 tuổi</div><div class="char-desc">Bạn học cấp ba của Quang ở Hà Nội. Nhìn người như đang lập hồ sơ.</div></div>
+<div class="char-card"><div class="char-name">Thích Diệu Thanh</div><div class="char-role">Sư cô chùa Đông Vĩ · 45 tuổi</div><div class="char-desc">Từng học kế toán trước khi xuất gia. Có thói quen tính lại mọi thứ người ta bảo.</div></div>
+<div class="char-card"><div class="char-name">Nguyễn Hữu Tâm</div><div class="char-role">Chú út · 57 tuổi</div><div class="char-desc">Thợ hàn ở Bình Dương, ít nói. Bà nội chỉ gọi đúng tên mình chú.</div></div>
+<div class="char-card"><div class="char-name">Lã Văn Bảo</div><div class="char-role">Môi giới đất · 47 tuổi</div><div class="char-desc">Mua trước suất đền bù của các nhà đang có việc cần tiền.</div></div>
+        </div>
+      </section>
+<article class="chapter" id="ch01">
+<p class="eyebrow">Chương 01 · Arc I: Tuần đầu</p>
+<h2 class="ch-title">Giờ Dần</h2>
+<p>Thầy cúng nói nhà tôi sẽ chết thêm ba người. Ông ấy sai một điều: là bốn.</p>
+<p>Tôi nhận cuộc gọi lúc bốn giờ mười phút sáng thứ Sáu, ngày hai tháng Mười. Màn hình hiện chữ "Bố". Bố tôi không gọi điện cho tôi trước bảy giờ sáng bao giờ, kể cả hôm mẹ tôi mổ ruột thừa năm 2019. Tôi để chuông reo thêm hai hồi rồi mới bấm nghe.</p>
+<p class="dialogue">– Ông mất rồi.</p>
+<p>Giọng bố đều, hơi khàn, như người đọc một con số trên đồng hồ điện.</p>
+<p class="dialogue">– Mấy giờ ạ?</p>
+<p class="dialogue">– Ba giờ bốn mươi. Bác Hưng vừa gọi. Anh qua đón bố mẹ được không?</p>
+<p class="dialogue">– Con qua ngay.</p>
+<p>Bố cúp máy trước khi tôi kịp hỏi thêm. Tôi ngồi trên mép giường một lúc, điện thoại úp xuống đùi. Câu đầu tiên tôi hỏi là mấy giờ. Tôi chưa hỏi ông có đau không, cũng chưa hỏi bà thế nào. Tôi làm giám định bồi thường cho một công ty bảo hiểm nhân thọ đã bảy năm, và việc đầu tiên tôi làm với mọi cái chết là ghi giờ.</p>
+<p>Ông nội tôi tám mươi sáu tuổi, ung thư gan giai đoạn cuối, bác sĩ bệnh viện tỉnh trả về nhà từ giữa tháng Tám. Theo bảng sống mà công ty tôi dùng để tính phí, một người đàn ông ở tuổi ấy, với chẩn đoán ấy, gần như không có cơ hội sống qua mùa đông. Ông đi sớm hơn bảng tính khoảng hai tháng. Tôi ghi nhận điều đó rồi đứng dậy mặc quần áo.</p>
+<p>Trời Long Biên còn tối. Bãi đỗ xe dưới chung cư có mùi dầu máy và nước rửa sàn. Chiếc xe cũ của tôi khởi động đến lần thứ hai mới nổ.</p>
+<hr class="scene-break">
+<p>Bố mẹ tôi sống ở một khu tập thể cũ trong Thanh Xuân, tầng ba, không có thang máy. Khi tôi đến, hai người đã đứng sẵn dưới chân cầu thang. Mẹ tôi xách một túi vải to, bên trong có hai bộ quần áo đen, khăn tang gấp sẵn và một hộp bánh quy. Bố tôi chỉ cầm điện thoại và chùm chìa khóa. Ông mặc áo sơ mi trắng cài đến tận cúc trên cùng, như hôm đi dạy.</p>
+<p>Mẹ ngồi ghế sau. Bố ngồi ghế phụ, kéo dây an toàn ra rồi để nó tự rút về, không cài.</p>
+<p class="dialogue">– Bố cài dây vào.</p>
+<p>Ông cài. Tôi lái xe ra đường vành đai, rồi rẽ lên cầu Thanh Trì. Đèn đường vàng, xe tải chạy thành hàng dài về phía Bắc Ninh. Phía trước tôi là một chiếc xe công-te-nơ chở linh kiện, biển số tỉnh Bắc Ninh, thùng xe sơn chữ của một công ty nước ngoài.</p>
+<p>Mẹ hỏi từ phía sau:</p>
+<p class="dialogue">– Con có xin nghỉ được không? Đám tang phải mất mấy hôm.</p>
+<p class="dialogue">– Được ạ.</p>
+<p>Tôi không phải xin ai. Mẹ gật đầu trong gương chiếu hậu, rồi quay sang nhìn ra cửa sổ.</p>
+<p>Không ai nói gì trong khoảng hai mươi phút tiếp theo. Bố để điện thoại trên đùi, màn hình tắt. Ông có một thói quen mà cả nhà ít khi để ý: khi ngồi xe, ông đếm cột cây số. Tôi thấy môi ông mấp máy mỗi lần một cột trắng lướt qua. Hồi nhỏ tôi hỏi ông đếm làm gì, ông bảo để biết vận tốc. Bố dạy Vật lý ba mươi tư năm ở một trường cấp ba quận Đống Đa. Ông giải thích mọi thứ bằng vận tốc, nhiệt độ, áp suất.</p>
+<p>Sắp đến nút giao vào Bắc Ninh, bố nói:</p>
+<p class="dialogue">– Đến cổng thì anh đỗ xe ngoài ngõ. Đừng lái vào sân.</p>
+<p class="dialogue">– Sân nhà rộng mà bố.</p>
+<p class="dialogue">– Người ta còn phải dựng rạp.</p>
+<p>Câu trả lời hợp lý. Tôi không hỏi thêm. Trong ba mươi mốt năm, số lần tôi về quê nội có thể đếm trên hai bàn tay, và lần nào bố cũng bảo tôi đỗ xe ngoài ngõ. Hồi chưa ai dựng rạp, ông cũng nói như thế.</p>
+<hr class="scene-break">
+<p>Làng Đông Vĩ nằm sát đê sông Cầu, cách thành phố Bắc Ninh chừng hai mươi cây số. Lần cuối tôi về là Tết năm 2022. Bốn năm, cánh đồng phía tây làng đã mất một nửa. Chỗ ruộng lúa cũ là một dãy nhà xưởng mái tôn xanh, tường rào cao, đèn pha bật suốt đêm. Một con đường gom bê tông chạy song song với đê, mặt đường mới, vạch kẻ còn trắng. Cuối đường, cạnh bờ tre làng, cắm một tấm biển lớn: <em>"Khu công nghiệp Đông Vĩ II. Giai đoạn 2. Diện tích quy hoạch 186 ha."</em></p>
+<p>Đường vào làng còn nguyên như cũ, hẹp, lát gạch nghiêng, hai bên là tường vôi và cổng sắt. Khi tôi tắt máy ở đầu ngõ, trời đã chuyển sang xám. Có tiếng gà, tiếng loa phường đang thử, và tiếng ai đó gõ cọc tre.</p>
+<p>Nhà ông nội ở cuối ngõ. Cổng mở. Trong sân đã có người: vài thanh niên đang khiêng cột rạp, mấy bà trong họ ngồi xổm dưới hiên nhặt lá trầu, một đứa trẻ con chạy qua lại không ai giữ. Ngôi nhà gỗ năm gian vẫn đứng như trong trí nhớ của tôi, mái ngói thâm, cột lim đen bóng. Bên trái là nhà thờ họ, nhỏ hơn, cửa son đỏ đã bong. Bên phải là dãy nhà ngang xây gạch, nơi bác Hưng ở với vợ con. Cuối sân, tách hẳn ra, là gian bếp lợp ngói cũ. Cửa bếp đóng.</p>
+<p>Bác Hưng đứng giữa sân, áo trắng, khăn tang chưa quấn mà vắt trên vai. Bác cao, vai rộng, bụng to, da mặt đỏ của người uống rượu đều đặn nhiều năm. Thấy bố tôi, bác gật đầu.</p>
+<p class="dialogue">– Về rồi à.</p>
+<p class="dialogue">– Vâng.</p>
+<p>Hai anh em không bắt tay. Bác quay sang tôi.</p>
+<p class="dialogue">– Thằng Quang cao hơn bố mày rồi đấy. Vào thắp hương cho ông đi.</p>
+<p>Ông nội được đặt nằm trên một chiếc chiếu trải dưới đất ở gian giữa, đầu quay vào bàn thờ, người đắp chăn trắng đến ngực. Người ta đã thay cho ông một bộ quần áo nâu mới. Hai tay ông đặt trên bụng. Da tay vàng sậm, móng tay có màu của sáp nến. Một đôi đũa đặt ngang miệng ông, và trên bụng ông có một con dao nhỏ, lưỡi gỉ. Mẹ tôi đi sau, đến cửa thì dừng lại, cởi dép, kéo tay áo lau mắt rồi mới bước vào.</p>
+<p>Bố tôi quỳ xuống cạnh chiếu. Ông nhìn mặt ông nội khá lâu. Tôi đứng sau lưng bố nên chỉ thấy gáy ông, và bàn tay phải của ông đặt trên đầu gối, ngón cái miết liên tục vào đường chỉ quần. Ông không khóc. Ông cũng không nói câu gì với người nằm trên chiếu. Sau một lúc, ông cúi đầu ba lần rồi đứng lên, nhường chỗ cho mẹ tôi.</p>
+<p>Tôi thắp ba nén hương. Khói bay thẳng lên rồi gãy ngang ở tầm mái hiên vì gió lùa qua cửa.</p>
+<p>Tôi hỏi bác Thơm, vợ bác Hưng, đang bưng khay chén ra:</p>
+<p class="dialogue">– Bà đâu hả bác?</p>
+<p class="dialogue">– Bà ngủ trong buồng. Đêm qua bà dậy hai lần đòi đi chợ, bác phải cho uống nửa viên thuốc mới ngủ được. Để bà ngủ, cháu ạ. Bà dậy lại hỏi ông đâu thì khổ.</p>
+<p>Bác Thơm sáu mươi mốt tuổi, thấp, gọn, mặc áo cánh xám, tóc búi chặt sau gáy. Bác nói nhanh và nhỏ, mắt không nhìn vào ai lâu. Khay chén trên tay bác có một vết nứt dài trên mép.</p>
+<p class="dialogue">– Lúc ông đi có ai bên cạnh không bác?</p>
+<p class="dialogue">– Bác. Bác ngồi trông từ mười một giờ. Ông thở khò khè cả đêm, đến gần bốn giờ thì thở dài một cái rồi thôi.</p>
+<p class="dialogue">– Gần bốn giờ hay ba giờ bốn mươi ạ?</p>
+<p>Bác Thơm nhìn tôi lần đầu tiên.</p>
+<p class="dialogue">– Bác nhìn đồng hồ thì ba giờ bốn mươi. Cái đồng hồ trong nhà nó chạy chậm, bác cũng chẳng biết.</p>
+<p>Tôi nhìn lên chiếc đồng hồ quả lắc treo trên cột cái. Nó chỉ sáu giờ hai mươi ba. Điện thoại của tôi chỉ sáu giờ ba mươi.</p>
+<hr class="scene-break">
+<p>Thầy cúng đến lúc gần bảy giờ.</p>
+<p>Thầy Lục Văn Ngọ năm mươi hai tuổi, người gầy, khô, cổ dài, mặc áo the đen bên ngoài một chiếc áo len cổ lọ màu cà phê. Thầy đi xe máy, chở theo một chiếc cặp da bạc màu và một túi nilon đựng giấy vàng mã. Bác Hưng ra tận cổng đón. Tôi nghe người trong họ gọi thầy là "thầy Ngọ con", để phân biệt với bố thầy, cũng là thầy cúng của làng, đã mất từ năm 2009.</p>
+<p>Thầy thắp hương, khấn rất lâu trước bàn thờ, rồi xin gia đình một chiếc bàn nhỏ đặt ở hiên. Thầy mở cặp lấy ra một cuốn lịch vạn niên bìa đỏ, sờn gáy, một cây bút bi và một tập giấy học trò.</p>
+<p class="dialogue">– Cụ mất lúc mấy giờ?</p>
+<p class="dialogue">– Ba giờ bốn mươi.</p>
+<p>Bác Hưng trả lời. Bác Thơm đứng cạnh chồng, gật đầu.</p>
+<p class="dialogue">– Năm sinh của cụ?</p>
+<p class="dialogue">– Canh Thìn, 1940.</p>
+<p>Thầy Ngọ ghi các con số lên giấy. Tôi đứng ở bậc hiên, cách bàn khoảng ba bước, đủ gần để nhìn thấy những gì thầy viết. Năm, tháng, ngày, giờ, mỗi cái một cặp chữ Hán Việt mà tôi chỉ đọc được vài chữ. Thầy lật lịch. Thầy bấm đốt ngón tay trái bằng ngón cái, môi mấp máy.</p>
+<p>Đến đây có một chuyện nhỏ mà lúc ấy tôi để ý nhưng không hiểu.</p>
+<p>Thầy bấm đốt lần thứ nhất xong, dừng lại, nhìn tờ giấy. Rồi thầy bấm lại lần thứ hai. Lần này ngón cái của thầy dừng ở đốt thứ ba ngón áp út trước khi môi thầy đọc xong. Nghĩa là thầy đã biết kết quả trước khi tính xong. Ở công ty, tôi gặp chuyện này nhiều lần mỗi năm. Người khai hồ sơ trả lời câu hỏi về giờ tai nạn nhanh hơn thời gian cần để nhớ lại. Họ không nói dối nhất thiết. Có khi họ chỉ đã kể câu chuyện ấy quá nhiều lần trong đầu.</p>
+<p><em>Hoặc thầy đã làm phép tính này từ trước.</em></p>
+<p>Thầy Ngọ đặt bút xuống. Thầy rút trong túi áo ra một chiếc khăn mùi xoa, lau trán, mặc dù sáng tháng Mười ở Bắc Ninh không nóng. Mặt thầy tái đi. Tôi nhớ điều đó cũng như mọi chi tiết khác, và cho đến hôm nay tôi vẫn không chắc cái tái ấy là thật hay diễn.</p>
+<p class="dialogue">– Anh Hưng gọi các anh em trong nhà lại đây.</p>
+<p>Bác Hưng nhìn thầy một lúc rồi quay vào trong gọi. Bố tôi bước ra từ gian giữa. Mẹ tôi theo sau, tay vẫn cầm chiếc khăn tang chưa kịp quấn. Kiên, con trai bác Hưng, từ dưới nhà ngang đi lên, mắt còn ngái ngủ, tóc dựng một bên. Mấy người trong họ đang khiêng cột rạp cũng dừng tay, đứng ở rìa sân.</p>
+<p>Thầy Ngọ hỏi:</p>
+<p class="dialogue">– Chú Tâm đâu?</p>
+<p class="dialogue">– Nó ở trong Bình Dương. Tôi gọi rồi, ngày kia mới về được.</p>
+<p>Thầy Ngọ gật đầu. Thầy cầm tờ giấy lên, nhìn xuống nó thay vì nhìn chúng tôi.</p>
+<p class="dialogue">– Cụ mất vào giờ Dần, ngày Kỷ Dậu, tháng Dậu. Ngày với tháng cùng một chữ, giờ lại phạm. Theo sách thì đây là trùng tang. Phạm nặng.</p>
+<p>Trong sân không ai lên tiếng. Ở đầu ngõ có tiếng xe máy rồ ga rồi tắt.</p>
+<p>Bác Hưng hỏi:</p>
+<p class="dialogue">– Nặng thế nào hả thầy?</p>
+<p class="dialogue">– Liên ba.</p>
+<p>Bác Thơm đang cầm chiếc chén nứt. Nó tuột khỏi tay bác, rơi xuống nền gạch, vỡ thành ba mảnh. Không ai cúi xuống nhặt.</p>
+<p class="dialogue">– Liên ba là sao ạ?</p>
+<p>Mẹ tôi hỏi. Mẹ là người Hà Nội gốc, lớn lên ở phố Hàng Bông, không biết những chuyện này. Thầy Ngọ quay sang mẹ, giọng nhỏ lại.</p>
+<p class="dialogue">– Là trong bốn mươi chín ngày, nhà mình còn ba người nữa đi theo cụ.</p>
+<p>Kiên bật cười một tiếng ngắn, rồi im ngay khi bố nó quay lại nhìn.</p>
+<p class="dialogue">– Có trấn được không thầy?</p>
+<p>Bác Hưng hỏi tiếp. Giọng bác không đổi. Tôi để ý thấy bác không hỏi "có chắc không". Một người không tin sẽ hỏi có chắc không. Bác Hưng hỏi cách xử lý, như hỏi thợ sửa xe xem thay phụ tùng gì.</p>
+<p class="dialogue">– Trấn thì phải trấn. Nhưng tôi nói trước để các anh các chị biết. Trùng nặng thế này thì trấn chỉ giảm được, không chắc chặn được hết.</p>
+<p class="dialogue">– Thầy cứ làm. Tốn bao nhiêu nhà tôi lo.</p>
+<p>Thầy Ngọ gật đầu, cúi xuống ghi gì đó vào tờ giấy. Tôi thấy thầy không viết chữ, chỉ vạch những đường ngang song song bằng bút bi.</p>
+<p>Tôi quay sang tìm bố. Ông không còn đứng ở bậc hiên.</p>
+<hr class="scene-break">
+<p>Bố đứng ở giữa sân, quay lưng về phía nhà, mặt hướng về gian bếp cuối sân. Ông đứng cách cửa bếp chừng mười bước, khoảng cách mà tôi tự động ước lượng bằng mắt. Cánh cửa gỗ đóng kín, then cài bên ngoài bằng một sợi dây thép xoắn hai vòng. Mái bếp có một chỗ sụt, mấy viên ngói vỡ được chèn bằng tấm tôn. Bên cạnh bếp, ở góc vườn giáp bờ tre, có một cây ổi già, lá đã thưa, quả rụng vàng dưới gốc.</p>
+<p>Tôi đi đến đứng cạnh bố.</p>
+<p class="dialogue">– Bố tin không?</p>
+<p>Ông không trả lời ngay. Ông nhìn cánh cửa bếp như đang đo một thứ gì đó, như ông vẫn nhìn mặt nước trong bể cá ở nhà để ước lượng nhiệt độ trước khi thả cá vào.</p>
+<p class="dialogue">– Anh có thuốc lá không?</p>
+<p>Tôi quay sang nhìn ông. Bố tôi bỏ thuốc từ năm 2016, sau lần đo huyết áp lên một trăm sáu mươi. Mười năm, ông không đụng một điếu, kể cả hôm đám cưới em họ mẹ tôi, khi cả bàn đàn ông chuyền nhau bao thuốc qua lại suốt bữa.</p>
+<p class="dialogue">– Con có. Nhưng bố...</p>
+<p class="dialogue">– Một điếu thôi.</p>
+<p>Tôi rút bao thuốc trong túi áo khoác ra, đưa cho ông một điếu, bật lửa cho ông. Tay ông đưa điếu thuốc lên không run. Ông hít một hơi rất sâu, giữ trong phổi lâu, rồi thở ra qua mũi. Khói bay về phía gian bếp, chạm vào cánh cửa, tan ra.</p>
+<p class="dialogue">– Bố đứng đây làm gì ạ?</p>
+<p class="dialogue">– Đứng.</p>
+<p>Phía sau lưng chúng tôi, thầy Ngọ đã bắt đầu khấn. Giọng thầy đều đều, kéo dài ở cuối mỗi câu. Tôi nghe được vài chữ: "bản gia", "thần linh", "chư vị". Tiếng chiêng đồng gõ một tiếng ngắn. Bác Thơm đã quỳ xuống nhặt ba mảnh chén vỡ, gói vào một tờ giấy báo.</p>
+<p>Bố hút hết nửa điếu thì dụi nó xuống gạch, nhặt mẩu thuốc lên bỏ vào túi áo sơ mi. Áo trắng, cái túi in một vệt xám.</p>
+<p class="dialogue">– Vào đi. Bác Hưng cần người khiêng bàn.</p>
+<p>Ông quay lưng đi trước. Tôi đứng lại thêm một lúc. Từ chỗ tôi đứng, qua khe hở giữa hai tấm ván cửa bếp, chỉ thấy bóng tối và một cạnh của chiếc chạn bát cũ. Tôi để ý một điều không liên quan gì đến lời phán của thầy Ngọ: sợi dây thép cài then cửa còn sáng, chưa gỉ. Ai đó đã thay nó gần đây.</p>
+<p>Tôi rút điện thoại ra, mở phần ghi chú, gõ hai dòng.</p>
+<p class="message"><em>"3:40. Đồng hồ nhà chậm khoảng 7 phút."</em></p>
+<p class="message"><em>"Dây thép cửa bếp mới."</em></p>
+<p>Rồi tôi đi vào khiêng bàn.</p>
+<div class="ch-foot"><a class="totop" href="#top">↑ Về đầu trang</a></div>
+</article>
+<article class="chapter" id="ch02">
+<p class="eyebrow">Chương 02 · Arc I: Tuần đầu</p>
+<h2 class="ch-title">Trấn</h2>
+<p>Thầy Ngọ gấp đôi tờ giấy bản, đặt kéo vào nếp gấp và cắt một đường cong dứt khoát. Khi thầy mở tờ giấy ra, trên tay thầy là một hình người: đầu tròn, hai tay dang ngang, hai chân khép. Thầy đặt nó xuống mặt chiếu, chặn một góc bằng chén nước, rồi lấy tờ giấy thứ hai.</p>
+<p>Ba giờ chiều. Rạp đã dựng xong, bạt xanh căng kín sân, ánh sáng lọt xuống thành màu nước ao. Quan tài gỗ vàng tâm đặt trên hai chiếc ghế dài ở gian giữa, nắp mở. Người của đội tang lễ đang rải một lớp chè khô xuống đáy quan, mùi chè mốc bốc lên, lẫn mùi hương trầm và mùi cồn sát trùng.</p>
+<p>Thầy cắt đủ ba hình nhân. Thầy rút bút lông, chấm mực, rồi ngẩng lên hỏi bác Hưng:</p>
+<p class="dialogue">– Năm sinh của các anh em trong nhà?</p>
+<p class="dialogue">– Tôi Nhâm Dần. Thằng Lộc Bính Ngọ. Thằng Tâm Kỷ Dậu.</p>
+<p class="dialogue">– Còn các cháu?</p>
+<p class="dialogue">– Thằng Kiên Mậu Thìn. Thằng Quang Ất Hợi. Con Ánh Mậu Dần.</p>
+<p>Thầy Ngọ không ghi tên cháu nào. Thầy viết lên ngực mỗi hình nhân hai chữ Hán bằng mực đen: một hình nhân viết "Nhâm Dần", một viết "Bính Ngọ", một viết "Kỷ Dậu".</p>
+<p>Tôi đang đứng ở chân cột, cách thầy chừng hai sải tay.</p>
+<p class="dialogue">– Sao lại chỉ có ba tuổi ấy hả thầy?</p>
+<p>Thầy Ngọ không ngẩng lên.</p>
+<p class="dialogue">– Ba tuổi ấy xung với giờ mất của cụ.</p>
+<p class="dialogue">– Thế còn tuổi của bà?</p>
+<p class="dialogue">– Bà tuổi Mùi, không xung.</p>
+<p class="dialogue">– Cháu tuổi Hợi thì sao?</p>
+<p class="dialogue">– Anh không phạm.</p>
+<p>Thầy đáp liền mạch, như đã quen trả lời câu ấy. Bác Hưng đứng nhìn ba hình nhân trên chiếu, hai tay chống hông. Bác không nhìn tôi.</p>
+<p>Tôi lấy điện thoại ra, tra nhanh. Theo những gì tìm được trên mạng, cách tính tuổi xung với giờ mất có năm bảy kiểu, mỗi thầy một sách. Tôi không có cách nào kiểm tra phép tính của thầy Ngọ. Tôi chỉ thấy một điều đơn giản hơn: ba hình nhân là ba người con trai của ông nội, không thiếu ai, không thừa ai.</p>
+<p>Bố tôi đứng ở cửa gian giữa, nhìn thầy Ngọ đặt hình nhân thứ ba lên chiếu. Tôi đi đến cạnh bố, nói đủ nhỏ để chỉ ông nghe.</p>
+<p class="dialogue">– Ba cái ấy là bố với hai bác chú.</p>
+<p class="dialogue">– Thầy tính theo sách.</p>
+<p class="dialogue">– Sách nào hả bố? Con vừa tra, mỗi thầy một kiểu.</p>
+<p class="dialogue">– Thì thầy theo kiểu của thầy.</p>
+<p>Bố rút khăn tay ra lau kính, dù kính không bẩn. Ông lau rất kỹ, lau cả gọng, rồi đeo lại.</p>
+<p class="dialogue">– Bố có thấy lạ không?</p>
+<p class="dialogue">– Lạ gì. Trong nhà có ba thằng con trai, thầy viết ba thằng. Anh làm bảo hiểm thì anh tính xác suất đi.</p>
+<p>Ông nói xong thì bỏ đi ra rạp. Tôi đã tính. Thầy hỏi tuổi sáu người. Nếu chọn ngẫu nhiên ba trong sáu, khả năng ra đúng ba người con trai là một phần hai mươi. Con số ấy không chứng minh được gì. Nó chỉ nằm lại trong đầu tôi, như một hạt sạn trong giày.</p>
+<hr class="scene-break">
+<p>Khâm liệm kéo dài gần hai tiếng.</p>
+<p>Người ta quấn ông nội trong vải trắng, nhiều lớp, buộc dây ở cổ, ngực, bụng và cổ chân. Thầy Ngọ đặt vào quan, dưới lớp chè khô, một tấm gương tròn nhỏ úp mặt xuống, một đạo bùa giấy vàng vẽ mực đỏ, và ba hình nhân xếp cạnh nhau ở phía chân. Mỗi lần thầy đặt một thứ, thầy lại khấn một đoạn ngắn, gõ một tiếng chiêng.</p>
+<p>Bác Thơm quỳ ở đầu quan, khóc thành tiếng nhỏ, đều, không nức nở. Kiên đứng cạnh mẹ, tay đút túi quần, thỉnh thoảng lại nhìn điện thoại. Mẹ tôi đứng sau bố, hai tay cầm khăn tang trước ngực, mắt nhìn xuống đất. Bố tôi đứng thẳng ở chân quan, đúng chỗ ba hình nhân được đặt.</p>
+<p>Khi người ta đặt hình nhân thứ hai, chữ "Bính Ngọ" ngửa lên, bố tôi bước lùi một bước. Chỉ một bước nhỏ, gót giày miết trên nền gạch. Mẹ tôi phải nghiêng người tránh.</p>
+<p>Trong họ, chuyện trùng tang lan ra rất nhanh. Đến giữa buổi khâm liệm, những người đến viếng đã nói với nhau bằng giọng rất thấp, và tôi nghe được ba phe.</p>
+<p>Phe thứ nhất tin. Một bà cụ ngồi nhặt trầu ở hiên kể cho người bên cạnh về một nhà ở làng bên năm 2003, mất ông bố tháng Giêng, đến tháng Ba thì mất thêm hai con trai, một vì tai nạn xe khách, một vì ngã giàn giáo. "Thầy bảo trước rồi mà có ai nghe đâu."</p>
+<p>Phe thứ hai không tin nhưng sợ. Một người đàn ông trạc năm mươi, đeo kính, cán bộ về hưu, nói to rằng đây là mê tín, nhưng khi được mời ở lại ăn cơm thì từ chối, bảo phải về đón cháu.</p>
+<p>Phe thứ ba là phe tính toán. Hai người đàn ông đứng hút thuốc ở cổng, một người nói nhỏ với người kia: "Nhà này sắp nhận đền bù đấy. Chết thêm ba thì chia ít đi ba suất." Người kia cười, rồi ho, rồi thôi cười.</p>
+<p>Tôi đứng gần cổng nên nghe được câu ấy. Tôi không quay lại nhìn họ là ai.</p>
+<p>Một cụ già gầy như que củi, lưng gù, chống gậy, đi từ ngõ vào. Cụ không thắp hương, chỉ đứng ở rìa rạp, nheo mắt nhìn vào trong rồi hỏi to:</p>
+<p class="dialogue">– Bốc chưa?</p>
+<p>Không ai trả lời. Kiên đi ra dìu cụ về.</p>
+<p class="dialogue">– Cụ Bồng nhà bên, lãng tai lắm. Cụ hỏi thế với tất cả mọi người.</p>
+<p>Kiên nói với tôi khi quay lại. Tôi hỏi cụ hỏi bốc cái gì. Kiên nhún vai.</p>
+<p class="dialogue">– Ai mà biết.</p>
+<hr class="scene-break">
+<p>Khâm liệm xong, mẹ kéo tôi vào buồng bên để xếp chỗ ngủ.</p>
+<p>Buồng này trước là buồng ông nằm những tháng cuối. Giường đã được dọn, chiếu cuộn lại dựng ở góc tường, nhưng mùi vẫn còn: mùi dầu gió, mùi thuốc bắc sắc, và một mùi ngọt nhạt của người ốm lâu. Trên chiếc tủ gỗ đầu giường còn một khay nhôm với mấy lọ thuốc tây, một cốc nhựa có ống hút, một chiếc kính lão gãy một càng được buộc lại bằng chỉ. Cánh tủ khóa. Chìa khóa không cắm ở ổ.</p>
+<p>Mẹ trải chiếu, rũ chăn, đặt hai chiếc gối cạnh nhau, động tác nhanh và cáu.</p>
+<p class="dialogue">– Bố con không muốn về đây đâu. Hai mươi năm nay mẹ bảo về ăn Tết, năm nào ông ấy cũng tìm ra cớ.</p>
+<p class="dialogue">– Sao thế ạ?</p>
+<p class="dialogue">– Mẹ hỏi thì ông ấy bảo ở quê muỗi. Ba mươi năm làm dâu nhà này, mẹ chưa nghe ai nhắc đến cái tên Cúc bao giờ.</p>
+<p>Mẹ nói câu sau nhỏ hơn câu trước, mắt liếc ra cửa buồng. Rồi mẹ ngồi xuống mép chiếu, nhìn tôi.</p>
+<p class="dialogue">– Còn con. Công ty dạo này thế nào?</p>
+<p class="dialogue">– Vẫn thế ạ.</p>
+<p class="dialogue">– Mẹ thấy dạo này con hay ở nhà ban ngày. Hôm trước mẹ gọi lúc mười giờ sáng, con nghe máy ngay, đằng sau có tiếng ti vi.</p>
+<p class="dialogue">– Hôm ấy con làm ở nhà.</p>
+<p>Mẹ nhìn tôi thêm một lúc. Mẹ là kế toán ba mươi năm, có thói quen nhìn một con số đến khi nó tự lộ ra chỗ sai. Rồi mẹ đứng dậy, phủi đầu gối.</p>
+<p class="dialogue">– Ừ. Làm ở nhà thì được.</p>
+<hr class="scene-break">
+<p>Đến chiều tối, quan tài đóng nắp. Người ta dán giấy niêm dọc mép nắp, thắp hai cây nến to ở hai đầu, đặt bát cơm úp và quả trứng luộc lên nắp quan. Thầy Ngọ ăn vội một bát cháo ở nhà ngang rồi về, hẹn sáng mai đến làm lễ đưa tang.</p>
+<p>Tôi đi ra sau nhà tìm chỗ hút thuốc, và thấy bà.</p>
+<p>Bà nội ngồi trên bậc đá trước cửa gian bếp cũ. Bà mặc áo cánh nâu, quần đen, chân đi dép nhựa, tóc bạc trắng búi thấp sau gáy, mấy sợi xổ ra bay trước mặt. Hai tay bà đặt trên đầu gối, lòng bàn tay ngửa. Bà nhìn ra phía cây ổi ở góc vườn. Trời đã nhá nhem, từ chỗ bà ngồi chỉ còn thấy bóng cây, đen sẫm trên nền bờ tre.</p>
+<p>Bà tám mươi ba tuổi. Lần cuối tôi gặp bà, Tết năm 2022, bà còn nhận ra tôi, còn hỏi tôi có người yêu chưa và dúi vào tay tôi một phong bao đỏ mỏng. Mẹ tôi kể từ năm ngoái bà lẫn nặng hơn, có hôm gọi bác Thơm là "mẹ", có hôm cầm rổ ra ngõ đi chợ lúc hai giờ sáng.</p>
+<p>Tôi ngồi xuống bậc đá cạnh bà.</p>
+<p class="dialogue">– Bà ơi, cháu Quang đây ạ.</p>
+<p>Bà quay sang. Mắt bà đục, viền đỏ, nhưng nhìn tôi rất chăm chú, nhìn lâu. Rồi bà cầm lấy tay tôi. Tay bà lạnh và khô, xương nhô lên như những thanh tre dưới lớp da mỏng, nhưng bà nắm rất chặt.</p>
+<p class="dialogue">– Cúc đấy à.</p>
+<p class="dialogue">– Cháu là Quang, bà ạ.</p>
+<p class="dialogue">– Con đi đâu mà về muộn thế. U để phần cơm trong chạn đấy.</p>
+<p>Bà vừa nói vừa vuốt mu bàn tay tôi bằng ngón cái, chậm, đều, đúng một chỗ. Tôi định rút tay ra rồi lại thôi.</p>
+<p class="dialogue">– Ông mất rồi, bà ạ.</p>
+<p>Bà gật đầu, như thể tôi vừa nói trời sắp mưa.</p>
+<p class="dialogue">– Ông đi chợ phiên. Ông đi lâu lắm rồi. Mai ông về.</p>
+<p>Bà ngâm nga mấy câu gì đó, giọng run, nhỏ, nhịp ru trẻ con. Tôi chỉ nghe rõ mấy chữ "con cò" và "ăn đêm". Bà ru được hai câu thì dừng giữa chừng, miệng vẫn mấp máy, không ra tiếng.</p>
+<p class="dialogue">– Bà ơi, Cúc là ai ạ?</p>
+<p>Bà không trả lời. Bà buông tay tôi, quay lại nhìn cánh cửa bếp đóng then sau lưng mình, nhìn sợi dây thép xoắn. Rồi bà đưa tay lên, đặt lòng bàn tay lên mặt gỗ cửa, giữ ở đó.</p>
+<p class="dialogue">– Bà lại ra đây rồi.</p>
+<p>Một cô gái trẻ đi từ phía nhà ngang tới, mặc áo khoác gió màu xanh than bên ngoài bộ đồng phục điều dưỡng, tay xách túi vải. Cô cao gần bằng tôi, tóc buộc đuôi ngựa, mặt gầy. Tôi mất mấy giây mới nhận ra Ánh, con gái chú Tâm. Lần trước tôi gặp Ánh, Tết năm 2022, nó mới đi làm ở viện được hơn một năm, còn để tóc mái.</p>
+<p class="dialogue">– Anh Quang. Anh về lúc nào?</p>
+<p class="dialogue">– Từ sáng. Em ở viện à?</p>
+<p class="dialogue">– Em trực đến năm giờ, xin về sớm không được.</p>
+<p>Ánh cúi xuống, đỡ bà dậy bằng một động tác gọn, tay luồn dưới nách, đầu gối đỡ đầu gối, như đã làm hàng trăm lần.</p>
+<p class="dialogue">– Bà vào nhà, bà. Ngoài này sương xuống rồi.</p>
+<p class="dialogue">– Con Cúc về chưa?</p>
+<p class="dialogue">– Về rồi bà. Cúc ngủ rồi.</p>
+<p>Ánh nói, mắt nhìn tôi qua vai bà, lắc đầu rất khẽ. Bà để Ánh dìu đi, bước ngắn, dép quẹt trên gạch. Đi được mấy bước, bà ngoái lại nhìn cửa bếp một lần nữa.</p>
+<hr class="scene-break">
+<p>Bữa cơm tối dọn ở nhà ngang, hai mâm, đàn ông một mâm, đàn bà một mâm. Đã hơn tám giờ. Ngoài rạp, mấy người trong họ thay nhau ngồi canh quan, có một bàn chơi tam cúc dưới ánh đèn tuýp.</p>
+<p>Mâm đàn ông gồm bác Hưng, bố tôi, Kiên và tôi. Thức ăn là đồ tang lễ đặt ở ngoài: đậu phụ rán, thịt luộc, rau muống xào, canh cải. Bác Hưng rót rượu trắng ra bốn chén, đẩy một chén sang bố tôi. Bố đẩy lại.</p>
+<p class="dialogue">– Em không uống.</p>
+<p class="dialogue">– Hôm nay mà cũng không uống.</p>
+<p class="dialogue">– Huyết áp.</p>
+<p>Bác Hưng nhìn bố tôi một lúc, rồi cầm chén của bố lên, uống cạn, đặt xuống, rót tiếp.</p>
+<p>Kiên gắp cho tôi một miếng thịt.</p>
+<p class="dialogue">– Chú ăn đi. Mai còn đưa tang, đi bộ ra đồng mệt lắm.</p>
+<p>Kiên ba mươi tám tuổi, hơn tôi bảy tuổi. Anh gầy hơn bố, mặt dài, cười nhiều, răng ám khói thuốc. Ở mâm bên cạnh, bác Thơm bón cháo cho bà từng thìa, Ánh ngồi cạnh cầm khăn lau miệng bà. Mẹ tôi ngồi đối diện, ăn rất ít.</p>
+<p>Tôi đợi bác Hưng uống đến chén thứ ba.</p>
+<p class="dialogue">– Bác ơi, Cúc là ai ạ? Lúc nãy bà gọi cháu là Cúc.</p>
+<p>Đôi đũa của bác Thơm dừng giữa chừng, thìa cháo treo trên miệng bát. Bố tôi đặt bát cơm xuống mâm, nhẹ, không gây tiếng. Kiên nhìn sang bố mình.</p>
+<p>Bác Hưng nhấp nốt chén rượu.</p>
+<p class="dialogue">– Bà lẫn. Bà gọi ai chẳng được.</p>
+<p class="dialogue">– Nhưng Cúc là...</p>
+<p class="dialogue">– Ăn đi. Hôm nay nhà có tang, đừng hỏi lắm.</p>
+<p>Bác cầm chai rượu lên, nghiêng về phía chén của tôi. Tôi để bác rót. Ở mâm bên kia, bà nội ngẩng lên, nhìn quanh như vừa nghe thấy ai gọi.</p>
+<p class="dialogue">– Thơm ơi, mày để phần cho con Cúc chưa?</p>
+<p class="dialogue">– Rồi u ạ. Con để rồi.</p>
+<p>Bác Thơm nói nhanh, đặt thìa cháo vào miệng bà. Bà ngậm thìa, nuốt, rồi lại cúi xuống, tay vân vê mép áo.</p>
+<p>Không ai nói thêm về chuyện ấy trong suốt phần còn lại của bữa ăn. Bác Hưng nói chuyện rạp, chuyện xe tang, chuyện giờ đưa tang phải trước chín giờ sáng vì thầy Ngọ dặn thế. Kiên hỏi tôi về Hà Nội.</p>
+<p class="dialogue">– Căn hộ của chú bây giờ bán được bao nhiêu?</p>
+<p class="dialogue">– Em chưa định bán.</p>
+<p class="dialogue">– Anh hỏi thế thôi. Bên Long Biên chắc cũng năm, sáu chục triệu một mét rồi nhỉ.</p>
+<p class="dialogue">– Tầm đấy.</p>
+<p class="dialogue">– Thế thì cũng nhẹ. Đất nhà mình mà đền bù xong, chú mua thêm được một căn nữa cho thuê.</p>
+<p>Bác Hưng đặt chén rượu xuống mâm, tiếng đáy chén va vào mặt gỗ.</p>
+<p class="dialogue">– Ông mày chưa xanh cỏ.</p>
+<p class="dialogue">– Con nói thế thôi mà.</p>
+<p>Kiên cười, gãi gáy, rồi cúi xuống gắp rau. Nụ cười của anh rút đi rất nhanh, nhanh hơn lúc nó đến. Bố tôi ăn hết bát cơm, không xới thêm, rồi xin phép ra ngoài rạp canh quan.</p>
+<p>Lúc tôi mang bát ra giếng rửa, Ánh đi theo, xách theo chồng bát của mâm đàn bà.</p>
+<p class="dialogue">– Anh đừng hỏi bác Hưng chuyện ấy.</p>
+<p>Ánh nói, mắt nhìn vào chậu nước, tay vẫn kỳ bát.</p>
+<p class="dialogue">– Chuyện gì?</p>
+<p class="dialogue">– Chuyện Cúc.</p>
+<p class="dialogue">– Em biết Cúc là ai à?</p>
+<p>Ánh dừng tay. Nước từ vòi chảy tràn qua miệng chậu, chảy xuống chân hai anh em.</p>
+<p class="dialogue">– Em chỉ biết là mỗi lần bà gọi tên ấy trước mặt bác Hưng, tối hôm ấy bác uống hết một chai.</p>
+<p>Ánh khóa vòi nước, xếp bát vào rổ, rồi bưng rổ đi.</p>
+<div class="ch-foot"><a class="totop" href="#top">↑ Về đầu trang</a></div>
+</article>
+<article class="chapter" id="ch03">
+<p class="eyebrow">Chương 03 · Arc I: Tuần đầu</p>
+<h2 class="ch-title">Đưa tang</h2>
+<p class="dialogue">– Cho đoàn dừng ở đây năm phút. Ca sáng của nhà máy đang ra cổng.</p>
+<p>Người nói đứng giữa đường gom, mặc quân phục công an màu xanh lá, mũ kê pi kẹp dưới nách, một tay giơ lên ra hiệu. Xe tang phanh lại, tiếng kèn đám ma đang thổi dở thì tắt, chỉ còn tiếng trống con gõ thêm hai nhịp lạc rồi cũng thôi.</p>
+<p>Lúc ấy là tám giờ mười lăm sáng thứ Bảy. Đoàn đưa tang đi từ nhà ra nghĩa trang làng phải băng ngang con đường gom của khu công nghiệp, chỗ có một ngã ba mới đặt đèn tín hiệu nhưng đèn chưa chạy. Phía bên kia đường, cổng sắt của một nhà máy mở rộng, công nhân áo đồng phục xanh đi ra thành dòng, xe máy nối đuôi nhau, còi bấm liên tục. Hai chiếc xe khách đưa đón công nhân đỗ ngay mép đường, nổ máy chờ.</p>
+<p>Tôi đi ngay sau xe tang, trong hàng con cháu, đầu quấn khăn trắng, tay cầm gậy tre vót. Người công an đi dọc đoàn, nói với từng người một câu gì đó, đến chỗ tôi thì dừng lại.</p>
+<p class="dialogue">– Ông Quang à?</p>
+<p>Tôi nhìn kỹ người ấy. Một phụ nữ ngoài ba mươi, thấp hơn tôi một cái đầu, mặt tròn, da rám, tóc cắt ngắn ngang gáy. Trên vai áo là quân hàm đại úy. Tôi mất vài giây mới ghép được gương mặt ấy với một cái tên.</p>
+<p class="dialogue">– Yến?</p>
+<p class="dialogue">– Tôi đây. Chia buồn với nhà ông.</p>
+<p>Trịnh Thu Yến học cùng lớp với tôi ba năm cấp ba ở Hà Nội. Hồi ấy Yến ở nhờ nhà dì ở Khâm Thiên, ngồi bàn đầu, rất ít nói, giải Toán nhanh hơn cả lớp. Cả lớp không ai biết quê Yến ở đâu. Đến buổi họp lớp năm 2015, nói chuyện mới ra là nhà Yến cách nhà ông nội tôi hai ngõ. Hồi ấy tôi còn đùa rằng hai đứa là đồng hương mà không biết. Từ đó đến giờ, chúng tôi gặp nhau thêm đúng một lần, ở đám cưới một bạn cùng lớp.</p>
+<p class="dialogue">– Yến làm ở đây à?</p>
+<p class="dialogue">– Công an xã. Từ tháng Bảy năm ngoái.</p>
+<p>Yến nhìn lướt qua xe tang, qua bức ảnh thờ ông nội đặt trên nóc xe, viền hoa cúc trắng.</p>
+<p class="dialogue">– Tôi nghe nói nhà ông phạm trùng.</p>
+<p class="dialogue">– Tin đi nhanh thế.</p>
+<p class="dialogue">– Làng này ăn sáng xong là biết hết rồi.</p>
+<p>Yến nói không có ý đùa. Mắt Yến dừng lại ở mặt tôi lâu hơn mức xã giao một chút. Người làm hồ sơ nhìn người khác như thế: ghi lại, cất đi, để dành.</p>
+<p class="dialogue">– Ông có tin không?</p>
+<p class="dialogue">– Không.</p>
+<p class="dialogue">– Tôi cũng không.</p>
+<p>Yến đội mũ lên đầu, chỉnh vành.</p>
+<p class="dialogue">– Nhưng tuần này tôi sẽ đi qua nhà ông nhiều hơn một chút.</p>
+<p>Rồi Yến quay đi, giơ tay ra hiệu cho đoàn xe khách công nhân lùi lại. Cái đèn tín hiệu không chạy vẫn đứng đó, ba ô đen.</p>
+<hr class="scene-break">
+<p>Đoàn đi tiếp. Đường từ ngã ba ra nghĩa trang chừng một cây số, chạy trên bờ đê rồi rẽ xuống bãi. Kèn thổi lại. Bác Hưng đi đầu hàng con trai, tay chống gậy, lưng còng xuống theo lệ. Bố tôi đi sau bác, không còng. Ông đi thẳng lưng như người đi họp hội đồng sư phạm. Chú Tâm vẫn chưa về.</p>
+<p>Kiên tụt lại, đi ngang với tôi. Anh rút trong túi quần ra một bao thuốc, chìa cho tôi một điếu. Tôi lắc đầu. Anh tự châm, khum tay che gió.</p>
+<p class="dialogue">– Đưa tang mà hút thuốc, bác Hưng thấy lại mắng.</p>
+<p class="dialogue">– Bố anh mắng thì mắng. Ông có phải bố bố anh đâu.</p>
+<p>Câu ấy anh nói xong thì cười, như thấy mình vừa nói một câu hay. Tôi không hiểu ý anh, và anh cũng không giải thích. Anh nhả khói về phía bãi sông, rồi đổi chuyện.</p>
+<p class="dialogue">– Tối qua chú xem bóng không?</p>
+<p class="dialogue">– Không ạ.</p>
+<p class="dialogue">– Đội nhà thua ngu lắm. Hai bàn trong năm phút cuối. Anh mất hai triệu.</p>
+<p class="dialogue">– Anh cá à?</p>
+<p class="dialogue">– Cá vui thôi, với mấy thằng bạn.</p>
+<p>Anh rít một hơi dài. Trên đê, gió thổi ngược, khói thuốc quất lại vào mặt anh, anh nheo mắt.</p>
+<p class="dialogue">– Chú làm bảo hiểm nhân thọ à?</p>
+<p class="dialogue">– Giám định bồi thường.</p>
+<p class="dialogue">– Là cái việc người ta chết thì chú đi xem có trả tiền không ấy hả?</p>
+<p class="dialogue">– Gần như thế.</p>
+<p>Kiên gật gật đầu, có vẻ thích cách nói ấy. Anh đi thêm mấy bước, tay cầm điếu thuốc buông thõng, tàn thuốc dài ra mà không gẩy.</p>
+<p class="dialogue">– Thế người ta chết vì tai nạn xe trên đê, kiểu đêm tối đi xe máy lao xuống mái đê ấy, thì bảo hiểm có trả không?</p>
+<p class="dialogue">– Còn tùy hợp đồng. Nếu là bảo hiểm tai nạn thì thường có trả. Nhưng nếu trong máu có cồn quá mức, hoặc không có bằng lái, thì nhiều hợp đồng loại trừ.</p>
+<p class="dialogue">– Loại trừ là không trả à?</p>
+<p class="dialogue">– Là không trả.</p>
+<p class="dialogue">– Thế nếu không có cồn?</p>
+<p class="dialogue">– Thì công ty cử người đi xác minh hiện trường. Như em.</p>
+<p>Kiên cười thành tiếng, rồi nhớ ra mình đang đi đưa tang, vội nín.</p>
+<p class="dialogue">– Thế chú đi xác minh thì chú xem cái gì?</p>
+<p class="dialogue">– Vết bánh xe, vết trượt, góc xe nằm, vết thương có khớp với cú ngã không. Người ta dựng tai nạn thì hay quên một vài thứ.</p>
+<p class="dialogue">– Ví dụ?</p>
+<p class="dialogue">– Ví dụ người thật sự ngã xe thì tay hay chống xuống trước. Lòng bàn tay sẽ trầy.</p>
+<p>Kiên nhìn xuống lòng bàn tay mình. Anh lật bàn tay lên, nhìn một lúc, rồi đút lại vào túi quần.</p>
+<p class="dialogue">– Anh hỏi cho biết thôi. Dạo này trên đê hay có người ngã lắm, đường gom làm xong đèn đóm chưa có.</p>
+<p>Anh búng tàn thuốc xuống mái đê, rồi rảo bước lên phía trước, đi cạnh mẹ anh.</p>
+<p>Tôi không nghĩ gì nhiều về câu hỏi ấy lúc đó. Người ta hỏi tôi về bảo hiểm ở đám cưới, đám giỗ, ở quán bia, và phần lớn là hỏi cho biết thật. Câu hỏi của Kiên nằm lẫn trong những câu hỏi ấy.</p>
+<hr class="scene-break">
+<p>Nghĩa trang làng Đông Vĩ nằm trên một doi đất cao ở bãi sông, quanh có hàng phi lao. Phần mộ của họ Nguyễn ở góc phía đông, gần mười ngôi, xây gạch, ốp đá mài, có một tấm bia chung ghi gia phả ngắn. Huyệt cho ông nội đã đào từ chiều qua, đất đỏ lẫn sỏi chất thành đống bên cạnh, mép huyệt lót mấy tấm ván.</p>
+<p>Thầy Ngọ làm lễ hạ huyệt. Thầy rắc gạo muối quanh miệng huyệt, đốt một đạo bùa, thả tro xuống. Đội tang lễ dùng dây thả quan tài xuống từ từ. Bác Thơm khóc to lần đầu tiên, khóc thành tiếng gọi "thầy ơi", mấy bà trong họ phải giữ lấy hai vai bác. Mẹ tôi đứng cạnh, đỡ một bên tay bác Thơm, mắt đỏ.</p>
+<p>Bố tôi đứng ở đầu huyệt, cầm nắm đất đầu tiên trong số con cháu, thả xuống. Đất rơi trên nắp quan nghe một tiếng đục. Ông lùi lại nhường chỗ, phủi tay vào ống quần.</p>
+<p>Trong lúc chờ người ta lấp huyệt, tôi đi dọc hàng mộ họ Nguyễn. Ngôi mộ ngay cạnh huyệt mới là của cụ bà, mẹ ông nội, mà cả nhà gọi là cụ cố. Bia đá mài nhẵn, chữ khắc sơn đỏ đã nhạt: <em>"Cụ bà Trần Thị Thìn. Sinh năm Ất Tỵ. Mất ngày mồng hai tháng Bảy năm Bính Dần."</em></p>
+<p>Bính Dần là năm 1986. Tôi tính nhẩm theo thói quen: cụ cố mất năm tám mươi mốt tuổi.</p>
+<p>Tôi đếm các ngôi mộ còn lại. Cụ ông cố nội, một ông chú họ chết trận năm 1972, một bà cô chết năm 1955 lúc còn nhỏ, cụ cố, vài người khác trong họ. Không có ngôi nào mang tên Cúc.</p>
+<p>Một bàn tay đặt lên vai tôi. Ánh đứng sau tôi, khăn tang quấn lệch.</p>
+<p class="dialogue">– Anh đếm gì thế?</p>
+<p class="dialogue">– Đếm mộ.</p>
+<p class="dialogue">– Đếm mộ làm gì?</p>
+<p class="dialogue">– Thói quen nghề.</p>
+<p>Ánh nhìn theo hướng mắt tôi, xuống ngôi mộ cụ cố, rồi nhìn sang hàng mộ, như cũng đếm theo. Nó không hỏi tiếp. Nó kéo tôi về phía huyệt.</p>
+<p class="dialogue">– Đến lượt anh bỏ đất.</p>
+<p>Lấp huyệt xong, thầy Ngọ ra bờ mương cạnh nghĩa trang rửa tay. Tôi đi theo. Thầy ngồi xổm trên một phiến bê tông, vốc nước kỳ từng ngón, kỳ rất lâu, kỹ đến mức nước quanh tay thầy chuyển sang màu đất đỏ rồi lại trong.</p>
+<p class="dialogue">– Thầy cho cháu hỏi một câu.</p>
+<p class="dialogue">– Anh cứ hỏi.</p>
+<p class="dialogue">– Thầy làm nghề này bao lâu rồi?</p>
+<p class="dialogue">– Từ năm mười hai tuổi, theo ông cụ nhà tôi. Bốn mươi năm.</p>
+<p class="dialogue">– Bốn mươi năm, thầy gặp bao nhiêu nhà phạm liên ba?</p>
+<p>Thầy Ngọ dừng tay. Nước nhỏ từ đầu ngón tay thầy xuống mặt mương thành những vòng tròn nhỏ.</p>
+<p class="dialogue">– Ba nhà.</p>
+<p class="dialogue">– Ba nhà ấy có chết đủ ba người không ạ?</p>
+<p class="dialogue">– Một nhà chết đủ. Một nhà chết một. Một nhà không ai làm sao.</p>
+<p class="dialogue">– Thế thì một phần ba.</p>
+<p class="dialogue">– Anh tính thế thì tôi chịu.</p>
+<p>Thầy đứng lên, vẩy tay cho khô, lau vào vạt áo the. Thầy nhìn ra phía doi đất, chỗ bố tôi đang đứng cạnh ngôi mộ cụ cố, quay lưng lại với mọi người.</p>
+<p class="dialogue">– Ba nhà ấy, nhà nào cũng hỏi tôi đúng câu anh vừa hỏi. Không ai hỏi tôi trấn thế nào cho chắc.</p>
+<p>Thầy xách cặp đi về phía xe máy. Tôi để ý thầy không nói nhà nào chết đủ. Tôi cũng để ý thầy đếm nhà mình gặp, mà quên đếm nhà bố thầy gặp.</p>
+<hr class="scene-break">
+<p>Trưa, cỗ hạ huyệt dọn mười hai mâm dưới rạp. Họ hàng ăn xong ra về dần, mỗi người cầm một túi xôi và quả chuối. Đến khi chỉ còn người nhà ngồi lại một mâm, bác Hưng gõ đũa vào thành bát.</p>
+<p class="dialogue">– Mai cúng ba ngày xong, luật sư lên đọc di chúc. Các chú các cô ở lại đủ.</p>
+<p>Mẹ tôi ngẩng lên.</p>
+<p class="dialogue">– Ông có làm di chúc ạ?</p>
+<p class="dialogue">– Ông làm từ tháng Tám. Văn phòng luật trên thành phố giữ, tôi cũng chưa được đọc.</p>
+<p class="dialogue">– Anh chưa đọc thật à?</p>
+<p>Mẹ tôi hỏi, rồi nhận ra câu hỏi của mình nghe như nghi ngờ, vội cúi xuống gắp cho bà một miếng giò. Bác Hưng không trả lời. Kiên đặt đũa xuống, lần đầu tiên trong bữa ăn không nói đùa câu nào. Bố tôi tiếp tục ăn, nhai chậm, mắt nhìn vào bát.</p>
+<p>Mẹ tôi hỏi tiếp:</p>
+<p class="dialogue">– Chú Tâm về kịp không anh?</p>
+<p class="dialogue">– Mai nó về. Thiếu nó thì luật sư không đọc.</p>
+<p>Bác Hưng nói như thể đó là điều luật sư đã dặn. Tôi ghi nhận rằng di chúc có điều kiện về người có mặt, và bác Hưng biết điều đó dù bảo chưa đọc.</p>
+<p>Kiên lau miệng bằng mu bàn tay.</p>
+<p class="dialogue">– Luật sư nào hả bố? Có phải cái bà hôm trước đi ô tô trắng vào nhà không?</p>
+<p class="dialogue">– Mày hỏi làm gì.</p>
+<p class="dialogue">– Con hỏi để biết đường mà đón.</p>
+<p class="dialogue">– Đón cái gì. Người ta tự đến.</p>
+<p>Bác Hưng cầm chai rượu, lắc lắc, thấy hết thì đặt xuống. Bà nội ngồi ở đầu mâm, cầm một miếng xôi bằng cả bàn tay, bóp đi bóp lại thành một nắm tròn, không ăn. Bác Thơm gỡ miếng xôi khỏi tay bà, lau tay bà bằng khăn ướt. Bà để yên cho bác lau, mắt nhìn ra rạp, về phía đầu ngõ, như đang chờ ai đó đi vào.</p>
+<hr class="scene-break">
+<p>Chiều tối, khi người trong họ đã về gần hết, rạp còn lại mấy bàn ghế nhựa xếp chồng và mùi khói hương ám vào bạt. Bàn thờ ông nội lập tạm ở gian giữa: ảnh thờ, bát hương mới, một đĩa xôi, một con gà luộc, một bát cơm úp có quả trứng và đôi đũa cắm thẳng. Bác Thơm thắp ba nén hương cuối ngày, cắm vào bát hương rồi đứng chắp tay.</p>
+<p>Tôi ngồi ở bậc thềm gian giữa với bố. Mẹ đang thu dọn bát đũa ở nhà ngang. Bố cầm một cốc nước chè, không uống, để nó nguội dần trên đầu gối.</p>
+<p>Bác Thơm đột ngột lùi lại một bước. Tay bác vẫn chắp, nhưng các ngón tay đã rời nhau.</p>
+<p class="dialogue">– Anh Lộc.</p>
+<p>Bác gọi bố tôi. Giọng bác không to, nhưng bố đặt ngay cốc nước xuống bậc thềm, nước chè sánh ra một vệt.</p>
+<p>Tôi đứng dậy đi vào trước. Ba nén hương trên bát hương mới cháy được chừng một phần ba. Phần đã cháy không gãy rơi như bình thường. Tàn hương còn dính nguyên trên thân, uốn cong ra ngoài, ba đầu tàn xòe ra ba phía, mỗi đầu cuộn lại như một cánh hoa. Ba cây hương chụm chân lại ở giữa. Nhìn từ trên xuống, nó giống một bông sen đang nở, hoặc giống ba ngón tay khô co lại.</p>
+<p class="dialogue">– Cháy hoa sen.</p>
+<p>Bác Thơm nói, gần như thì thầm.</p>
+<p>Bố tôi đứng ở ngưỡng cửa, không bước vào. Ông nhìn bát hương một lúc, rồi nhìn xuống đất.</p>
+<p>Tôi lấy điện thoại ra chụp ba tấm, ở ba góc khác nhau. Tôi biết hiện tượng này có lời giải thích. Hương làm bằng bột gỗ trộn keo, cháy trong phòng kín gió thì tàn không rơi, độ ẩm cao thì tàn cuộn lại. Tối nay trời nồm, cửa gian giữa khép hờ. Tôi đã đọc những điều ấy ở đâu đó, và tôi tin chúng.</p>
+<p>Tôi vẫn chụp ba tấm.</p>
+<p>Bác Thơm vẫn đứng đó, mắt không rời bát hương. Môi bác mấp máy, rồi bác nói một câu mà tôi đoán là bác không định nói thành tiếng.</p>
+<p class="dialogue">– Lần trước cũng cháy thế.</p>
+<p class="dialogue">– Lần trước là lần nào hả bác?</p>
+<p>Bác Thơm quay sang nhìn tôi, như vừa phát hiện ra trong phòng còn có người. Rồi bác nhìn qua vai tôi, ra phía cửa, chỗ bố tôi đứng.</p>
+<p class="dialogue">– Lần cụ cố mất.</p>
+<p>Ngưỡng cửa đã trống. Cốc nước chè vẫn để trên bậc thềm, nước đã nguội hẳn, mặt nước có một cái lá xoan khô rơi vào.</p>
+<div class="ch-foot"><a class="totop" href="#top">↑ Về đầu trang</a></div>
+</article>
+<article class="chapter" id="ch04">
+<p class="eyebrow">Chương 04 · Arc I: Tuần đầu</p>
+<h2 class="ch-title">Mở cửa mả</h2>
+<p>Ngôi mộ mới đắp nằm giữa hàng mộ họ Nguyễn như một vết đất còn ướt. Đất đỏ, đắp thành khối tròn, mặt ngoài vỗ phẳng bằng xẻng, trên đỉnh cắm một bó hương đã cháy hết từ hôm qua, chân hương đen ngả về hướng gió. Hai vòng hoa tựa vào đầu mộ, hoa cúc trắng đã héo mép, dải băng đỏ ghi tên các cháu.</p>
+<p>Sáu giờ sáng Chủ nhật, sương còn đọng trên lá phi lao. Cả nhà ra mộ làm lễ ba ngày, mà người làng gọi là mở cửa mả. Thầy Ngọ đến trước, đã bày sẵn một mâm lễ trên chiếc chiếu trải cạnh mộ: xôi, gà, rượu, ba ngọn mía tím dài, một bộ quần áo giấy, một đôi hài giấy màu xanh.</p>
+<p>Thầy đặt ba ngọn mía tựa vào mộ, chéo nhau, rồi bảo bác Hưng đi quanh mộ ba vòng theo chiều kim đồng hồ, vừa đi vừa gọi ông. Bác Hưng đi, gọi "thầy ơi, con đây", giọng to và khô. Bố tôi đi sau bác, không gọi. Ông đi đủ ba vòng, mỗi vòng bước đều như đo.</p>
+<p>Tôi đứng ngoài cùng, cạnh Kiên. Anh ngáp, che miệng bằng khăn tang.</p>
+<p class="dialogue">– Mở cửa cho ông ra vào. Ba hôm nay ông chưa quen đường, giờ mở cửa thì ông đi lại được.</p>
+<p class="dialogue">– Anh tin không?</p>
+<p class="dialogue">– Tin hay không thì ông cũng có cửa rồi.</p>
+<p>Kiên cười, rồi nín. Phía trước, thầy Ngọ đang đốt bộ quần áo giấy. Lửa bén vào mép giấy màu xanh, cháy rất nhanh, tàn tro bay lên rồi rơi xuống ngôi mộ cụ cố bên cạnh.</p>
+<p>Lễ xong, mọi người thu dọn mâm. Bố tôi không phụ. Ông đứng trước ngôi mộ cụ cố, cúi xuống, dùng ngón tay gạt mấy mẩu tro giấy rơi trên mặt bia. Ông gạt rất cẩn thận, từng mẩu một, như lau một tấm bảng đen trước giờ lên lớp. Khi bia sạch, tay ông vẫn đặt lên đó, ngón trỏ dừng ở dòng chữ cuối cùng, chỗ khắc ngày mất.</p>
+<p>Mẹ tôi gọi bố về. Ông rút tay khỏi bia, lau ngón tay vào ống quần, đi theo mẹ mà không ngoảnh lại.</p>
+<p>Tôi đợi mọi người đi trước một quãng rồi mới đến đứng chỗ bố vừa đứng. Dòng chữ dưới ngón tay ông là "mồng hai tháng Bảy năm Bính Dần". Tôi đã đọc nó hôm qua. Hôm nay tôi đọc lại, vì bố tôi đã đọc nó lâu đến thế.</p>
+<hr class="scene-break">
+<p>Chín giờ, sư cô chùa Đông Vĩ đến nhà tụng kinh cầu siêu.</p>
+<p>Sư cô Diệu Thanh khoảng bốn mươi lăm tuổi, người cao, gầy, da trắng xanh, mặc áo nâu, đội mũ len màu xám dù trời không lạnh. Sư cô đi cùng hai chú tiểu, mang theo mõ, chuông gia trì và một cuốn kinh bọc vải vàng. Gian giữa được dọn quang, bàn thờ ông nội đặt thêm đĩa hoa quả và lọ hoa huệ. Bà nội được Ánh dìu ra ngồi ở phản bên cạnh, người khoác thêm chiếc áo bông.</p>
+<p>Tiếng mõ gõ đều. Sư cô tụng chừng bốn mươi phút, giọng trầm, không lên không xuống. Bà nội ngồi yên suốt buổi, mắt nhắm, hai tay đan vào nhau trong lòng. Đến đoạn sư cô xướng tên ông nội, "hương linh Nguyễn Hữu Đạm", bà mở mắt, nhìn quanh như người vừa bị gọi.</p>
+<p>Tụng xong, bác Thơm mời sư cô ở lại uống nước. Bác Hưng ra ngoài tiếp người viếng muộn. Chẳng ai phân công, nhưng việc ngồi tiếp sư cô rơi vào tay tôi.</p>
+<p>Sư cô nhấp một ngụm chè, đặt chén xuống, rồi nhìn tôi.</p>
+<p class="dialogue">– Anh là con chú Lộc?</p>
+<p class="dialogue">– Vâng ạ.</p>
+<p class="dialogue">– Anh làm bảo hiểm.</p>
+<p class="dialogue">– Sao sư cô biết?</p>
+<p class="dialogue">– Hôm qua cả làng biết rồi. Người làng thích nói về người ở Hà Nội.</p>
+<p>Sư cô rút trong túi áo nâu ra một cuốn sổ tay nhỏ bìa nhựa đen, loại sổ kế toán ngày trước dùng để ghi nợ. Sư cô mở sổ, lật đến một trang đã kín chữ.</p>
+<p class="dialogue">– Trước khi xuất gia, tôi học trung cấp kế toán ở Bắc Giang, làm sổ sách cho hợp tác xã mấy năm. Nên tôi có cái tật tính lại mọi thứ người ta bảo.</p>
+<p>Sư cô xoay cuốn sổ về phía tôi. Trên trang giấy là một bảng nhỏ kẻ tay, bốn hàng: năm, tháng, ngày, giờ, mỗi hàng một cặp can chi, và một cột ghi chú bằng chữ quốc ngữ, viết tay rất nắn nót.</p>
+<p class="dialogue">– Cụ mất giờ Dần, ngày Kỷ Dậu, tháng Tám âm lịch, tức tháng Đinh Dậu. Theo sách Ngọc Hạp mà chùa tôi dùng, tháng Tám thì ngày trùng tang là ngày Tân. Hôm ấy ngày Kỷ. Ngày Kỷ tháng Tám không phạm, giờ Dần đi với ngày Kỷ cũng không phạm. Theo sách tôi đọc, hôm ấy là ngày thường.</p>
+<p class="dialogue">– Thế sao thầy Ngọ bảo phạm nặng?</p>
+<p class="dialogue">– Mỗi người theo một sách.</p>
+<p class="dialogue">– Sư cô có tin sách của sư cô không?</p>
+<p>Sư cô nhìn tôi lâu. Hai chú tiểu đang thu dọn chuông mõ ở góc gian, một chú làm rơi cái dùi mõ, tiếng gỗ lăn trên nền gạch.</p>
+<p class="dialogue">– Tôi tin rằng không ai nên chết vì một cuốn sách.</p>
+<p>Câu trả lời tránh câu hỏi. Tôi để ý điều đó, và tôi đoán sư cô thấy tôi để ý.</p>
+<p class="dialogue">– Sư cô có nói điều này với bác Hưng không?</p>
+<p class="dialogue">– Tôi nói với anh. Anh là người ngoài, anh tính được. Bác Hưng là người trong, bác ấy sợ.</p>
+<p>Sư cô gập sổ lại, cất vào túi áo. Rồi sư cô nói tiếp, giọng không đổi, như đang tiếp tục cùng một câu chuyện.</p>
+<p class="dialogue">– Chùa đang xin xã một khoảnh đất làm nhà để tro cốt. Bây giờ người ta hỏa táng nhiều, tro cốt gửi chùa không còn chỗ. Đất nhà anh có phần sát bờ tre, giáp chùa. Nếu khu công nghiệp không lấy hết, nhà anh cúng cho chùa một ít thì phúc đức lắm.</p>
+<p class="dialogue">– Cái này con không quyết được ạ.</p>
+<p class="dialogue">– Tôi biết. Tôi nói để anh biết thôi.</p>
+<p>Sư cô đứng dậy, chắp tay chào bà nội. Bà nhìn sư cô, gật đầu rất chậm, như nhận ra một người quen nhưng không nhớ là ai.</p>
+<p>Tôi tiễn sư cô ra cổng. Quay vào, tôi mở ứng dụng lịch vạn niên trên điện thoại, gõ ngày 2 tháng 10 năm 2026. Màn hình hiện: ngày Kỷ Dậu, tháng Đinh Dậu, năm Bính Ngọ. Phần ghi chú tốt xấu của ứng dụng chỉ ghi "ngày Bạch Hổ Hắc Đạo, kỵ an táng". Không có chữ trùng tang nào. Ứng dụng này cũng chỉ là một cuốn sách khác, viết bằng mã máy.</p>
+<p>Tôi ghi lại hai điều. Một người có học kế toán nói giờ mất của ông không phạm trùng. Và cũng người ấy muốn xin đất của nhà tôi. Hai điều này không loại trừ nhau, nhưng điều thứ hai làm điều thứ nhất nhẹ đi một nửa.</p>
+<hr class="scene-break">
+<p>Gần trưa, thầy Ngọ quay lại để nhận tiền.</p>
+<p>Thầy ngồi ở bàn uống nước dưới rạp, mở cặp, lấy ra một tờ giấy đã viết sẵn các khoản: lễ nhập quan, lễ đưa tang, lễ hạ huyệt, lễ mở cửa mả, và một dòng dài nhất ở cuối, "Lễ trấn trùng 49 ngày (gồm 7 lễ tuần)". Bác Hưng đọc tờ giấy, không mặc cả, mở chiếc túi da đeo ở hông đếm ra một xấp tiền mặt.</p>
+<p>Tôi ngồi xuống chiếc ghế nhựa đối diện thầy.</p>
+<p class="dialogue">– Thầy cho cháu hỏi lại chuyện hôm qua.</p>
+<p class="dialogue">– Anh hỏi gì nữa?</p>
+<p class="dialogue">– Ngày ông mất là ngày Kỷ Dậu. Có người bảo tháng Tám thì ngày Kỷ không phạm trùng.</p>
+<p>Thầy Ngọ đang đếm lại xấp tiền bác Hưng đưa. Ngón tay thầy vẫn đếm, không dừng.</p>
+<p class="dialogue">– Ai bảo anh thế?</p>
+<p class="dialogue">– Một người đọc sách khác.</p>
+<p class="dialogue">– Sách nào cũng có chỗ đúng chỗ sai. Tôi tính theo sách ông cụ nhà tôi để lại, ba đời nhà tôi dùng.</p>
+<p class="dialogue">– Thầy cho cháu xem cuốn sách ấy được không?</p>
+<p class="dialogue">– Sách gia truyền, không đưa người ngoài xem được.</p>
+<p>Thầy nói xong thì gõ gõ xấp tiền vào mặt bàn cho thẳng mép, gấp đôi, nhét vào túi áo trong. Rồi thầy quay sang bác Hưng.</p>
+<p class="dialogue">– Anh Hưng nhớ cho tôi. Cứ đủ bảy ngày là phải cúng, không được lệch ngày. Tuần đầu là thứ Năm này. Cỗ không cần to, nhưng phải đủ người nhà. Ai không có mặt thì trùng nó tìm đến người ấy trước.</p>
+<p class="dialogue">– Tôi biết rồi.</p>
+<p class="dialogue">– Thêm một việc nữa. Từ giờ đến bốn mươi chín ngày, nhà mình đừng ai đi đêm một mình. Nhất là ra chỗ có nước.</p>
+<p>Thầy nói câu ấy nhìn bác Hưng, nhưng bác Hưng đang cúi xuống kéo khóa túi da. Người ngẩng lên nhìn thầy là Kiên, đang đứng hút thuốc ở cột rạp.</p>
+<p>Tôi muốn hỏi thêm một câu, nhưng thầy Ngọ đã đứng dậy, xách cặp. Thầy đi vòng qua tôi chứ không đi thẳng ra cổng.</p>
+<hr class="scene-break">
+<p>Sau bữa trưa, tôi đi ra sau vườn.</p>
+<p>Vườn nhà ông rộng hơn tôi nhớ. Nhãn già trồng thành hàng, gốc to bằng một vòng tay, cành vươn sang cả lối đi. Đất dưới gốc phủ lá khô, đi lên nghe giòn. Một con chó vàng, lông xơ, gầy, đi theo tôi từ đầu hồi nhà ngang, cách tôi chừng ba bước, không sủa, không vẫy đuôi. Tôi dừng thì nó dừng.</p>
+<p>Cuối vườn là ao. Mặt ao rộng, nước màu xanh rêu, bờ kè đá ong một nửa, nửa còn lại là bờ đất mọc cỏ lác. Một cầu ao bằng mấy phiến bê tông chìa ra mặt nước. Bác Hưng đang ngồi xổm trên cầu ao, tay cầm một chiếc gáo nhựa, vãi cám xuống nước. Mặt ao sủi lên từng chỗ, cá đớp mồi.</p>
+<p class="dialogue">– Mực, về.</p>
+<p>Bác nói mà không quay lại. Con chó vàng quay đầu, lững thững đi về phía nhà ngang.</p>
+<p class="dialogue">– Con chó tên Mực ạ?</p>
+<p class="dialogue">– Lúc mua nó đen. Nuôi được nửa năm thì nó thành vàng.</p>
+<p>Bác vãi nốt gáo cám, đứng lên, vươn vai. Bác nhìn mặt ao.</p>
+<p class="dialogue">– Ao này có từ đời cụ. Sáu trăm mét vuông. Ngày xưa cả làng ra đây giặt giũ.</p>
+<p class="dialogue">– Ao cũng bị thu hồi hả bác?</p>
+<p class="dialogue">– Thu hết. Cái ao này người ta tính theo đất nông nghiệp, rẻ hơn đất vườn. Nhưng tôi đang làm đơn xin tính là đất ở liền kề.</p>
+<p>Bác nói câu ấy như người nói về giá cá. Rồi bác chỉ tay về phía góc vườn, chỗ bờ tre và cây ổi.</p>
+<p class="dialogue">– Còn góc kia thì tôi xin để lại. Đất hương hỏa.</p>
+<p class="dialogue">– Đất hương hỏa thì người ta có cho giữ không ạ?</p>
+<p class="dialogue">– Cho hay không là việc của bác.</p>
+<p>Bác đi qua tôi, vào nhà. Mùi cám gạo và mùi rượu từ người bác bay theo. Mặt ao dần phẳng lại, chỉ còn vài vòng tròn loang ra chỗ một con cá vừa quẫy.</p>
+<hr class="scene-break">
+<p>Chú Tâm về lúc bốn giờ chiều.</p>
+<p>Chú về bằng xe ôm từ bến xe thành phố, vai đeo một chiếc ba lô vải bạc màu, tay xách túi nilon đựng mấy hộp bánh pía. Chú năm mươi bảy tuổi nhưng trông già hơn bố tôi: đen, gầy, tóc cắt sát, mặt có nhiều nếp nhăn dọc, cánh tay trái có một vết sẹo bỏng chạy từ cổ tay lên khuỷu. Tôi nhớ mang máng chú làm thợ hàn trong Bình Dương, có lần về ăn Tết, ngồi với tôi cả buổi chiều mà không nói quá mười câu.</p>
+<p>Chú bước vào sân, đặt ba lô xuống bậc thềm. Người trong nhà dừng hết việc đang làm. Bác Hưng đang ngồi ở bàn nước, đặt chén chè xuống, không đứng lên.</p>
+<p>Chú Tâm đi thẳng vào gian giữa. Chú không nhìn bác Hưng, cũng không nhìn ai. Chú thắp ba nén hương, quỳ xuống trước bàn thờ, vái ba vái, rồi quỳ yên. Từ sau lưng chú, tôi thấy hai vai chú không rung, không động đậy. Chú quỳ yên như đang chờ ai gọi.</p>
+<p>Ánh chạy ra từ nhà ngang, dừng lại ở ngưỡng cửa gian giữa. Nó không gọi bố.</p>
+<p>Ánh nhặt túi bánh pía bố nó để ở bậc thềm, cầm lên, nhìn vào trong túi, rồi đặt lại đúng chỗ cũ. Nó đứng đó, hai tay đút túi áo khoác, chờ. Tôi đoán đã lâu lắm hai bố con không gặp nhau.</p>
+<p>Chú Tâm đứng dậy, quay ra. Chú nhìn thấy bà nội ngồi ở phản trong góc. Chú đi đến, ngồi xổm xuống trước mặt bà, cầm lấy hai bàn tay bà.</p>
+<p class="dialogue">– U.</p>
+<p>Bà nhìn chú. Ánh mắt bà đi qua mặt chú, chậm, dừng lại ở vết sẹo trên cánh tay.</p>
+<p class="dialogue">– Tâm đấy à. Mày về rồi à.</p>
+<p class="dialogue">– Con về rồi.</p>
+<p class="dialogue">– Mày gầy thế. Trong ấy có ai nấu cho mà ăn.</p>
+<p class="dialogue">– Con tự nấu.</p>
+<p>Bà gỡ một tay ra, đặt lên đầu chú, xoa mấy cái lên mái tóc cắt sát. Chú Tâm cúi đầu xuống cho bà xoa. Đó là lần đầu tôi thấy bà nhận ra một trong ba người con trai của mình.</p>
+<p>Bác Hưng vẫn ngồi ở bàn nước dưới rạp. Bác rót thêm một chén chè, uống, rót tiếp. Từ chỗ bác ngồi đến chỗ chú Tâm chưa đầy mười bước. Không ai đi hết mười bước ấy.</p>
+<p>Bố tôi bước ra từ buồng bên. Ông đi đến cạnh chú Tâm, đặt tay lên vai chú một lúc.</p>
+<p class="dialogue">– Chú về rồi.</p>
+<p class="dialogue">– Anh Lộc.</p>
+<p>Hai anh em chỉ nói với nhau có thế. Bố rút tay về, đi ra sân.</p>
+<p>Lúc ấy, ở đầu ngõ có tiếng xe ô tô. Một chiếc xe màu trắng, loại bảy chỗ, chạy chậm qua con ngõ hẹp, gương chiếu hậu gập vào để khỏi quệt tường. Nó dừng ngay trước cổng. Một người phụ nữ ngoài năm mươi bước xuống, mặc áo vest xám, tay xách cặp da, tóc uốn ngắn.</p>
+<p>Kiên dụi điếu thuốc vào cột rạp.</p>
+<p class="dialogue">– Luật sư đến.</p>
+<p>Bác Hưng đứng dậy, cài lại khuy áo. Bác nhìn qua chú Tâm một lần, rất nhanh, rồi đi ra cổng đón khách.</p>
+<div class="ch-foot"><a class="totop" href="#top">↑ Về đầu trang</a></div>
+</article>
+<article class="chapter" id="ch05">
+<p class="eyebrow">Chương 05 · Arc I: Tuần đầu</p>
+<h2 class="ch-title">Di chúc</h2>
+<p class="dialogue">– Tôi, Nguyễn Hữu Đạm, sinh năm 1940, trú tại thôn Đông Vĩ, trong trạng thái minh mẫn, sáng suốt, không bị ai lừa dối, đe dọa hay cưỡng ép, lập di chúc này như sau.</p>
+<p>Luật sư Phí Thị Loan đọc bằng giọng của người đọc biên bản: đều, rõ, dừng đúng ở dấu phẩy. Bà ngồi ở đầu chiếc bàn gỗ kê giữa gian thờ, trước mặt là một tập giấy đóng dấu đỏ giáp lai, bên cạnh là chiếc máy ghi âm nhỏ màu bạc đang nhấp nháy đèn đỏ. Trước khi đọc, bà đã nói rõ rằng buổi đọc này được ghi âm, theo yêu cầu của người lập di chúc.</p>
+<p>Cả nhà ngồi thành hai hàng ghế nhựa. Hàng trước là bà nội, bác Hưng, bố tôi, chú Tâm. Hàng sau là bác Thơm, mẹ tôi, Kiên, Ánh và tôi. Bà nội ngồi giữa, hai tay đặt trên đùi, mắt nhìn chiếc máy ghi âm như nhìn một con côn trùng lạ.</p>
+<p>Năm giờ chiều. Ánh nắng cuối ngày xiên qua cửa gian giữa, chiếu một vệt dài lên nền gạch, dừng ở chân bàn thờ.</p>
+<p class="dialogue">– Tài sản của tôi gồm quyền sử dụng thửa đất số 112, tờ bản đồ số 9, diện tích hai mươi nghìn bốn trăm mét vuông, gồm đất ở, đất vườn và ao, cùng nhà và các công trình trên đất. Thửa đất này đang nằm trong diện thu hồi của dự án khu công nghiệp Đông Vĩ II.</p>
+<p>Kiên khẽ cựa mình trên ghế. Tôi thấy anh nhẩm gì đó, môi mấp máy.</p>
+<p class="dialogue">– Điều một. Vợ tôi là bà Đỗ Thị Mùi được quyền ở tại ngôi nhà chính cho đến khi mất, và được hưởng một phần bảy số tiền bồi thường, hỗ trợ khi Nhà nước thu hồi đất.</p>
+<p class="dialogue">– Điều hai. Sáu phần bảy còn lại chia đều cho những người sau đây: con trai Nguyễn Hữu Hưng, con trai Nguyễn Hữu Lộc, con trai Nguyễn Hữu Tâm, cháu nội Nguyễn Hữu Kiên, cháu nội Nguyễn Hữu Quang, cháu nội Nguyễn Thị Ánh. Với điều kiện được nêu tại Điều ba.</p>
+<p>Luật sư lật trang. Tiếng giấy sột soạt to hơn bình thường trong gian nhà.</p>
+<p class="dialogue">– Điều ba. Người được hưởng thừa kế theo Điều hai phải có mặt và ngủ đêm tại nhà tôi ở thôn Đông Vĩ liên tục kể từ ngày di chúc này được công bố cho đến hết ngày thứ bốn mươi chín sau khi tôi mất. Người nào vắng mặt qua đêm, trừ trường hợp nằm viện có giấy tờ, thì không được hưởng phần của mình. Phần ấy chia đều cho những người còn lại.</p>
+<p>Mẹ tôi quay sang nhìn tôi. Tôi nhìn thẳng lên.</p>
+<p class="dialogue">– Điều bốn. Trong trường hợp người được hưởng thừa kế qua đời trước ngày thứ bốn mươi chín, phần của người ấy chia đều cho những người còn lại đủ điều kiện.</p>
+<p>Không ai cựa quậy. Ở góc gian, bác Thơm đưa tay lên che miệng, rồi bỏ xuống ngay.</p>
+<p class="dialogue">– Điều năm. Phần góc vườn phía đông, giáp bờ tre, gồm cây ổi và khoảng đất xung quanh, không được chuyển nhượng, không được bàn giao cho đơn vị thu hồi cho đến khi con cháu làm xong việc tôi đã dặn trong thư riêng. Thư riêng được mở vào ngày thứ bốn mươi chín, trước mặt tất cả những người có tên tại Điều hai.</p>
+<p>Luật sư đặt tờ giấy xuống, nhìn quanh.</p>
+<p class="dialogue">– Di chúc lập ngày mười hai tháng Tám năm 2026, tại văn phòng chúng tôi, có hai người làm chứng. Tôi đã đọc xong.</p>
+<hr class="scene-break">
+<p>Người lên tiếng đầu tiên là mẹ tôi.</p>
+<p class="dialogue">– Thư riêng ấy ở đâu ạ?</p>
+<p class="dialogue">– Không ở chỗ chúng tôi. Cụ Đạm nói đã giao cho một người khác giữ.</p>
+<p class="dialogue">– Người nào?</p>
+<p class="dialogue">– Cụ không cho biết.</p>
+<p>Bác Hưng ngồi khoanh tay, mặt đỏ, không nói. Chú Tâm cúi đầu, hai khuỷu tay chống trên đầu gối, mười ngón tay đan vào nhau. Bố tôi nhìn chiếc máy ghi âm vẫn đang nhấp nháy.</p>
+<p class="dialogue">– Luật sư ơi, điều kiện ở đủ bốn mươi chín ngày ấy, có đúng luật không?</p>
+<p>Tôi hỏi. Luật sư quay sang tôi, nhìn một lúc như đánh giá người hỏi.</p>
+<p class="dialogue">– Di chúc có điều kiện thì luật cho phép, miễn điều kiện không trái pháp luật và đạo đức xã hội. Điều kiện về nơi ở trong một thời gian ngắn, theo tôi, khó bị coi là trái pháp luật. Điều bốn thì khác. Nếu có ai khởi kiện, Tòa có thể xem xét lại điều bốn, vì phần của người chết lẽ ra thuộc về người thừa kế của họ. Nhưng đó là khi có người khởi kiện.</p>
+<p class="dialogue">– Thế nếu không ai kiện?</p>
+<p class="dialogue">– Thì di chúc được thực hiện như cụ viết.</p>
+<p>Kiên khẽ huýt sáo, rất nhỏ, rồi nín khi thấy bố anh quay lại.</p>
+<p class="dialogue">– Tôi đã giải thích những điều này với cụ Đạm khi lập di chúc. Cụ vẫn giữ nguyên.</p>
+<p>Luật sư nói thêm, rồi bấm tắt máy ghi âm. Đèn đỏ tắt.</p>
+<hr class="scene-break">
+<p>Luật sư về rồi, cả nhà ngồi lại quanh bàn nước dưới rạp. Đèn tuýp bật lên, ánh sáng trắng làm mặt ai cũng xanh đi.</p>
+<p class="dialogue">– Bốn mươi chín ngày.</p>
+<p>Mẹ tôi nhắc lại, như để chắc mình không nghe nhầm.</p>
+<p class="dialogue">– Anh Lộc còn đi khám định kỳ. Quang còn đi làm. Bốn mươi chín ngày ngủ ở đây thì làm việc gì được.</p>
+<p class="dialogue">– Em về thì cứ về.</p>
+<p>Bố tôi nói, không nhìn mẹ.</p>
+<p class="dialogue">– Thế còn anh?</p>
+<p class="dialogue">– Anh ở.</p>
+<p>Mẹ tôi mở miệng định nói gì đó, rồi lại thôi. Mẹ quay sang tôi.</p>
+<p class="dialogue">– Còn con?</p>
+<p class="dialogue">– Con ở được ạ. Con làm việc từ xa.</p>
+<p class="dialogue">– Công ty cho con làm từ xa bốn mươi chín ngày?</p>
+<p class="dialogue">– Cho ạ.</p>
+<p>Mẹ tôi nhìn tôi lâu hơn lần trước. Rồi mẹ cầm chén chè lên uống, uống hết, đặt xuống.</p>
+<p class="dialogue">– Thế thì mẹ cũng ở. Mẹ về Hà Nội một ngày lấy quần áo cho hai bố con rồi lên.</p>
+<p>Bác Hưng đập bàn tay xuống mặt bàn, không mạnh, nhưng đủ làm mấy chén nước rung lên.</p>
+<p class="dialogue">– Ông đã dặn thế thì ai cũng phải ở. Nhà có trùng, đi đâu cũng không thoát. Ở đây còn có thầy trấn.</p>
+<p class="dialogue">– Anh nói thế là tin trùng thật à?</p>
+<p>Chú Tâm hỏi. Đó là câu đầu tiên chú nói với bác Hưng kể từ lúc về. Giọng chú khàn, nhỏ, nhưng rõ từng chữ.</p>
+<p>Bác Hưng không quay sang chú. Bác rót chè vào chén của mình, chè tràn ra bàn.</p>
+<p class="dialogue">– Tao không nói với mày.</p>
+<p>Chú Tâm đứng dậy, đi ra phía sau nhà. Ánh nhìn theo bố, rồi quay sang bà, đặt tay lên lưng bà.</p>
+<p class="dialogue">– Góc vườn phía đông là chỗ nào ạ?</p>
+<p>Mẹ tôi hỏi, quay sang bác Thơm. Câu hỏi của người không biết gì, và vì thế nó rơi xuống bàn như một hòn đá. Bác Thơm nhìn bác Hưng. Bác Hưng nhìn chén chè.</p>
+<p class="dialogue">– Chỗ cây ổi. Đất hương hỏa.</p>
+<p>Bác Hưng trả lời. Bác uống cạn chén chè như uống rượu.</p>
+<p>Kiên ngồi cạnh tôi, gõ ngón tay lên màn hình điện thoại. Tôi liếc sang. Anh đang mở ứng dụng máy tính. Trên màn hình là một phép chia, tôi không nhìn kịp các con số, chỉ thấy kết quả có bốn chữ số trước dấu phẩy. Anh thấy tôi nhìn, tắt màn hình, cười.</p>
+<p class="dialogue">– Tính chơi thôi.</p>
+<p>Tôi ra sau nhà tìm chú Tâm. Chú đứng ở đầu hồi nhà ngang, chỗ có cái bể nước mưa xây bằng gạch, hút thuốc lào bằng chiếc điếu cày ai đó để sẵn ở đấy. Tiếng điếu kêu rít lên một hồi dài trong bóng tối, rồi một cuộn khói trắng bay ra.</p>
+<p class="dialogue">– Chú.</p>
+<p class="dialogue">– Ừ.</p>
+<p>Chú đặt điếu dựa vào thành bể, rót một ít nước vào nõ, động tác thong thả.</p>
+<p class="dialogue">– Mày làm bảo hiểm phải không.</p>
+<p class="dialogue">– Vâng.</p>
+<p class="dialogue">– Thế mày tính hộ chú. Người chết rồi, còn bắt người sống ở với mình bốn chín ngày. Là tính cái gì.</p>
+<p class="dialogue">– Cháu không biết, chú ạ. Có thể ông muốn con cháu ở cạnh bà.</p>
+<p>Chú Tâm cười một tiếng qua mũi. Chú nhìn ra phía vườn, nơi bóng nhãn đen đặc, không thấy gì.</p>
+<p class="dialogue">– Ông mày cả đời chưa làm việc gì vì người khác muốn.</p>
+<p>Chú cầm điếu lên, châm thêm một mồi thuốc, nhưng chưa hút. Chú cầm như thế một lúc lâu, đến khi mồi thuốc tắt.</p>
+<p class="dialogue">– Đi vào đi. Ngoài này muỗi.</p>
+<hr class="scene-break">
+<p>Gần tám giờ tối có khách.</p>
+<p>Người đàn ông dựng xe máy ngoài cổng, bước vào rạp, chắp tay vái bàn thờ rồi đặt một phong bì trắng lên đĩa. Anh ta khoảng gần năm mươi, thấp, đậm, mặc áo sơ mi kẻ ô cắm thùng, thắt lưng da có mặt khóa sáng, tóc vuốt keo. Anh ta bắt tay bác Hưng bằng cả hai tay.</p>
+<p class="dialogue">– Em là Bảo, ở xóm Trại. Em nghe tin cụ mất, xin phép vào thắp nén hương.</p>
+<p>Bác Hưng gật đầu, mời ngồi. Hai người nói chuyện mấy câu về đám tang, về thầy Ngọ, về thời tiết. Rồi anh Bảo đứng lên, đi một vòng quanh rạp, chào từng người, đến chỗ tôi và Kiên thì dừng lại.</p>
+<p class="dialogue">– Hai chú ra ngoài ngõ với anh một tí. Anh có điếu thuốc ngon.</p>
+<p>Kiên đứng lên ngay. Tôi đi theo.</p>
+<p>Ngoài ngõ tối, chỉ có ánh đèn từ rạp hắt ra. Anh Bảo rút ra một bao thuốc ngoại, mời Kiên, mời tôi. Tôi lấy một điếu. Anh châm cho cả hai, rồi châm cho mình, rít một hơi dài.</p>
+<p class="dialogue">– Anh nói thẳng, vì thời gian của các chú cũng quý. Anh làm môi giới đất ở xã này năm năm nay. Đền bù giai đoạn hai, hội đồng dự kiến chi trả vào cuối tháng Mười một, đầu tháng Mười hai. Nhưng từ giờ đến đấy còn lâu, mà nhà nào có tang thì kiểu gì cũng có việc cần tiền.</p>
+<p>Kiên hỏi:</p>
+<p class="dialogue">– Anh mua đất à?</p>
+<p class="dialogue">– Anh mua suất. Chú nào chắc chắn có tên trong danh sách nhận tiền, cần tiền trước, anh ứng trước. Ký với anh một giấy ủy quyền nhận thay. Đến khi tiền về thì anh nhận, chú không phải làm gì.</p>
+<p class="dialogue">– Ứng bao nhiêu?</p>
+<p class="dialogue">– Sáu mươi phần trăm. Đặt cọc trước một khoản, phần còn lại trả khi có quyết định phê duyệt phương án.</p>
+<p>Kiên rít thuốc, không nói. Tôi để ý tay anh cầm điếu thuốc hơi run, đầu lọc dính một vệt nước bọt ướt.</p>
+<p>Tôi hỏi:</p>
+<p class="dialogue">– Anh Bảo biết di chúc nhà tôi rồi à?</p>
+<p class="dialogue">– Anh biết đại khái. Làng nhỏ.</p>
+<p class="dialogue">– Nhưng di chúc có điều kiện. Ai không ở đủ bốn mươi chín ngày thì mất suất.</p>
+<p class="dialogue">– Thế thì chú ở đủ. Có gì khó.</p>
+<p>Anh Bảo cười, răng trắng, đều, cười bằng miệng. Anh lấy trong túi áo ngực ra hai tấm danh thiếp, đưa cho Kiên một, cho tôi một. Trên danh thiếp có tên "Lã Văn Bảo", một số điện thoại, và dòng chữ "Tư vấn, môi giới bất động sản".</p>
+<p class="dialogue">– Các chú cứ nghĩ đi. Anh không ép. Có điều, mua suất thì ai đến trước được giá tốt.</p>
+<p>Anh vứt đầu thuốc xuống rãnh nước, giẫm lên, rồi vỗ vai Kiên một cái.</p>
+<p class="dialogue">– Có gì gọi anh.</p>
+<p>Anh dắt xe ra đầu ngõ, nổ máy, đi. Ánh đèn hậu đỏ rẽ khuất sau bức tường nhà cụ Bồng.</p>
+<p>Kiên vẫn đứng đó, nhìn tấm danh thiếp trên tay.</p>
+<p class="dialogue">– Chú có định bán không?</p>
+<p class="dialogue">– Em chưa nghĩ.</p>
+<p class="dialogue">– Anh cũng chưa.</p>
+<p>Anh nhét danh thiếp vào ví, cẩn thận, vào ngăn trong cùng.</p>
+<hr class="scene-break">
+<p>Mười giờ đêm, tôi đi qua buồng bà để vào buồng mình.</p>
+<p>Cửa buồng bà mở hé. Ánh đang ngồi trên mép giường, cầm một vỉ thuốc màu trắng bạc. Nó bấm một viên ra lòng bàn tay, dùng móng tay cái bẻ đôi viên thuốc, đặt nửa viên vào thìa, nửa còn lại bỏ lại vào vỉ. Bà nội nằm nghiêng, mắt mở, nhìn theo tay Ánh.</p>
+<p class="dialogue">– Bà uống nửa viên thôi. Nửa viên là đủ ngủ rồi.</p>
+<p>Vỉ thuốc có mười ô, bốn ô đã bấm thủng, lớp giấy bạc phía sau rách thành những cánh hoa nhỏ. Ánh gấp nửa viên còn lại vào chỗ ô vừa bấm, ép mép giấy bạc lại cho kín, như người ta gói một gói muối. Nó làm việc ấy rất nhanh, không cần nhìn.</p>
+<p>Ánh đưa thìa cho bà, đưa cốc nước. Bà uống, nuốt, rồi nằm xuống. Ánh kéo chăn lên ngực bà, rồi đứng dậy, mở cánh tủ nhỏ trên tường, đặt vỉ thuốc lên ngăn trên cùng, sau lọ dầu gió.</p>
+<p>Khi Ánh ra cửa, tôi hỏi:</p>
+<p class="dialogue">– Em để thuốc ở đấy à?</p>
+<p class="dialogue">– Để cao cho bà khỏi với. Bà lẫn, có hôm bà uống cả viên.</p>
+<p class="dialogue">– Thế có làm sao không?</p>
+<p class="dialogue">– Ngủ say hơn thôi. Có một lần bà tự lấy uống hai viên, ngủ đến trưa hôm sau mới dậy. Từ đấy em để cao.</p>
+<p>Ánh khép cửa buồng lại, chỉ để hở một khe. Qua khe cửa, tôi thấy bà nội vẫn nằm nghiêng, mắt vẫn mở, nhìn về phía cánh tủ nhỏ trên tường.</p>
+<hr class="scene-break">
+<p>Buồng tôi ngủ chung với bố mẹ. Mẹ đã ngủ, quay mặt vào tường. Bố nằm ngửa, mắt nhắm, nhưng bố thở đều quá, chậm quá, như người đang cố thở cho giống người ngủ.</p>
+<p>Tôi nằm xuống tấm chiếu trải dưới đất, mở điện thoại, chỉnh độ sáng xuống thấp nhất. Tôi mở hộp thư công ty. Không có thư mới. Thư gần nhất là từ phòng Pháp chế, gửi ngày mười bốn tháng Bảy, tiêu đề tôi đã đọc nhiều lần đến mức thuộc. Tôi không mở lại.</p>
+<p>Tôi rút tấm danh thiếp của anh Bảo ra, lưu số điện thoại vào danh bạ. Tôi gõ một tin nhắn, xóa, gõ lại.</p>
+<p class="message"><em>"Tôi ở lại."</em></p>
+<p>Tôi gửi lúc mười một giờ mười hai phút. Chưa đến một phút sau, màn hình sáng lên. Anh Bảo trả lời bằng một biểu tượng ngón tay cái.</p>
+<p>Bên cạnh tôi, bố trở mình, quay lưng về phía tôi. Tôi úp điện thoại xuống chiếu.</p>
+<div class="ch-foot"><a class="totop" href="#top">↑ Về đầu trang</a></div>
+</article>
+    </div>
+    <footer class="page-footer">
+      <div class="fin">
+        <p class="fbrand">Bốn Mươi Chín Ngày Trùng Tang</p>
+        <p>Tư Mệnh Sư — Trinh thám, tâm linh dân gian Bắc Bộ. 5 chương · ~12k từ (12.449 từ). Đang tiếp tục.</p>
+        <p class="fmeta">© 2026 Tư Mệnh Sư.</p>
+      </div>
+    </footer>
+  </div>
+</div>
+<script>
+(function(){
+  // theme toggle (mặc định sáng, lưu localStorage)
+  var THEME_KEY='novel-theme';
+  var root=document.documentElement;
+  var themeBtn=document.getElementById('themeToggle');
+  function applyTheme(t){
+    if(t==='dark'){root.setAttribute('data-theme','dark');}
+    else{root.removeAttribute('data-theme');}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(THEME_KEY);}catch(e){}
+  applyTheme(saved==='dark'?'dark':'light');
+  if(themeBtn){
+    themeBtn.addEventListener('click',function(){
+      var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+      applyTheme(next);
+      try{localStorage.setItem(THEME_KEY,next);}catch(e){}
+    });
+  }
+
+  var bar=document.getElementById('progress');
+  var doc=document.documentElement;
+  function onScroll(){
+    var h=doc.scrollHeight-doc.clientHeight;
+    var p=h>0?(doc.scrollTop||document.body.scrollTop)/h*100:0;
+    bar.style.width=p+'%';
+  }
+  document.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+
+  // mobile toc toggle
+  var btn=document.getElementById('menuBtn');
+  var panel=document.getElementById('tocMobile');
+  if(btn&&panel){
+    btn.addEventListener('click',function(){panel.classList.toggle('show');});
+    panel.addEventListener('click',function(e){
+      if(e.target.closest('a')){panel.classList.remove('show');}
+    });
+  }
+
+  // active chapter highlight in side nav
+  var links=[].slice.call(document.querySelectorAll('.side-nav .toc-list a'));
+  var map={};
+  links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  var arts=[].slice.call(document.querySelectorAll('article.chapter'));
+  if('IntersectionObserver' in window && links.length){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(a){a.classList.remove('active');});
+          var a=map[en.target.id];
+          if(a){a.classList.add('active');
+            a.scrollIntoView({block:'nearest'});}
+        }
+      });
+    },{rootMargin:'-45% 0px -50% 0px',threshold:0});
+    arts.forEach(function(a){io.observe(a);});
+  }
+})();
+
+</script>
+</body>
+</html>
