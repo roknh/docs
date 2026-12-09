@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ khung D2C</title>
+<meta name="description" content="Bộ khung nền tảng D2C Đại Việt vận hành trên 5 kênh — thiết kế tối giản: sơ đồ dòng chảy, luồng dữ liệu về CDP, ma trận module theo kênh.">
+<style>
+  :root{
+    --bg:#f5f5f7; --surface:#ffffff; --surface-2:#f0f0f3; --line:#d7d7dc;
+    --ink:#1d1d1f; --muted:#6e6e73; --faint:#8e8e93;
+    --accent:#0066cc; --accent-soft:#eaf1fb; --accent-line:#b9d4f3;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#000000; --surface:#1c1c1e; --surface-2:#2c2c2e; --line:#3a3a3c;
+      --ink:#f5f5f7; --muted:#a1a1a6; --faint:#8e8e93;
+      --accent:#0a84ff; --accent-soft:#122a44; --accent-line:#2b4d73;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#000000; --surface:#1c1c1e; --surface-2:#2c2c2e; --line:#3a3a3c;
+    --ink:#f5f5f7; --muted:#a1a1a6; --faint:#8e8e93;
+    --accent:#0a84ff; --accent-soft:#122a44; --accent-line:#2b4d73;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;font-size:16px;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+  .wrap{max-width:1000px;margin:0 auto;padding-inline:22px}
+  h1,h2,h3,h4{font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:0}
+  code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.86em;background:var(--surface-2);padding:1px 6px;border-radius:5px}
+
+  /* hero */
+  .hero{border-bottom:1px solid var(--line)}
+  .hero .wrap{padding-block:56px 40px;text-align:center}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:0;color:var(--accent);margin:0 0 14px}
+  .hero h1{font-size:40px;margin:0 auto 16px;max-width:16ch}
+  .hero .sub{color:var(--muted);max-width:60ch;margin:0 auto;font-size:17px;line-height:1.5}
+  .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin:34px auto 0;max-width:760px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+  .meta div{flex:1 1 150px;padding:14px 16px;text-align:center;border-right:1px solid var(--line)}
+  .meta div:last-child{border-right:none}
+  .meta dt{font-size:11px;letter-spacing:.02em;color:var(--faint);margin:0}
+  .meta dd{margin:5px 0 0;font-weight:600;font-size:14px}
+
+  section{padding-block:46px}
+  .sec-head{margin-bottom:22px}
+  .sec-label{display:flex;align-items:center;gap:12px;font-size:25px}
+  .sec-label .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;font-weight:600;flex:none}
+  .sec-note{color:var(--muted);margin:10px 0 0;font-size:15.5px;max-width:70ch}
+
+  /* channel cards */
+  .ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .chcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:var(--shadow)}
+  .chcard .kid{font-weight:600;font-size:13px;color:var(--accent);letter-spacing:0}
+  .chcard h3{font-size:16px}
+  .chcard p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+  .chcard .tag{align-self:flex-start;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);margin-top:auto}
+  .chcard .tag.now{background:var(--accent-soft);color:var(--accent)}
+
+  /* flow diagram (vertical) */
+  .diagram{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+  .band{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:11px}
+  .band.focus{border-color:var(--accent-line);background:var(--accent-soft)}
+  .band .bh{font-weight:600;font-size:13px;color:var(--ink);margin-bottom:10px;display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+  .band .bh .tag{font-size:11px;font-weight:500;color:var(--faint)}
+  .mods{display:flex;flex-wrap:wrap;gap:8px}
+  .mod{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:12.5px;color:var(--ink)}
+  .mod.core{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft);font-weight:500}
+  .mod.intg{border-style:dashed}
+  .arrow{text-align:center;color:var(--faint);font-size:12.5px;line-height:1.4;margin-top:11px}
+  .krow{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:11px}
+  .kbox{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 8px;text-align:center;font-size:14px;font-weight:600;color:var(--accent)}
+  .kbox small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:3px}
+  .legend{margin-top:18px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:15px}
+  .legend b{color:var(--accent)}
+
+  /* data-flow */
+  .flow3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:start}
+  .fcol{display:flex;flex-direction:column;gap:9px}
+  .fcol h4{font-size:12px;font-weight:600;color:var(--faint);margin:0 0 3px}
+  .fnode{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .fnode b{display:block;font-size:13px;font-weight:600}
+  .fnode span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .fnode.hub{background:var(--accent-soft);border-color:var(--accent-line)}
+  .fnode.hub b{color:var(--accent)}
+  .fsrc{font-size:11px;color:var(--faint);margin:5px 0 0}
+  .farrow{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--faint);padding-top:38px}
+  @media(max-width:720px){ .flow3{grid-template-columns:1fr} .farrow{transform:rotate(90deg);padding:2px 0} }
+
+  /* shared spine */
+  .grp-h{font-size:14px;font-weight:600;margin:0 0 11px;display:flex;align-items:center;gap:9px}
+  .grp-h .cnt{font-size:12.5px;color:var(--muted);font-weight:400}
+  .spine{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-wrap:wrap;gap:9px;box-shadow:var(--shadow)}
+  .spine .m{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:12.5px}
+  .spine .m.core{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft);font-weight:500}
+
+  /* matrix */
+  .tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:540px;background:var(--surface)}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{background:var(--surface-2);font-weight:600;font-size:12px;color:var(--muted)}
+  th.k,td.k{text-align:center;width:9%}
+  tbody tr:last-child td{border-bottom:none}
+  td.mod-name{font-weight:500}
+  td.mod-name .mtag{font-size:10.5px;color:var(--faint);font-weight:400}
+  .dot{font-size:15px;line-height:1;color:var(--accent)}
+  .dot.s{color:var(--faint);opacity:.7;font-size:12px}
+
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:11px;counter-reset:s}
+  .step{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 17px;box-shadow:var(--shadow)}
+  .step::before{counter-increment:s;content:counter(s);flex:none;width:27px;height:27px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .step p{margin:0;font-size:14px}
+
+  .bb{display:inline-block;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px}
+  .bb.build{background:var(--accent-soft);color:var(--accent)}
+  .bb.intg{background:var(--surface-2);color:var(--muted);border:1px dashed var(--line)}
+  .buildrow{display:flex;flex-wrap:wrap;gap:11px;align-items:center;font-size:14px;margin-top:10px}
+
+  footer{border-top:1px solid var(--line)}
+  footer .wrap{padding-block:26px 48px;color:var(--muted);font-size:12.5px}
+  footer p{margin:0 0 7px}
+
+  @media(max-width:560px){
+    body{font-size:17px}
+    .hero h1{font-size:30px}
+    .hero .sub{font-size:16px}
+    .sec-label{font-size:22px}
+    .sec-note{font-size:16px}
+    .chcard p{font-size:15px}
+    .chcard h3{font-size:17px}
+    .mod,.spine .m{font-size:14px}
+    .band .bh{font-size:14.5px}
+    .fnode b{font-size:14.5px}
+    .fnode span{font-size:13px}
+    .fcol h4{font-size:13px}
+    table{font-size:14.5px}
+    .legend{font-size:14px}
+    .step p,.buildrow{font-size:15.5px}
+    .meta dd{font-size:15px}
+    .krow{grid-template-columns:repeat(2,1fr)}
+    .kbox:last-child{grid-column:span 2}
+    .meta div{flex-basis:50%;border-bottom:1px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Bộ khung nền tảng</p>
+    <h1>Bộ khung D2C Đại Việt trên 5 kênh</h1>
+    <p class="sub">5 kênh bán không phải 5 hệ thống rời. Chúng cùng ngồi trên một lõi thương mại và một lõi dữ liệu khách — mỗi kênh chỉ là một cổng kết nối. Mọi đơn, mọi khách đều quy về trung tâm: đo được, chăm được, dịch chuyển dần từ sàn sang kênh tự chủ.</p>
+    <dl class="meta">
+      <div><dt>Ngày</dt><dd>09/12/2026</dd></div>
+      <div><dt>Kênh</dt><dd>5 (K1 → K5)</dd></div>
+      <div><dt>Module</dt><dd>6 nhóm · 24 module</dd></div>
+      <div><dt>Căn cứ</dt><dd>M-004 · M-005</dd></div>
+      <div><dt>Trạng thái</dt><dd>Đề xuất</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section>
+    <div class="sec-head">
+      <h2 class="sec-label"><span class="n">1</span>Năm kênh D2C hướng tới</h2>
+      <p class="sec-note">Theo mô tả của @sếp — kèm vai trò hiện tại và hướng dịch chuyển.</p>
+    </div>
+    <div class="ch">
+      <div class="chcard">
+        <span class="kid">K1</span>
+        <h3>Sàn TMĐT</h3>
+        <p>Shopee, TikTok Shop. Cỗ máy chuyển đổi chính hôm nay — rồi chuyển dần buyer sang kênh tự chủ.</p>
+        <span class="tag now">Đang chạy chính</span>
+      </div>
+      <div class="chcard">
+        <span class="kid">K2</span>
+        <h3>Website bán trực tiếp</h3>
+        <p>Build web, tối ưu SEO, tracking. Dùng để chạy ads đổ traffic về trang — kênh tự chủ về data.</p>
+        <span class="tag">Tự chủ · xây mới</span>
+      </div>
+      <div class="chcard">
+        <span class="kid">K3</span>
+        <h3>KOC Livestream</h3>
+        <p>Đội KOC bán trực tiếp trên TikTok/FB/Insta; traffic về shop nền tảng rồi dần kéo về sàn + web tự chủ.</p>
+        <span class="tag">Khuếch đại traffic</span>
+      </div>
+      <div class="chcard">
+        <span class="kid">K4</span>
+        <h3>Telesale &amp; Customer Care</h3>
+        <p>Đội người thật: bán hàng + chăm sóc khách trực tiếp qua gọi/nhắn, theo trigger &amp; opt-in (M-005).</p>
+        <span class="tag">Bán + chăm sóc</span>
+      </div>
+      <div class="chcard">
+        <span class="kid">K5</span>
+        <h3>AI Agent Chatbot</h3>
+        <p>Zalo, FB... Phân tích &amp; tương tác, tư vấn/bán qua chatbot trên kênh khách đang tương tác.</p>
+        <span class="tag">Tự động hóa</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2 class="sec-label"><span class="n">2</span>Overview — dòng chảy của bộ khung</h2>
+      <p class="sec-note">Đọc từ trên xuống: lớp thu hút đẩy traffic vào 5 kênh → mỗi kênh qua một cổng kết nối → mọi đơn &amp; khách quy về lõi dùng chung → lớp giữ chân nuôi lại và kéo khách về kênh tự chủ → tất cả được đo lường.</p>
+    </div>
+    <div class="diagram">
+      <div class="band">
+        <div class="bh">D · Thu hút <span class="tag">đẩy traffic / lead vào kênh</span></div>
+        <div class="mods">
+          <span class="mod intg">D1 Tracking &amp; Attribution</span>
+          <span class="mod">D2 Ads Orchestration</span>
+          <span class="mod">D3 SEO &amp; Content Hub</span>
+          <span class="mod">D4 KOC/Affiliate Mgmt</span>
+          <span class="mod">D5 Livestream/Campaign Ops</span>
+        </div>
+      </div>
+      <div class="arrow">↓ đổ traffic &amp; lead vào 5 kênh ↓</div>
+
+      <div class="krow">
+        <div class="kbox">K1<small>Sàn</small></div>
+        <div class="kbox">K2<small>Website</small></div>
+        <div class="kbox">K3<small>KOC Live</small></div>
+        <div class="kbox">K4<small>Tele &amp; Care</small></div>
+        <div class="kbox">K5<small>AI Chat</small></div>
+      </div>
+      <div class="arrow">↓ mỗi kênh qua một cổng kết nối (A) ↓</div>
+
+      <div class="band">
+        <div class="bh">A · Cổng kết nối kênh <span class="tag">mỗi kênh 1 adapter</span></div>
+        <div class="mods">
+          <span class="mod intg">A1 Marketplace Connector · K1</span>
+          <span class="mod">A2 Web Storefront · K2</span>
+          <span class="mod">A3 Social/Livestream Hub · K3</span>
+          <span class="mod">A4 Telesale &amp; Care Workspace · K4</span>
+          <span class="mod">A5 Conversational AI / Omni-Inbox · K5</span>
+        </div>
+      </div>
+      <div class="arrow">↓ MỌI đơn &amp; khách quy về lõi dùng chung ↓</div>
+
+      <div class="band focus">
+        <div class="bh">B · Thương mại lõi <span class="tag">dùng chung mọi kênh</span></div>
+        <div class="mods">
+          <span class="mod">B1 Catalog &amp; Content</span>
+          <span class="mod">B2 Pricing &amp; Promotion</span>
+          <span class="mod">B3 Order Management (OMS)</span>
+          <span class="mod">B4 Inventory &amp; Fulfillment</span>
+          <span class="mod">B5 Payment</span>
+        </div>
+      </div>
+      <div class="band focus">
+        <div class="bh">C · Lõi dữ liệu khách <span class="tag">trục trung tâm — khóa SĐT</span></div>
+        <div class="mods">
+          <span class="mod core">C1 CDP + Identity Resolution</span>
+          <span class="mod">C2 Consent &amp; PII (NĐ13)</span>
+          <span class="mod">C3 Segmentation &amp; Computed Attributes</span>
+        </div>
+      </div>
+      <div class="arrow">↺ lõi nuôi lại khách → kéo về kênh tự chủ (vòng lặp giữ chân)</div>
+
+      <div class="band">
+        <div class="bh">E · Giữ chân &amp; hậu mãi <span class="tag">nuôi lại khách</span></div>
+        <div class="mods">
+          <span class="mod core">E1 Aftercare Engine</span>
+          <span class="mod">E2 AI Agent Layer</span>
+          <span class="mod">E3 Messaging &amp; ZNS Orchestration</span>
+        </div>
+      </div>
+      <div class="arrow">↓ toàn hệ được đo bởi ↓</div>
+
+      <div class="band">
+        <div class="bh">F · Phân tích &amp; điều hành <span class="tag">đọc toàn hệ</span></div>
+        <div class="mods">
+          <span class="mod">F1 BI Dashboard</span>
+          <span class="mod">F2 Channel Migration Tracker</span>
+          <span class="mod">F3 Cross-channel Attribution/ROI</span>
+        </div>
+      </div>
+
+      <p class="legend"><b>Màu nhấn</b> = trụ cột lõi (C1 bộ nhớ khách · E1 hậu mãi). <span class="mod intg" style="padding:1px 8px">viền đứt</span> = 2 ngoại lệ chỉ tích hợp (A1 kết nối sàn · D1 tracking) — còn lại tự build theo chỉ đạo chủ động dữ liệu.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2 class="sec-label"><span class="n">3</span>Luồng dữ liệu tập trung về CDP</h2>
+      <p class="sec-note">Phóng to lõi C: mọi kênh chỉ ghi dữ liệu vào CDP và nhận lệnh ra từ CDP — không kênh nào giữ dữ liệu riêng. CDP xử lý &amp; phân tích rồi sinh ticket cho telesale và chạy automation tự động.</p>
+    </div>
+    <div class="diagram">
+      <div class="flow3">
+        <div class="fcol">
+          <h4>① Nguồn — gom từ cả 5 kênh</h4>
+          <div class="fnode"><b>Sale</b><span>giao dịch, doanh thu, thanh toán</span></div>
+          <div class="fnode"><b>Khách hàng</b><span>contact, hành vi, consent</span></div>
+          <div class="fnode"><b>Order</b><span>đơn, trạng thái, vận chuyển</span></div>
+          <div class="fnode"><b>Product</b><span>serial, model DN068, lõi, bảo hành</span></div>
+          <p class="fsrc">K1 Sàn · K2 Web · K3 KOC · K4 Tele&amp;Care · K5 AI</p>
+        </div>
+
+        <div class="farrow">→</div>
+
+        <div class="fcol">
+          <h4>② CDP — một nơi xử lý &amp; phân tích</h4>
+          <div class="fnode hub"><b>Identity Resolution</b><span>hợp nhất 1 khách qua mọi kênh — khóa SĐT E.164</span></div>
+          <div class="fnode hub"><b>Chuẩn hóa &amp; hợp nhất</b><span>làm sạch, khử trùng lặp, gộp đa nguồn</span></div>
+          <div class="fnode hub"><b>Phân tích</b><span>RFM · LTV · churn score · ngày thay lõi dự kiến</span></div>
+          <div class="fnode hub"><b>Rule &amp; Trigger engine</b><span>điều kiện bắn → ticket / automation</span></div>
+        </div>
+
+        <div class="farrow">→</div>
+
+        <div class="fcol">
+          <h4>③ Kích hoạt đầu ra</h4>
+          <div class="fnode"><b>Ticket telesale (K4)</b><span>sắp hết lõi · hỏi giá chưa chốt · win-back · giỏ bỏ quên → người gọi theo opt-in</span></div>
+          <div class="fnode"><b>Automation tự động</b><span>ZNS nhắc lõi · AI chatbot (K5) · retarget audience · subscription &amp; loyalty</span></div>
+        </div>
+      </div>
+
+      <p class="legend">Đây chính là hiện thực của <b>lõi C</b> trong sơ đồ tổng: 4 loại dữ liệu từ 5 kênh → CDP → 2 nhánh hành động (người + máy). Mọi tin chủ động đều qua <code>consent_log</code> và hạn ZNS ≤3 tin/năm.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2 class="sec-label"><span class="n">4</span>Module nào phục vụ kênh nào</h2>
+      <p class="sec-note">Chia 2 nhóm cho dễ đọc: phần dùng chung phục vụ cả 5 kênh — chính là giá trị của khung; phần theo kênh mới cần soi từng cột.</p>
+    </div>
+
+    <p class="grp-h">① Dùng chung cho cả 5 kênh <span class="cnt">— 9 module, trục xương sống</span></p>
+    <div class="spine">
+      <span class="m">B1 Catalog &amp; Content</span>
+      <span class="m">B2 Pricing &amp; Promotion</span>
+      <span class="m">B3 Order Management (OMS)</span>
+      <span class="m">B4 Inventory &amp; Fulfillment</span>
+      <span class="m core">C1 CDP + Identity</span>
+      <span class="m">C2 Consent &amp; PII</span>
+      <span class="m core">E1 Aftercare Engine</span>
+      <span class="m">F1 BI Dashboard</span>
+      <span class="m">F3 Cross-channel ROI</span>
+    </div>
+
+    <p class="grp-h" style="margin-top:26px">② Theo kênh <span class="cnt">— 15 module còn lại · ● phục vụ chính · ○ hỗ trợ</span></p>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th class="k">K1 Sàn</th><th class="k">K2 Web</th><th class="k">K3 KOC</th><th class="k">K4 Tele&amp;Care</th><th class="k">K5 AI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mod-name">A1 Marketplace Connector <span class="mtag">(tích hợp)</span></td><td class="k"><span class="dot">●</span></td><td class="k"></td><td class="k"></td><td class="k"></td><td class="k"></td></tr>
+          <tr><td class="mod-name">A2 Web Storefront</td><td class="k"></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot s">○</span></td><td class="k"></td><td class="k"></td></tr>
+          <tr><td class="mod-name">A3 Social/Livestream Hub</td><td class="k"></td><td class="k"></td><td class="k"><span class="dot">●</span></td><td class="k"></td><td class="k"></td></tr>
+          <tr><td class="mod-name">A4 Telesale &amp; Care Workspace</td><td class="k"></td><td class="k"></td><td class="k"></td><td class="k"><span class="dot">●</span></td><td class="k"></td></tr>
+          <tr><td class="mod-name">A5 Conversational AI / Omni-Inbox</td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td></tr>
+          <tr><td class="mod-name">B5 Payment</td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot">●</span></td></tr>
+          <tr><td class="mod-name">C3 Segmentation &amp; Computed Attrs</td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot">●</span></td></tr>
+          <tr><td class="mod-name">D1 Tracking &amp; Attribution <span class="mtag">(tích hợp)</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot">●</span></td><td class="k"></td><td class="k"></td></tr>
+          <tr><td class="mod-name">D2 Ads Orchestration</td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot">●</span></td><td class="k"></td><td class="k"></td></tr>
+          <tr><td class="mod-name">D3 SEO &amp; Content Hub</td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot s">○</span></td><td class="k"></td><td class="k"></td></tr>
+          <tr><td class="mod-name">D4 KOC/Affiliate Management</td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td><td class="k"></td><td class="k"></td></tr>
+          <tr><td class="mod-name">D5 Livestream/Campaign Ops</td><td class="k"><span class="dot s">○</span></td><td class="k"></td><td class="k"><span class="dot">●</span></td><td class="k"></td><td class="k"></td></tr>
+          <tr><td class="mod-name">E2 AI Agent Layer</td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot">●</span></td></tr>
+          <tr><td class="mod-name">E3 Messaging &amp; ZNS Orchestration</td><td class="k"></td><td class="k"><span class="dot s">○</span></td><td class="k"></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot">●</span></td></tr>
+          <tr><td class="mod-name">F2 Channel Migration Tracker</td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot">●</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td><td class="k"><span class="dot s">○</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2 class="sec-label"><span class="n">5</span>Chiến lược dịch chuyển: sàn → tự chủ</h2>
+      <p class="sec-note">Khung này cho phép khởi đầu ở sàn nhưng kéo khách dần về kênh tự chủ — điều mà 5 silo rời không làm được.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><p><b>Hôm nay — K1 là acquisition chính.</b> Sàn mang ~65% chuyển đổi (M-004); chấp nhận "thuê" khách trên sàn để có volume.</p></div>
+      <div class="step"><p><b>Thu khách về lõi dữ liệu (C1).</b> Mọi kênh đổ về một hồ sơ khóa SĐT qua e-warranty QR + consent — biến đơn vô danh trên sàn thành khách định danh của mình.</p></div>
+      <div class="step"><p><b>Nuôi lại qua kênh tự chủ.</b> E1 + K5 + K4 nhắc lõi / subscription / up-cross-sell → đơn lặp lại kéo về K2 (web tự chủ, margin cao hơn, chủ động data).</p></div>
+      <div class="step"><p><b>KOC (K3) khuếch đại.</b> Livestream đẩy acquisition cho cả sàn lẫn web; dần gắn link về web tự chủ thay vì chỉ shop nền tảng.</p></div>
+      <div class="step"><p><b>F2 đo nhịp dịch chuyển.</b> % doanh thu kênh tự chủ / tổng + LTV theo kênh → bằng chứng để tăng đầu tư đúng chỗ, không đoán.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2 class="sec-label"><span class="n">6</span>Build vs tích hợp</h2>
+      <p class="sec-note">Theo chỉ đạo @sếp 2026-12-09: tự build để chủ động dữ liệu.</p>
+    </div>
+    <div class="buildrow"><span class="bb build">Tự build</span> <span>toàn bộ A2–A5 · nhóm B · nhóm C · D2–D5 · nhóm E · nhóm F — dữ liệu &amp; logic nằm trong hệ của mình.</span></div>
+    <div class="buildrow"><span class="bb intg">Chỉ tích hợp</span> <span>2 ngoại lệ: <strong>A1 Marketplace Connector</strong> (API sàn) + <strong>D1 Tracking</strong> (Pixel/CAPI/GA4). Connector Zalo/FB/LLM là ống dẫn; dữ liệu đổ về kho tự build.</span></div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Đề xuất bộ khung của trợ lý, tổng hợp từ 5 kênh @sếp mô tả + M-004 (bản đồ kênh) + M-005 (giữ chân) + chỉ đạo tự build. Vẫn research-stage — chưa lên TASKS.</p>
+    <p>Blocker P0 giá lõi DN068 vẫn chặn phần subscription/up-cross-sell (E1, E2). Cần @sếp chốt thứ tự ưu tiên xây kênh &amp; năng lực đội dev.</p>
+    <p>Hồ sơ: <code>daiviet/reports/2026-12-09-bo-khung-nen-tang-5-kenh-d2c.md</code></p>
+  </div>
+</footer>
+</main>
+</body>
+</html>
