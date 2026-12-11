@@ -1,0 +1,698 @@
+<title>Spec Nền tảng D2C Đại Việt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: sticky TOC rail + reading column; cool "clean water" palette, Space Grotesk headings + Inter body */
+  :root {
+    --bg: #f6f8f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f4;
+    --fg: #16242b;
+    --muted: #5a6b74;
+    --faint: #879099;
+    --border: #dde4e8;
+    --accent: #0e7f94;
+    --accent-soft: #d6ecf0;
+    --accent-ink: #0a5d6e;
+    --must: #b4452c;
+    --must-soft: #f6e0d9;
+    --should: #1f6f4a;
+    --should-soft: #dcefe4;
+    --could: #6b5bb0;
+    --could-soft: #e6e1f5;
+    --p0-bg: #fcebe4;
+    --p0-fg: #9c3517;
+    --p0-border: #e9b7a4;
+    --shadow: 0 1px 2px rgba(16,36,43,.05), 0 8px 24px rgba(16,36,43,.06);
+    --radius: 14px;
+    --f-head: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --f-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --f-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1619;
+      --surface: #16222700;
+      --surface: #152126;
+      --surface-2: #1c2b31;
+      --fg: #e4ecef;
+      --muted: #9fb0b8;
+      --faint: #6f8089;
+      --border: #27373e;
+      --accent: #3bb6cc;
+      --accent-soft: #11343d;
+      --accent-ink: #8ddcea;
+      --must: #e58567;
+      --must-soft: #3a211a;
+      --should: #67c795;
+      --should-soft: #13291f;
+      --could: #a99ae0;
+      --could-soft: #221d33;
+      --p0-bg: #371d14;
+      --p0-fg: #f0a488;
+      --p0-border: #5a3022;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1619;
+    --surface: #152126;
+    --surface-2: #1c2b31;
+    --fg: #e4ecef;
+    --muted: #9fb0b8;
+    --faint: #6f8089;
+    --border: #27373e;
+    --accent: #3bb6cc;
+    --accent-soft: #11343d;
+    --accent-ink: #8ddcea;
+    --must: #e58567;
+    --must-soft: #3a211a;
+    --should: #67c795;
+    --should-soft: #13291f;
+    --could: #a99ae0;
+    --could-soft: #221d33;
+    --p0-bg: #371d14;
+    --p0-fg: #f0a488;
+    --p0-border: #5a3022;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--f-body);
+    line-height: 1.6;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    background: var(--surface); z-index: 30;
+  }
+
+  /* ---- top bar ---- */
+  header.topbar {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 10px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .topbar .mark {
+    width: 30px; height: 30px; border-radius: 8px; flex: none;
+    background: linear-gradient(145deg, var(--accent), var(--accent-ink));
+    display: grid; place-items: center; color: #fff; font-family: var(--f-head); font-weight: 700;
+  }
+  .topbar h1 { font-family: var(--f-head); font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  .topbar .meta { color: var(--muted); font-size: 12px; }
+  .topbar .spacer { flex: 1 1 auto; }
+  .status {
+    font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+    background: #f6cf3622; color: #9a7a06; border: 1px solid #e4c24a66; white-space: nowrap;
+  }
+  :root[data-theme="dark"] .status, :root:not([data-theme="light"]) .status { color: #f0d574; }
+  button.theme {
+    font: inherit; font-size: 13px; cursor: pointer; color: var(--fg);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button.theme:hover { border-color: var(--accent); }
+
+  /* ---- shell ---- */
+  .shell {
+    max-width: 1180px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 64px;
+    display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: start;
+  }
+  nav.toc {
+    position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px);
+    font-size: 13px; max-height: calc(100vh - 100px); overflow-y: auto;
+    border-right: 1px solid var(--border); padding-right: 16px;
+  }
+  nav.toc .toc-title { font-family: var(--f-head); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; }
+  nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 5px 10px; border-radius: 7px; border-left: 2px solid transparent; }
+  nav.toc a:hover { color: var(--fg); background: var(--surface-2); }
+  nav.toc a.active { color: var(--accent-ink); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+  main { min-width: 0; }
+
+  /* ---- hero ---- */
+  .hero {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 26px; margin-bottom: 30px;
+    background-image: radial-gradient(120% 120% at 100% 0%, var(--accent-soft) 0%, transparent 42%);
+  }
+  .hero h2 { font-family: var(--f-head); font-size: clamp(22px, 4vw, 30px); margin: 0 0 6px; letter-spacing: -.02em; text-wrap: balance; }
+  .hero p.lead { color: var(--muted); margin: 0 0 18px; max-width: 62ch; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .facts div { background: var(--surface); padding: 12px 14px; }
+  .facts dt { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 3px; }
+  .facts dd { margin: 0; font-family: var(--f-head); font-weight: 600; font-size: 14px; }
+
+  /* ---- sections ---- */
+  section { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 72px); margin-bottom: 40px; }
+  h3.sec {
+    font-family: var(--f-head); font-size: 20px; letter-spacing: -.01em; margin: 0 0 16px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--border); display: flex; align-items: baseline; gap: 10px;
+  }
+  h3.sec .n { color: var(--accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  h4 { font-family: var(--f-head); font-size: 15px; margin: 22px 0 8px; letter-spacing: -.005em; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 5px; }
+  strong { font-weight: 600; }
+  code { font-family: var(--f-mono); font-size: .86em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; color: var(--accent-ink); }
+  a.src { color: var(--accent); text-decoration: none; }
+
+  /* placeholder / bracketed items */
+  .ph { background: var(--surface-2); border: 1px dashed var(--border); color: var(--muted); padding: 0 5px; border-radius: 5px; font-family: var(--f-mono); font-size: .84em; }
+
+  /* ---- cards for features ---- */
+  .feat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px;
+  }
+  .feat > .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .feat .fid { font-family: var(--f-head); font-weight: 700; color: var(--accent); font-size: 13px; }
+  .feat h4 { margin: 0; font-size: 16px; }
+  .story { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 14px; }
+  .story em { color: var(--accent-ink); font-style: normal; font-weight: 600; }
+  .ac { list-style: none; padding-left: 0; }
+  .ac li { padding-left: 24px; position: relative; }
+  .ac li::before { content: "☐"; position: absolute; left: 0; color: var(--faint); }
+  .edge { font-size: 13px; color: var(--muted); }
+
+  /* ---- badges ---- */
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: .02em; white-space: nowrap; font-family: var(--f-head); }
+  .b-M { background: var(--must-soft); color: var(--must); }
+  .b-S { background: var(--should-soft); color: var(--should); }
+  .b-C { background: var(--could-soft); color: var(--could); }
+  .b-phase { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+  .p0 { display: inline-flex; align-items: center; gap: 5px; background: var(--p0-bg); color: var(--p0-fg); border: 1px solid var(--p0-border); font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-family: var(--f-head); }
+
+  /* ---- tables ---- */
+  .tw { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 0 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-family: var(--f-head); font-weight: 600; font-size: 12px; letter-spacing: .02em; position: sticky; top: 0; }
+  tr:last-child td { border-bottom: none; }
+  td.c, th.c { text-align: center; }
+  table code { font-size: .8em; }
+
+  /* callouts */
+  .note { border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+  .note.warn { border-left-color: var(--must); }
+  .note strong { color: var(--fg); }
+
+  pre.flow { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto; font-family: var(--f-mono); font-size: 12.5px; line-height: 1.7; color: var(--fg); margin: 0 0 14px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 12px; }
+  .legend .badge { cursor: default; }
+
+  footer { max-width: 1180px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); color: var(--faint); font-size: 12px; border-top: 1px solid var(--border); padding-top: 18px; }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; gap: 0; }
+    nav.toc { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 14px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 4px; }
+    nav.toc .toc-title { width: 100%; }
+    nav.toc a { border-left: none; padding: 5px 9px; background: var(--surface-2); }
+    nav.toc a.active { border-left: none; }
+  }
+</style>
+
+<header class="topbar">
+  <div class="mark">Đ</div>
+  <div>
+    <h1>Spec Nền tảng D2C Đại Việt</h1>
+    <div class="meta">v1.0 · 2026-12-11 · BA: AI Business Analyst</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="status">🟡 Chờ @sếp confirm</span>
+  <button class="theme" id="themeBtn" aria-label="Đổi giao diện sáng/tối"><span id="themeIcon">◐</span> <span id="themeLbl">Theme</span></button>
+</header>
+
+<div class="shell">
+  <nav class="toc" aria-label="Mục lục">
+    <p class="toc-title">Mục lục</p>
+    <a href="#s1">1 · Tổng quan</a>
+    <a href="#s2">2 · Yêu cầu chức năng</a>
+    <a href="#s3">3 · Phi chức năng</a>
+    <a href="#s4">4 · Giao diện & UX</a>
+    <a href="#s5">5 · Dữ liệu</a>
+    <a href="#s6">6 · Tích hợp</a>
+    <a href="#s7">7 · Platform</a>
+    <a href="#s8">8 · Kế hoạch phase</a>
+    <a href="#s9">9 · Rủi ro & giả định</a>
+    <a href="#s10">10 · Open questions</a>
+    <a href="#s11">11 · Glossary</a>
+    <a href="#s12">12 · Changelog</a>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <h2>Nền tảng D2C Đại Việt</h2>
+      <p class="lead">Dựng một lõi dữ liệu khách hợp nhất (Customer 360) + lõi thương mại dùng chung để 5 kênh bán hàng cùng vận hành — biến đơn vô danh trên sàn thành khách định danh, dịch chuyển doanh thu về kênh tự chủ, tăng LTV qua hậu mãi lõi lọc.</p>
+      <dl class="facts">
+        <div><dt>Phạm vi</dt><dd>8 nền tảng NT1–NT8 + AI Agent</dd></div>
+        <div><dt>Sản phẩm</dt><dd>Cả hệ sinh thái Đại Việt</dd></div>
+        <div><dt>Hero</dt><dd>Daikiosan DN068</dd></div>
+        <div><dt>Features</dt><dd>11 (M:7 · S:3 · C:1)</dd></div>
+        <div><dt>Lộ trình</dt><dd>Crawl → Walk → Run</dd></div>
+        <div><dt>Blocker</dt><dd>P0 — giá lõi</dd></div>
+      </dl>
+    </div>
+
+    <div class="note">Tài liệu này <strong>chuẩn hóa</strong> 3 tài liệu đề xuất nội bộ ngày 2026-12-09 (bộ khung 5 kênh · kế hoạch 8 nền tảng · hệ tự build &amp; lớp AI Agent) thành yêu cầu đủ để PO/Tech Lead triển khai. Không thêm tính năng ngoài 3 nguồn trừ khi ghi rõ là <em>giả định</em>. Mục nào phụ thuộc <strong>giá lõi</strong> được đánh dấu <span class="p0">⛔ P0</span>.</div>
+
+    <!-- 1 -->
+    <section id="s1">
+      <h3 class="sec"><span class="n">1</span> Tổng quan</h3>
+      <h4>1.1 Mục đích</h4>
+      <p>Xây dựng nền tảng vận hành <strong>D2C (Direct-to-Consumer)</strong> cho Tập đoàn Đại Việt — ngành chính <strong>máy lọc nước Daikiosan</strong> (hero <strong>DN068</strong> ion kiềm), mở rộng cả hệ sinh thái (Makano, ghế massage…). Vấn đề cốt lõi: hiện CDP/CRM/tracking đều <strong>chưa có</strong> → doanh nghiệp "mù" về khách, không đo được LTV/CAC, không chủ động giữ chân.</p>
+      <h4>1.2 Đối tượng người dùng</h4>
+      <ul>
+        <li><strong>Primary (khách mua):</strong> người tiêu dùng máy lọc nước &amp; gia dụng Đại Việt — tech-savvy trung bình, chủ yếu dùng điện thoại, quen Shopee/TikTok/Zalo.</li>
+        <li><strong>Secondary (nội bộ):</strong> telesale/CSKH, đội KOC/affiliate, marketer/ads, kỹ thuật lắp đặt/bảo trì, quản lý/@sếp.</li>
+        <li><strong>Gián tiếp:</strong> 10.000 điểm bán đại lý — nguồn first-party data lớn nhất (qua kích hoạt bảo hành), ràng buộc không phá giá.</li>
+      </ul>
+      <h4>1.3 Mục tiêu kinh doanh</h4>
+      <ul>
+        <li><strong>Đo được:</strong> từ "bán được" → "đo &amp; tối ưu được" (LTV/CAC, cohort, attribution).</li>
+        <li><strong>Giữ chân:</strong> tăng mua lặp lõi + % doanh thu lõi &amp; dịch vụ.</li>
+        <li><strong>Dịch chuyển kênh:</strong> tăng % doanh thu kênh tự chủ / tổng.</li>
+        <li><strong>First-party data:</strong> tăng tỷ lệ khách định danh (SĐT + consent).</li>
+        <li>KPI target cụ thể: <span class="ph">[cần @sếp cấp số: first-party rate %, repeat-lõi %, % doanh thu lõi+service, NPS, % kênh tự chủ]</span></li>
+      </ul>
+      <h4>1.4 Phạm vi</h4>
+      <div class="tw"><table>
+        <tr><th>✅ In-scope</th><th>❌ Out-of-scope (các phase này)</th></tr>
+        <tr>
+          <td>8 nền tảng NT1–NT8 + lớp AI Agent (AG1–AG6); 5 kênh K1–K5; catalog đa ngành hệ sinh thái; tuân thủ Nghị định 13/2023 (PII).</td>
+          <td>Thay thế bán hàng tại 10.000 điểm bán; app mobile native ở Phase 1; tự build nền ngoài (sàn/Zalo/FB/LLM); e-commerce engine bán trực tiếp trên web (chỉ cân nhắc ở Run).</td>
+        </tr>
+      </table></div>
+    </section>
+
+    <!-- 2 -->
+    <section id="s2">
+      <h3 class="sec"><span class="n">2</span> Yêu cầu chức năng</h3>
+      <h4>2.1 User roles</h4>
+      <div class="tw"><table>
+        <tr><th>Role</th><th>Quyền hạn</th><th>Ghi chú</th></tr>
+        <tr><td>Guest</td><td>Xem web/blog SEO, product page, FAQ, tra cứu bảo hành theo serial</td><td>Chưa định danh</td></tr>
+        <tr><td>Khách định danh</td><td>Kích hoạt bảo hành, đăng ký/hủy subscription, loyalty/punch card, đặt lịch dịch vụ, chat đa kênh</td><td>Khóa = SĐT (E.164) + consent</td></tr>
+        <tr><td>Telesale/CSKH</td><td>Xem Customer 360, xử lý ticket/lead theo trigger, duyệt &amp; gửi tin draft của AI</td><td>Chỉ gọi khi opt-in</td></tr>
+        <tr><td>KOC/Affiliate</td><td>Link/mã affiliate, hiệu suất, lịch livestream/campaign</td><td>Kênh K3</td></tr>
+        <tr><td>Marketer/Ads</td><td>Tracking, audience first-party, điều phối ads, attribution</td><td>Nhóm tăng trưởng</td></tr>
+        <tr><td>Kỹ thuật/Service</td><td>Điều phối ticket lắp đặt/bảo trì theo vùng</td><td>2 service center HCM/HN</td></tr>
+        <tr><td>Admin/@sếp</td><td>Xem BI, duyệt hành động ra ngoài, cấu hình giá/consent/guardrail</td><td>Nội bộ, có audit</td></tr>
+      </table></div>
+
+      <h4>2.2 Danh sách tính năng</h4>
+      <div class="legend">
+        <span class="badge b-M">M — Must</span><span class="badge b-S">S — Should</span><span class="badge b-C">C — Could</span>
+        <span style="color:var(--muted)">· Ưu tiên tuyệt đối: NT1 → NT4+NT5 → NT7/NT8</span>
+      </div>
+      <div class="tw"><table>
+        <tr><th>#</th><th>Feature (nền tảng)</th><th class="c">Priority</th><th>Phase</th></tr>
+        <tr><td>F1</td><td><strong>NT1 — Data Spine / Customer Data Core</strong> (Customer 360, identity, CDP)</td><td class="c"><span class="badge b-M">M</span></td><td>Crawl→Run</td></tr>
+        <tr><td>F2</td><td><strong>NT5 — Aftercare Engine</strong> (e-Warranty, Subscription lõi, Loyalty, Service)</td><td class="c"><span class="badge b-M">M</span></td><td>Crawl→Walk</td></tr>
+        <tr><td>F3</td><td><strong>NT4 — Zalo OA/ZNS + Mini App</strong></td><td class="c"><span class="badge b-M">M</span></td><td>Crawl→Walk</td></tr>
+        <tr><td>F4</td><td><strong>NT2 — Website / CMS / SEO Hub</strong></td><td class="c"><span class="badge b-M">M</span></td><td>Crawl→Walk</td></tr>
+        <tr><td>F5</td><td><strong>NT3 — Lớp vận hành sàn</strong> (Shopee/TikTok — <em>tích hợp</em>)</td><td class="c"><span class="badge b-M">M</span></td><td>Crawl→Walk</td></tr>
+        <tr><td>F6</td><td><strong>NT6 — CRM nhẹ + Điều phối Lead/Telesale</strong></td><td class="c"><span class="badge b-M">M</span></td><td>Crawl→Walk</td></tr>
+        <tr><td>F7</td><td><strong>NT7 — Martech / Ad Orchestration</strong> (Pixel/CAPI/GA4 — <em>tích hợp</em>)</td><td class="c"><span class="badge b-S">S</span></td><td>Crawl→Walk</td></tr>
+        <tr><td>F8</td><td><strong>NT8 — Analytics / BI Dashboard</strong></td><td class="c"><span class="badge b-S">S</span></td><td>Crawl→Walk</td></tr>
+        <tr><td>F9</td><td><strong>Lớp AI Agent</strong> (unified inbox + AG1–AG6 + guardrail)</td><td class="c"><span class="badge b-S">S</span>/<span class="badge b-C">C</span></td><td>Crawl→Run</td></tr>
+        <tr><td>F10</td><td><strong>KOC / Affiliate &amp; Livestream Ops</strong></td><td class="c"><span class="badge b-C">C</span></td><td>Walk</td></tr>
+        <tr><td>F11</td><td><strong>Lõi thương mại dùng chung</strong> (Catalog, Pricing, OMS, Inventory, Payment)</td><td class="c"><span class="badge b-M">M</span></td><td>Crawl→Walk</td></tr>
+      </table></div>
+
+      <h4>2.3 Chi tiết từng tính năng</h4>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F1</span><h4>NT1 — Data Spine / Customer Data Core</h4><span class="badge b-M">M</span><span class="badge b-phase">⭐ Ưu tiên #1</span></div>
+        <div class="story">Là một <em>doanh nghiệp đa kênh</em>, tôi muốn <em>mọi điểm chạm của một khách được hợp nhất về một hồ sơ duy nhất khóa theo SĐT</em>, để <em>đo được LTV/CAC và kích hoạt giữ chân đúng người</em>.</div>
+        <p><strong>Acceptance criteria</strong></p>
+        <ul class="ac">
+          <li>Mọi sự kiện 5 kênh ghi vào CDP &amp; nhận lệnh ra từ CDP; không kênh nào giữ dữ liệu riêng.</li>
+          <li>Khóa hợp nhất deterministic = <strong>SĐT chuẩn hóa E.164</strong>; phụ: serial, email, Zalo id, Shopee buyer_id.</li>
+          <li>Xung đột (2 SĐT cùng 1 serial) → <strong>cảnh báo người kiểm tra, không tự gộp ẩu</strong>.</li>
+          <li>Tính <code>computed_attributes</code>: ngày thay lõi dự kiến, RFM, LTV, churn score, segment, subscription, loyalty.</li>
+          <li>Là nơi <strong>duy nhất</strong> giữ PII — access control + audit log; cấp API cho F2 &amp; F9.</li>
+        </ul>
+        <p class="edge"><strong>Edge:</strong> SĐT không chuẩn → hàng chờ xử lý tay (không drop); khách không cho SĐT → đơn vô danh "chưa định danh"; dữ liệu offline trùng → chống trùng theo serial + SĐT.</p>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F2</span><h4>NT5 — Aftercare Engine</h4><span class="badge b-M">M</span><span class="badge b-phase">⭐ Khác biệt</span><span class="p0">⛔ P0 giá lõi</span></div>
+        <div class="story">Là <em>khách đã mua máy</em>, tôi muốn <em>kích hoạt bảo hành bằng QR, được nhắc thay lõi đúng lúc, dễ đăng ký/hủy gói lõi</em>, để <em>yên tâm dùng máy mà không bị trói buộc</em>.</div>
+        <p><strong>4 module:</strong> e-Warranty theo serial (bảo hành <strong>có điều kiện</strong>, không void toàn bộ) · Filter Subscription (nhắc trước 5 ngày, <strong>hủy/hoãn bằng 1 tin Zalo</strong>) · Loyalty (referral, punch card 3 lõi tặng 1 — <strong>không tích điểm mua máy</strong>) · Service dispatch (2 center HCM/HN).</p>
+        <p><strong>Acceptance criteria</strong></p>
+        <ul class="ac">
+          <li>Quét QR → form kích hoạt → nhận SĐT + Zalo + serial, ghi <code>device_registry</code> + <code>consent_log</code>, chạy cả với máy mua offline.</li>
+          <li>Hủy/hoãn subscription bằng <strong>1 thao tác/tin Zalo</strong>, không rào cản kỹ thuật.</li>
+          <li>TCO công khai trên product page &amp; trong tư vấn; service ticket tự phân vùng.</li>
+          <li><span class="p0">⛔ P0</span> Giá lõi (lẻ + gói), chu kỳ thay, mốc punch card, giá trị referral — <span class="ph">[cần @sếp cấp số]</span></li>
+        </ul>
+        <p class="edge"><strong>Edge:</strong> serial lạ (hàng giả) → không kích hoạt + cảnh báo; đổi SĐT/địa chỉ giữa chu kỳ → không mất lịch sử; vùng chưa có center → phương án thay thế.</p>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F3</span><h4>NT4 — Zalo OA / ZNS + Mini App</h4><span class="badge b-M">M</span></div>
+        <div class="story">Là <em>khách</em>, tôi muốn <em>tương tác, kích hoạt bảo hành, đặt lõi và nhận nhắc nhở qua Zalo</em>, để <em>không phải cài thêm app</em>.</div>
+        <ul class="ac">
+          <li><strong>2 OA tách vai:</strong> Tư vấn/pre-sale &amp; Bảo hành–CSKH.</li>
+          <li><strong>ZNS ≤ 3 tin/năm/khách</strong>, trigger theo ngày mua/thay lõi; mọi tin chủ động kiểm <code>consent_log</code> + có đường từ chối.</li>
+          <li>Template ZNS <strong>submit ngay Crawl</strong> (Zalo duyệt 2–4 tuần) dù deploy ở Walk.</li>
+          <li>Zalo Mini App làm mặt tiền: kích hoạt bảo hành, đặt lõi, xem punch card — không cần app riêng.</li>
+          <li>Zalo chỉ là <strong>ống dẫn</strong>; logic + dữ liệu hội thoại nằm trong hệ tự build.</li>
+        </ul>
+        <p class="edge"><strong>Edge:</strong> chưa follow OA → welcome xin follow + consent; chạm trần 3 ZNS → chuyển chat OA miễn phí thay vì gửi thêm.</p>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F4</span><h4>NT2 — Website / CMS / SEO Hub</h4><span class="badge b-M">M</span></div>
+        <div class="story">Là <em>người tìm hiểu máy lọc nước</em>, tôi muốn <em>nội dung giáo dục đáng tin + trang sản phẩm có TCO rõ ràng</em>, để <em>tin tưởng và để lại thông tin</em>.</div>
+        <ul class="ac">
+          <li>Web là hub <strong>trust + SEO + bắt lead</strong>, không phải sàn giao dịch chính (Phase 1 không cần e-commerce engine).</li>
+          <li>Nội dung SEO giáo dục chiếm chỗ <strong>trước đối thủ Hòa Phát HPA885</strong>.</li>
+          <li>Product page DN068 có TCO công khai + FAQ schema; blog authority trên <code>tapdoandaiviet.com.vn/blog/</code>.</li>
+          <li>Form lead → đổ thẳng về CRM (NT6) + CDP (NT1); web/CMS <strong>tự build/tự quản</strong>.</li>
+        </ul>
+        <p class="edge"><strong>Edge:</strong> form lỗi → giữ dữ liệu, cho retry; lead trùng → cập nhật thay vì tạo mới.</p>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F5</span><h4>NT3 — Lớp vận hành sàn (Shopee/TikTok)</h4><span class="badge b-M">M</span><span class="badge b-phase">Tích hợp #1</span></div>
+        <div class="story">Là <em>doanh nghiệp</em>, tôi muốn <em>đồng bộ listing/đơn/tồn/giá giữa sàn và trung tâm</em>, để <em>biết khách sàn mua gì và chống phá giá chéo kênh</em>.</div>
+        <ul class="ac">
+          <li>Kết nối qua <strong>Shopee/TikTok Shop Open API</strong> (team tự viết), đổ dữ liệu về kho tự build.</li>
+          <li>Listing chuẩn + <strong>≥ 20 review seed</strong> + video demo pH.</li>
+          <li>Đồng bộ tồn/giá 2 chiều, chống phá giá kênh; chỉ dùng ERP sàn bên thứ ba nếu thực sự cần.</li>
+        </ul>
+        <p class="edge"><strong>Edge:</strong> API rate-limit/đổi schema → retry + cảnh báo; đơn sàn ẩn SĐT → giữ buyer_id, chờ định danh qua QR.</p>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F6</span><h4>NT6 — CRM nhẹ + Điều phối Lead/Telesale</h4><span class="badge b-M">M</span></div>
+        <div class="story">Là <em>nhân viên telesale</em>, tôi muốn <em>nhận lead/đơn hợp nhất và chỉ gọi khi có trigger hợp lệ</em>, để <em>bán hiệu quả mà không làm phiền khách</em>.</div>
+        <ul class="ac">
+          <li>Hợp nhất lead + đơn mọi kênh; đo <strong>speed-to-lead</strong>.</li>
+          <li>Telesale <strong>opt-in/trigger-based</strong>: hỏi lõi 48h chưa chốt, bấm tư vấn, win-back, giỏ bỏ quên.</li>
+          <li>Không đẩy lead/PII sang CRM SaaS ngoài — tự build trên NT1.</li>
+        </ul>
+        <p class="edge"><strong>Edge:</strong> nhiều trigger 1 khách → gộp 1 ticket; khách opt-out → không tạo ticket gọi.</p>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F7</span><h4>NT7 — Martech / Ad Orchestration (CAPI)</h4><span class="badge b-S">S</span><span class="badge b-phase">Tích hợp #2</span></div>
+        <div class="story">Là <em>marketer</em>, tôi muốn <em>đo chuyển đổi chính xác và retarget bằng first-party data</em>, để <em>giảm phụ thuộc cookie và set CAC trần theo LTV</em>.</div>
+        <ul class="ac">
+          <li>Tích hợp Meta Pixel + CAPI, TikTok Pixel + Events API, GA4.</li>
+          <li><strong>GTM server-side tự dựng</strong> — dữ liệu qua hạ tầng của mình trước khi đẩy ra nền ads.</li>
+          <li>Feed audience "đã mua máy, sắp thay lõi" sang FB/TikTok retarget.</li>
+        </ul>
+        <p class="edge"><strong>Edge:</strong> nền ads đổi API → degrade mềm; khách opt-out marketing → loại khỏi audience.</p>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F8</span><h4>NT8 — Analytics / BI Dashboard</h4><span class="badge b-S">S</span></div>
+        <div class="story">Là <em>@sếp/quản lý</em>, tôi muốn <em>một dashboard biến dữ liệu thành quyết định</em>, để <em>theo dõi LTV/CAC, cohort, doanh thu lõi và nhịp dịch chuyển kênh</em>.</div>
+        <ul class="ac">
+          <li>Traffic/đơn (Crawl) → cohort/retention + LTV/CAC (Walk) → dự báo/cảnh báo churn (Run).</li>
+          <li><strong>Channel Migration Tracker:</strong> % doanh thu kênh tự chủ / tổng + LTV theo kênh.</li>
+          <li>Cross-channel Attribution/ROI; BI tự build, tự chủ định nghĩa chỉ số.</li>
+        </ul>
+        <p class="edge"><strong>Edge:</strong> dữ liệu thiếu/trễ → hiển thị "chưa đủ dữ liệu", không tính sai LTV.</p>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F9</span><h4>Lớp AI Agent (unified inbox + AG1–AG6)</h4><span class="badge b-S">S</span>/<span class="badge b-C">C</span><span class="p0">⛔ P0 (AG3/AG4)</span></div>
+        <div class="story">Là <em>đội CSKH/vận hành</em>, tôi muốn <em>một lớp AI đọc Customer 360, soạn phản hồi và đề xuất hành động chăm sóc/up-sell/cross-sell</em>, để <em>phục vụ liền mạch đa kênh mà vẫn giữ con người kiểm soát</em>.</div>
+        <p><strong>6 agent:</strong> AG1 Care · AG2 Chatbot tư vấn (TCO) · AG3 Retention (nhắc lõi) · AG4 Up/Cross-sell · AG5 Review/Reputation · AG6 Insight cho @sếp.</p>
+        <p><strong>Guardrail bắt buộc</strong></p>
+        <ul class="ac">
+          <li><strong>Có trí nhớ:</strong> đọc Customer 360 từ NT1, không hỏi lại cái đã biết.</li>
+          <li><strong>Human-in-the-loop:</strong> AI draft, người duyệt &amp; gửi; auto-send chỉ loại whitelist an toàn.</li>
+          <li><strong>Grounded (RAG):</strong> dựa <code>faq/policies/products</code>, cấm bịa, không chắc → chuyển người.</li>
+          <li><strong>conversation_state xuyên kênh</strong> + tôn trọng ZNS ≤3/năm, opt-in, khóa mềm, không phá giá đại lý.</li>
+          <li><strong>Bảo vệ PII:</strong> <strong>ưu tiên self-host LLM</strong>; nếu buộc dùng LLM ngoài → chỉ customer_id + thuộc tính mask. <em>(quyết định @sếp 2026-12-11)</em></li>
+          <li><strong>Audit</strong> mọi đề xuất + hành động (ai duyệt, gửi gì, cho ai).</li>
+        </ul>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F10</span><h4>KOC / Affiliate &amp; Livestream Ops</h4><span class="badge b-C">C</span></div>
+        <div class="story">Là <em>đội KOC</em>, tôi muốn <em>quản lý link/mã affiliate, lịch livestream và đo hiệu suất</em>, để <em>khuếch đại acquisition và dần kéo traffic về kênh tự chủ</em>.</div>
+        <ul class="ac">
+          <li>Quản lý KOC/affiliate (mã, hoa hồng, hiệu suất); Livestream/Campaign Ops.</li>
+          <li>Dần gắn link về web tự chủ (không chỉ shop sàn).</li>
+        </ul>
+      </div>
+
+      <div class="feat">
+        <div class="head"><span class="fid">F11</span><h4>Lõi thương mại dùng chung (B1–B5)</h4><span class="badge b-M">M</span></div>
+        <div class="story">Là <em>hệ thống đa kênh</em>, tôi muốn <em>catalog, giá/khuyến mãi, OMS, tồn kho và thanh toán dùng chung</em>, để <em>giá nhất quán và mọi kênh quy về một trung tâm</em>.</div>
+        <ul class="ac">
+          <li><strong>B1 Catalog:</strong> sản phẩm đa ngành (Daikiosan/Makano/ghế massage), có serial/model/lõi/bảo hành.</li>
+          <li><strong>B2 Pricing:</strong> giá nhất quán xuyên kênh, chống phá giá đại lý.</li>
+          <li><strong>B3 OMS · B4 Inventory · B5 Payment</strong> dùng chung (sàn tự xử lý thanh toán của sàn).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="s3">
+      <h3 class="sec"><span class="n">3</span> Yêu cầu phi chức năng</h3>
+      <div class="tw"><table>
+        <tr><th>Nhóm</th><th>Yêu cầu</th></tr>
+        <tr><td>Performance</td><td>Tra cứu Customer 360 nội bộ <code>&lt;2s</code> cho 95% <span class="ph">[giả định]</span>; CDP: Crawl không cần real-time, Walk cập nhật <code>computed_attributes</code> hằng ngày, Run gần real-time; page load web <code>&lt;3s</code> 4G.</td></tr>
+        <tr><td>Security &amp; Compliance</td><td><strong>NĐ13/2023:</strong> thu có mục đích rõ (bảo hành), consent minh bạch (<code>consent_log</code>), đường thu hồi, không chia sẻ PII. PII chỉ ở Customer Data Core (access control + audit). <strong>AI × PII: ưu tiên self-host LLM.</strong> HTTPS bắt buộc; tuân thủ policy sàn (QR lý do "kích hoạt bảo hành").</td></tr>
+        <tr><td>Compatibility</td><td>Web responsive từ 320px, tối ưu mobile; Zalo Mini App (thay app native Phase 1); browser hiện đại <span class="ph">[version min: cần chốt]</span>.</td></tr>
+        <tr><td>Availability</td><td>Uptime <span class="ph">[đề xuất 99%]</span>; backup CDP <span class="ph">[hằng ngày, giữ ≥7 ngày]</span>; kho tự build giữ bản sao first-party (không khóa chặt vào 1 nền).</td></tr>
+        <tr><td>Ngôn ngữ</td><td>Tiếng Việt (mặc định).</td></tr>
+      </table></div>
+      <div class="note warn"><strong>Ràng buộc nghiệp vụ (bắt buộc):</strong> không phá giá 10.000 đại lý · ZNS ≤3 tin/năm · telesale opt-in/trigger · khóa mềm minh bạch (dễ hủy, bảo hành có điều kiện, TCO công khai) · tự build toàn bộ hệ dữ liệu, chỉ tích hợp 2 ngoại lệ (API sàn + tracking).</div>
+    </section>
+
+    <!-- 4 -->
+    <section id="s4">
+      <h3 class="sec"><span class="n">4</span> Giao diện &amp; UX</h3>
+      <h4>4.1 Screen / Page list</h4>
+      <div class="tw"><table>
+        <tr><th>#</th><th>Màn</th><th>Mô tả</th><th>Platform</th></tr>
+        <tr><td>S1</td><td>Landing + Blog SEO</td><td>Hub trust, nội dung giáo dục</td><td>Web</td></tr>
+        <tr><td>S2</td><td>Product page</td><td>TCO công khai + FAQ schema</td><td>Web</td></tr>
+        <tr><td>S3</td><td>Form lead</td><td>Bắt lead → CRM/CDP</td><td>Web</td></tr>
+        <tr><td>S4</td><td>Tra cứu bảo hành</td><td>Theo serial</td><td>Web + Mini App</td></tr>
+        <tr><td>S5</td><td>Kích hoạt bảo hành (QR)</td><td>Quét QR → nhập SĐT/Zalo</td><td>Mini App</td></tr>
+        <tr><td>S6</td><td>Đặt lõi / Subscription</td><td>Đăng ký/hủy/hoãn</td><td>Mini App</td></tr>
+        <tr><td>S7</td><td>Punch card / Loyalty</td><td>Tiến độ 3 lõi tặng 1</td><td>Mini App</td></tr>
+        <tr><td>S8</td><td>Unified Inbox</td><td>Gom hội thoại đa kênh, AI draft</td><td>Web nội bộ</td></tr>
+        <tr><td>S9</td><td>CRM / Telesale</td><td>Lead, ticket, Customer 360</td><td>Web nội bộ</td></tr>
+        <tr><td>S10</td><td>Service dispatch</td><td>Điều phối lắp đặt/bảo trì</td><td>Web nội bộ</td></tr>
+        <tr><td>S11</td><td>BI Dashboard</td><td>LTV/CAC, cohort, migration</td><td>Web nội bộ</td></tr>
+        <tr><td>S12</td><td>KOC/Affiliate portal</td><td>Link, hoa hồng, hiệu suất</td><td>Web</td></tr>
+      </table></div>
+      <h4>4.2 User flow chính</h4>
+      <p><strong>Flow 1 — Định danh khách từ đơn vô danh (cốt lõi)</strong></p>
+      <pre class="flow">Mua máy (sàn/đại lý) → Quét QR trong hộp → Kích hoạt bảo hành (SĐT + Zalo opt-in)
+  → Hợp nhất Customer 360 (NT1) → Vào vòng giữ chân (NT5/NT4)</pre>
+      <p><strong>Flow 2 — Nhắc &amp; bán lõi lặp lại (LTV)</strong></p>
+      <pre class="flow">ngày thay lõi dự kiến tới gần → AG3 soạn tin nhắc → Người duyệt
+  → Gửi ZNS/Zalo (≤3 tin/năm) → Khách đặt lõi / đăng ký subscription</pre>
+      <p><strong>Flow 3 — Dịch chuyển sàn → tự chủ</strong></p>
+      <pre class="flow">Khách sàn (K1) → định danh (QR) → nuôi lại qua Zalo/AI (K5)/telesale (K4)
+  → đơn lặp về web tự chủ (K2) → F2 đo % dịch chuyển</pre>
+      <div class="note">Design reference: <span class="ph">[Link Figma/mockup: chưa có — cần cung cấp]</span>. Đối thủ tham chiếu: Hòa Phát HPA885.</div>
+    </section>
+
+    <!-- 5 -->
+    <section id="s5">
+      <h3 class="sec"><span class="n">5</span> Dữ liệu</h3>
+      <h4>5.1 Entity chính (Customer Data Core — 6 bảng + lõi thương mại)</h4>
+      <div class="tw"><table>
+        <tr><th>Entity</th><th>Mô tả</th><th>Thuộc tính chính</th></tr>
+        <tr><td><code>customer_profile</code></td><td>Gốc mỗi khách</td><td>customer_id · <strong>SĐT E.164 (khóa)</strong> · tên · khu vực · nguồn</td></tr>
+        <tr><td><code>identity_map</code></td><td>Hợp nhất đa kênh</td><td>Shopee/Zalo/FB/email/serial → customer_id</td></tr>
+        <tr><td><code>device_registry</code></td><td>Gắn khách ↔ máy</td><td>serial · model · ngày mua · kênh · điểm bán · trạng thái BH</td></tr>
+        <tr><td><code>event_log</code></td><td>Dòng thời gian</td><td>mua · kích hoạt BH · đặt lõi · ticket · tương tác</td></tr>
+        <tr><td><code>consent_log</code></td><td>Tuân thủ NĐ13</td><td>opt-in telesale/Zalo/marketing · thời điểm · nguồn · thu hồi</td></tr>
+        <tr><td><code>computed_attributes</code></td><td>Đầu vào cho AI</td><td>ngày thay lõi · RFM · LTV · subscription · loyalty · segment · churn</td></tr>
+        <tr><td><code>subscription</code></td><td>Gói lõi</td><td>plan · chu kỳ · địa chỉ · trạng thái</td></tr>
+        <tr><td><code>service_ticket</code></td><td>Dịch vụ</td><td>loại · vùng · service center · trạng thái</td></tr>
+        <tr><td><code>conversation_state</code></td><td>Hội thoại xuyên kênh</td><td>customer_id · kênh active · ngữ cảnh</td></tr>
+        <tr><td><code>product</code> / <code>order</code></td><td>Lõi thương mại</td><td>model/lõi/ngành/giá/BH · kênh/trạng thái/vận chuyển</td></tr>
+      </table></div>
+      <h4>5.2 Data flow</h4>
+      <pre class="flow">5 kênh (K1–K5) ──GHI──► CDP (Identity theo SĐT → chuẩn hóa → RFM/LTV/churn → rule &amp; trigger)
+CDP ──LỆNH RA──► (a) Ticket telesale K4 (opt-in)   (b) Automation (ZNS/AI/retarget/subscription)
+Mọi tin chủ động qua consent_log + ZNS ≤3/năm</pre>
+      <h4>5.3 Data retention</h4>
+      <ul>
+        <li>PII trong Customer Data Core giữ theo mục đích + NĐ13 → <span class="ph">[thời hạn: cần chốt]</span>.</li>
+        <li>Khách thu hồi consent → dừng mọi tin chủ động, xử lý theo quy định.</li>
+      </ul>
+    </section>
+
+    <!-- 6 -->
+    <section id="s6">
+      <h3 class="sec"><span class="n">6</span> Tích hợp</h3>
+      <h4>6.1 Third-party (chỉ KẾT NỐI — ống dẫn)</h4>
+      <div class="tw"><table>
+        <tr><th>Service</th><th>Mục đích</th><th class="c">Bắt buộc</th><th>Ghi chú</th></tr>
+        <tr><td>Shopee / TikTok Shop API</td><td>Kéo đơn/listing/tồn (K1)</td><td class="c">Có</td><td><strong>Ngoại lệ tích hợp #1</strong></td></tr>
+        <tr><td>Meta/TikTok Pixel + CAPI, GA4</td><td>Tracking/attribution</td><td class="c">Có</td><td><strong>Ngoại lệ tích hợp #2</strong></td></tr>
+        <tr><td>Zalo OA / ZNS / Mini App</td><td>Giữ chân, hội thoại</td><td class="c">Có</td><td>Ống dẫn; logic+data tự build; ZNS duyệt 2–4 tuần</td></tr>
+        <tr><td>FB Messenger</td><td>Hội thoại/retarget</td><td class="c">Có</td><td>Ống dẫn</td></tr>
+        <tr><td>Cổng LLM</td><td>Lớp AI</td><td class="c">Có</td><td><strong>Ưu tiên self-host</strong> (PII)</td></tr>
+        <tr><td>Cổng thanh toán</td><td>Thanh toán web/tele/AI</td><td class="c">Có</td><td><span class="ph">[nhà cung cấp: cần chốt]</span></td></tr>
+      </table></div>
+      <h4>6.2 Dữ liệu offline</h4>
+      <p>10.000 điểm bán: nhập dữ liệu khách qua <strong>kích hoạt bảo hành điện tử</strong> (first-party #1) — không kết nối hệ thống bán tại điểm bán.</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="s7">
+      <h3 class="sec"><span class="n">7</span> Platform mong muốn</h3>
+      <div class="tw"><table>
+        <tr><th>Platform</th><th class="c">Cần?</th><th>Ghi chú</th></tr>
+        <tr><td>Backend / API (lõi dữ liệu + thương mại)</td><td class="c">✅</td><td>Trụ cột, tự build</td></tr>
+        <tr><td>Web (SEO hub + bắt lead)</td><td class="c">✅</td><td>Tự build/tự quản</td></tr>
+        <tr><td>Zalo Mini App</td><td class="c">✅</td><td>Mặt tiền giữ chân (thay app native Phase 1)</td></tr>
+        <tr><td>Mobile iOS/Android native</td><td class="c">❌ P1</td><td>Cân nhắc sau</td></tr>
+        <tr><td>Admin / nội bộ (CRM, Inbox, BI, Service)</td><td class="c">✅</td><td>Nhiều workspace nội bộ</td></tr>
+      </table></div>
+      <div class="note">Đây là platform <strong>mong muốn</strong>, không phải tech stack. Quyết định tech stack cụ thể là của Tech Lead.</div>
+    </section>
+
+    <!-- 8 -->
+    <section id="s8">
+      <h3 class="sec"><span class="n">8</span> Kế hoạch phase (đề xuất)</h3>
+      <div class="tw"><table>
+        <tr><th>Phase</th><th>Mục tiêu</th><th>Features</th></tr>
+        <tr><td><strong>Crawl</strong><br>T1–3</td><td>Dựng "đường ống" + kho dữ liệu tự build, KHÔNG chờ giá lõi</td><td>NT1 (kho + tracking), NT2 (web/SEO MVP), NT3 (API sàn), NT4 (2 OA + <strong>submit ZNS ngay</strong>), NT6, NT7 (Pixel/CAPI), NT8 cơ bản, unified inbox + chatbot rule-based. <strong>NT5 chỉ soạn luồng/QR — chưa code.</strong></td></tr>
+        <tr><td><strong>Walk</strong><br>T4–9</td><td>Bật giữ chân thật (sau khi có giá lõi + margin)</td><td>NT5 e-warranty + subscription + loyalty chạy thật, NT4 mini app + ZNS automation, NT1 CDP + identity, NT6 CRM thật, NT7 server-side, NT8 LTV/CAC cohort, AI: AG1 + AG2 + AG3.</td></tr>
+        <tr><td><strong>Run</strong><br>T10+</td><td>Tự động hóa &amp; cá nhân hóa</td><td>NT1 real-time + predictive churn, AG4 next-best-offer, AG5 review, AG6 insight, mở auto-send loại an toàn, cân nhắc bán trực tiếp web/mini app.</td></tr>
+      </table></div>
+      <div class="note"><strong>Ưu tiên tuyệt đối:</strong> NT1 → NT4+NT5 → NT7/NT8. NT2/NT3/NT6 chạy song song nền. Timeline mong muốn: <span class="ph">[cần @sếp chốt]</span>.</div>
+    </section>
+
+    <!-- 9 -->
+    <section id="s9">
+      <h3 class="sec"><span class="n">9</span> Rủi ro &amp; giả định</h3>
+      <div class="tw"><table>
+        <tr><th>Rủi ro</th><th class="c">Impact</th><th>Mitigation</th></tr>
+        <tr><td><strong>Chưa có giá lõi + margin (P0)</strong></td><td class="c">Cao</td><td>@sếp cấp số / pull POS <strong>trước khi vào Walk</strong></td></tr>
+        <tr><td>Xung đột kênh với 10.000 đại lý</td><td class="c">Cao</td><td>Giá nhất quán; định vị chính hãng + hậu mãi</td></tr>
+        <tr><td>Policy sàn về QR dẫn Zalo</td><td class="c">TB</td><td>Lý do "kích hoạt bảo hành"; kiểm tra policy trước khi in</td></tr>
+        <tr><td>PII &amp; NĐ13</td><td class="c">Cao</td><td>Thu có mục đích; consent minh bạch; ưu tiên self-host LLM</td></tr>
+        <tr><td>Duyệt template ZNS 2–4 tuần</td><td class="c">TB</td><td>Submit ngay Crawl dù deploy Walk</td></tr>
+        <tr><td>Phụ thuộc 1 nền (Zalo/Shopee)</td><td class="c">TB</td><td>Kho tự build giữ bản sao first-party</td></tr>
+        <tr><td><strong>Tự build toàn bộ → cần năng lực + thời gian dev</strong></td><td class="c">Cao</td><td>Ưu tiên lõi trước, build theo phase, đội tech nội bộ, low-code ở Crawl</td></tr>
+        <tr><td>Phạm vi cả hệ sinh thái (đa ngành)</td><td class="c">TB→Cao</td><td>Catalog/hậu mãi phức tạp hơn — cân nhắc DN068 trước rồi mở rộng</td></tr>
+      </table></div>
+      <h4>9.2 Giả định cần confirm</h4>
+      <ul>
+        <li>Người đọc spec là nội bộ Đại Việt (PO/Tech Lead) để triển khai.</li>
+        <li>KPI target theo khung M-005 nhưng chưa có con số → placeholder.</li>
+        <li>Có đội tech/hạ tầng nội bộ tận dụng được <span class="ph">[cần xác nhận]</span>.</li>
+        <li>Con số performance/availability là đề xuất BA, chờ Tech Lead chốt.</li>
+      </ul>
+      <h4>9.3 Phụ thuộc</h4>
+      <ul>
+        <li><strong>[P0]</strong> Giá lõi DN068 (lẻ + subscription) + chu kỳ thay + margin.</li>
+        <li>Năng lực đội dev tự build; tài khoản/API: Shopee, TikTok, Zalo, Meta/TikTok/GA4, LLM/hạ tầng self-host, cổng thanh toán.</li>
+        <li>Design Figma trước khi code FE; nội dung SEO/marketing.</li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section id="s10">
+      <h3 class="sec"><span class="n">10</span> Open questions (chưa chốt)</h3>
+      <ul class="ac">
+        <li><strong>[P0]</strong> Giá lõi + chu kỳ + margin DN068? (chặn subscription/loyalty/LTV/AG3/AG4)</li>
+        <li>Năng lực đội dev tự build: in-house đủ hay tuyển/đối tác? Hạ tầng nội bộ tận dụng được gì?</li>
+        <li>Ngân sách cho Walk (nhân sự dev + QR + connector/tracking + token/self-host LLM)?</li>
+        <li>Self-host LLM: mô hình gì, host ở đâu, chi phí hạ tầng? (đã chọn ưu tiên self-host — cần chi tiết)</li>
+        <li>Mức tự động AI: draft-only hay auto-send một số loại? Khẩu vị rủi ro?</li>
+        <li>Nền omni-channel inbox: tận dụng công cụ tập đoàn đã có hay dựng mới?</li>
+        <li>Thứ tự ưu tiên xây kênh có giữ như đề xuất (K1→K2+C1+E→K3→K5→K4)?</li>
+        <li>KPI target cụ thể (first-party rate, repeat-lõi, % doanh thu lõi+service, NPS, % kênh tự chủ)?</li>
+        <li>Timeline &amp; version tối thiểu browser/OS?</li>
+        <li>Mở cả hệ sinh thái đồng thời hay DN068 trước rồi mở rộng?</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section id="s11">
+      <h3 class="sec"><span class="n">11</span> Glossary</h3>
+      <div class="tw"><table>
+        <tr><th>Thuật ngữ</th><th>Định nghĩa</th></tr>
+        <tr><td>D2C</td><td>Direct-to-Consumer — bán trực tiếp tới người tiêu dùng, bổ sung (không thay) 10.000 điểm bán</td></tr>
+        <tr><td>CDP</td><td>Customer Data Platform — nền tảng dữ liệu khách hợp nhất</td></tr>
+        <tr><td>Customer 360</td><td>Hồ sơ khách duy nhất gom mọi điểm chạm</td></tr>
+        <tr><td>Identity Resolution</td><td>Logic hợp nhất 1 người qua nhiều định danh; khóa = SĐT E.164</td></tr>
+        <tr><td>LTV / CAC</td><td>Giá trị vòng đời khách / Chi phí thu hút khách</td></tr>
+        <tr><td>E.164</td><td>Chuẩn định dạng SĐT quốc tế (khóa hợp nhất chính)</td></tr>
+        <tr><td>ZNS</td><td>Zalo Notification Service — tin thông báo qua Zalo (≤3 tin/năm)</td></tr>
+        <tr><td>CAPI</td><td>Conversions API — gửi sự kiện chuyển đổi server-side</td></tr>
+        <tr><td>Khóa mềm</td><td>Giữ chân bằng tiện lợi/chất lượng, không bằng rào cản kỹ thuật</td></tr>
+        <tr><td>TCO</td><td>Total Cost of Ownership — tổng chi phí sở hữu (công khai)</td></tr>
+        <tr><td>RFM</td><td>Recency–Frequency–Monetary — phân khúc khách theo hành vi mua</td></tr>
+        <tr><td>Human-in-the-loop</td><td>AI soạn draft, người duyệt &amp; gửi</td></tr>
+        <tr><td>Grounding / RAG</td><td>AI trả lời dựa trên tài liệu thật, không bịa</td></tr>
+        <tr><td>NĐ13</td><td>Nghị định 13/2023 về bảo vệ dữ liệu cá nhân</td></tr>
+        <tr><td>Crawl/Walk/Run</td><td>3 giai đoạn trưởng thành hệ thống (cơ bản → đo/tối ưu → tự động)</td></tr>
+      </table></div>
+    </section>
+
+    <!-- 12 -->
+    <section id="s12">
+      <h3 class="sec"><span class="n">12</span> Changelog &amp; Signoff</h3>
+      <div class="tw"><table>
+        <tr><th>Version</th><th>Ngày</th><th>Thay đổi</th><th>Author</th></tr>
+        <tr><td>1.0</td><td>2026-12-11</td><td>Initial draft — chuẩn hóa 3 tài liệu 2026-12-09 thành spec NT1–NT8 + AI Agent; phạm vi full, cả hệ sinh thái, giá lõi placeholder, ưu tiên self-host LLM</td><td>AI BA (Sap)</td></tr>
+      </table></div>
+      <div class="note"><strong>Signoff:</strong> ☐ @sếp đã đọc và đồng ý ·  ☐ Ngày confirm: __________ ·  ☐ Người confirm: __________</div>
+    </section>
+
+    <footer>
+      Spec Nền tảng D2C Đại Việt · v1.0 · Nguồn: 3 tài liệu nội bộ 2026-12-09 (lưu tại <code>source-materials/</code>). Khi @sếp OK → đổi trạng thái 🟡 → 🟢 và bàn giao cho Product Owner / Tech Lead.
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    // theme toggle (per-viewer convenience)
+    var root = document.documentElement, btn = document.getElementById('themeBtn');
+    var icon = document.getElementById('themeIcon'), lbl = document.getElementById('themeLbl');
+    function sysDark(){ return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; }
+    function cur(){ var t = root.getAttribute('data-theme'); return t || (sysDark() ? 'dark' : 'light'); }
+    function apply(t){ root.setAttribute('data-theme', t); icon.textContent = t === 'dark' ? '☀' : '☾'; lbl.textContent = t === 'dark' ? 'Sáng' : 'Tối'; }
+    try { var s = localStorage.getItem('dv-theme'); if (s) apply(s); else apply(cur()); } catch(e){ apply(cur()); }
+    btn.addEventListener('click', function () { var t = cur() === 'dark' ? 'light' : 'dark'; apply(t); try { localStorage.setItem('dv-theme', t); } catch(e){} });
+
+    // scrollspy for TOC
+    var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+    var map = {}; links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var secs = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){
+          links.forEach(function(l){ l.classList.remove('active'); });
+          var a = map[en.target.id]; if (a) a.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-80px 0px -70% 0px', threshold: 0 });
+    secs.forEach(function(s){ obs.observe(s); });
+  })();
+</script>
