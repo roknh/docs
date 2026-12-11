@@ -1,0 +1,674 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Kế hoạch D2C Đại Việt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#f4f6f7; --surface:#ffffff; --ink:#0f2730; --muted:#5b7079; --line:#d9e2e5;
+    --accent:#0c8c9e; --accent-soft:#e2f1f3; --accent-ink:#075863;
+    --warn:#b4611a; --warn-soft:#fbeede; --good:#2f8f5b; --good-soft:#e5f3ec;
+    --demand:#0c8c9e; --convert:#3a6ea5; --core:#0f2730; --retain:#6a4aa0; --measure:#5b7079;
+    --fs-eyebrow:.72rem; --radius:14px; --shadow:0 1px 2px rgba(15,39,48,.06),0 6px 20px rgba(15,39,48,.05);
+    --font-head:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0b1618; --surface:#122326; --ink:#eaf1f2; --muted:#9db1b6; --line:#20383c;
+    --accent:#36c3d4; --accent-soft:#113037; --accent-ink:#8fdfe8;
+    --warn:#e49a52; --warn-soft:#2e2316; --good:#5bbd87; --good-soft:#15291f;
+    --demand:#36c3d4; --convert:#79a6d6; --core:#cfe0e3; --retain:#b79ae6; --measure:#9db1b6;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 22px rgba(0,0,0,.35); color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0b1618; --surface:#122326; --ink:#eaf1f2; --muted:#9db1b6; --line:#20383c;
+    --accent:#36c3d4; --accent-soft:#113037; --accent-ink:#8fdfe8;
+    --warn:#e49a52; --warn-soft:#2e2316; --good:#5bbd87; --good-soft:#15291f;
+    --demand:#36c3d4; --convert:#79a6d6; --core:#cfe0e3; --retain:#b79ae6; --measure:#9db1b6;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 22px rgba(0,0,0,.35); color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.5;margin:0;
+    -webkit-font-smoothing:antialiased;font-size:15px}
+  .wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  h1,h2,h3{font-family:var(--font-head);text-wrap:balance;margin:0}
+  .eyebrow{font-size:var(--fs-eyebrow);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+
+  header{padding-block:40px 24px;border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;flex-direction:column;gap:14px}
+  h1{font-size:clamp(1.7rem,4.5vw,2.5rem);font-weight:700;letter-spacing:-.02em}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.02rem}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);border:1px solid transparent}
+  .pill.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+
+  section{padding-block:34px}
+  .sec-head{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}
+  .sec-head h2{font-size:1.4rem;font-weight:600;letter-spacing:-.01em}
+  .sec-head p{margin:0;color:var(--muted);max-width:70ch}
+
+  .cores{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .core-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+  .core-card h3{font-size:1.05rem;display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .core-card p{margin:0;color:var(--muted);font-size:.92rem}
+  .core-card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tag{font-size:.74rem;font-weight:500;padding:3px 9px;border-radius:7px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rolecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+  .rolecard.partner{border-top:3px solid var(--accent)}
+  .rolecard.client{border-top:3px solid var(--retain)}
+  .rolecard h3{font-size:1.02rem;font-weight:700;margin-bottom:4px}
+  .rolecard .sub{font-size:.8rem;color:var(--muted);margin-bottom:11px}
+  .rolecard ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .rolecard li{font-size:.87rem;padding-left:20px;position:relative}
+  .rolecard li::before{content:"";position:absolute;left:3px;top:.5em;width:7px;height:7px;border-radius:50%}
+  .rolecard.partner li::before{background:var(--accent)}
+  .rolecard.client li::before{background:var(--retain)}
+
+  .brands{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .bcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:5px}
+  .bcard.lead{border-color:var(--accent);border-width:1.5px;background:linear-gradient(180deg,var(--accent-soft),var(--surface))}
+  .bcard .bn{font-family:var(--font-head);font-weight:700;font-size:1rem}
+  .bcard .cnt{font-family:var(--font-head);font-weight:700;font-size:1.55rem;color:var(--accent);line-height:1}
+  .bcard .dom{font-size:.72rem;font-weight:700;color:var(--accent-ink);letter-spacing:.01em}
+  .bcard .desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+  .asset{background:linear-gradient(180deg,var(--accent-soft),var(--surface));border:1.5px solid var(--accent);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.3fr 1fr;gap:16px 26px}
+  .asset .col{min-width:0}
+  .asset h3{font-size:1.05rem;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  .asset p{margin:0 0 10px;font-size:.9rem;color:var(--ink)}
+  .asset .flow{font-size:.82rem;color:var(--accent-ink);font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 12px;line-height:1.4}
+  .asset ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:5px}
+  .asset li{font-size:.85rem}
+  .asset .warn-note{grid-column:1/-1;font-size:.82rem;background:var(--warn-soft);color:var(--warn);border-radius:9px;padding:11px 13px;line-height:1.5}
+
+  .map{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .band{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:16px 18px;display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center;position:relative;min-width:0}
+  .band .bl{display:flex;flex-direction:column;gap:3px}
+  .band .bl .eyebrow{color:var(--band,var(--accent))}
+  .band .bl small{color:var(--muted);font-size:.74rem;line-height:1.35}
+  .band .chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+  .chip{font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);
+    display:inline-flex;align-items:center;gap:7px;line-height:1.25}
+  .chip .k{font-size:.66rem;font-weight:700;color:#fff;background:var(--band,var(--accent));border-radius:5px;padding:1px 5px;letter-spacing:.03em}
+  .chip.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+  .chip.new{border-color:var(--warn);color:var(--warn)}
+  .arrow{align-self:center;justify-self:center;color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:.04em;
+    padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .arrow svg{width:16px;height:16px}
+  .band--core{background:linear-gradient(180deg,var(--accent-soft),var(--surface));border-color:var(--accent);border-width:1.5px}
+  .band--core .chip{background:var(--surface)}
+
+  .pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:11px;min-width:0}
+  .pcard .top{display:flex;align-items:baseline;gap:10px}
+  .pcard .num{font-family:var(--font-head);font-weight:700;font-size:1.15rem;color:var(--accent)}
+  .pcard h3{font-size:1.06rem;font-weight:600;line-height:1.25}
+  .pcard .role{font-size:.85rem;color:var(--muted)}
+  .pcard ul{margin:2px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .pcard li{font-size:.88rem;padding-left:18px;position:relative;color:var(--ink)}
+  .pcard li::before{content:"";position:absolute;left:2px;top:.52em;width:6px;height:6px;border-radius:2px;background:var(--accent)}
+  .flag{margin-top:2px;font-size:.82rem;background:var(--warn-soft);color:var(--warn);border-radius:9px;padding:9px 11px;line-height:1.4}
+  .flag b{font-weight:700}
+  .owner{font-size:.72rem;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;align-self:flex-start}
+  .owner.p{background:var(--accent-soft);color:var(--accent-ink)}
+  .owner.c{background:var(--good-soft);color:var(--good)}
+  .owner.j{background:var(--warn-soft);color:var(--warn)}
+
+  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .rcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+  .rcard .ph{font-family:var(--font-head);font-weight:700;font-size:1rem;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+  .rcard .when{font-size:.74rem;color:var(--muted);font-weight:600}
+  .rcard ul{margin:11px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:6px}
+  .rcard li{font-size:.85rem;color:var(--ink)}
+
+  .decs{display:flex;flex-direction:column;gap:10px}
+  .dec{display:grid;grid-template-columns:30px 1fr;gap:13px;background:var(--surface);border:1px solid var(--line);
+    border-left:3px solid var(--warn);border-radius:11px;padding:13px 16px;box-shadow:var(--shadow);align-items:start}
+  .dec .n{font-family:var(--font-head);font-weight:700;color:var(--warn);font-size:1rem}
+  .dec p{margin:0;font-size:.9rem}
+  .dec p b{font-weight:700}
+  .dec.ok{border-left-color:var(--good)}
+  .dec.ok .n{color:var(--good)}
+  .grouplabel{font-size:.82rem;font-weight:700;color:var(--muted);margin:6px 0 2px;display:flex;align-items:center;gap:8px}
+  .grouplabel.g{color:var(--good)}
+
+  footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:.82rem}
+  footer .wrap{display:flex;flex-direction:column;gap:6px}
+
+  @media (max-width:720px){
+    .cores,.split,.road{grid-template-columns:1fr}
+    .asset{grid-template-columns:1fr}
+    .band{grid-template-columns:1fr;gap:10px}
+    .band .bl{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}
+  }
+</style>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow">Nền tảng &amp; kế hoạch triển khai D2C cho Đại Việt</span>
+    <h1>Kế hoạch bán hàng online D2C cho Đại Việt</h1>
+    <p class="lede">Đây là nền tảng bán hàng online (D2C) xây riêng cho Đại Việt: 5 kênh bán dùng chung một hệ thống phía sau — để biết rõ khách là ai, chăm được khách, và kéo khách từ sàn về kênh của Đại Việt. Tài liệu này để cùng xem lại và chốt cách làm.</p>
+    <div class="meta">
+      <span class="pill">11/12/2026</span>
+      <span class="pill">⭐ Giai đoạn 1 tập trung: Daikiosan</span>
+      <span class="pill ghost">Bản để trao đổi &amp; chốt</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Nguyên tắc nền</span>
+      <h2>Xây 2 lõi trước để 5 kênh không rời rạc</h2>
+      <p>Nhiều thương hiệu, nhiều sàn, nhiều kênh — nhưng chung một hệ thống phía sau. Mọi kênh đều đổ dữ liệu vào lõi và nhận lệnh ra từ lõi. Tinh thần: D2C <b>làm thêm</b> chứ không thay ~10.000 điểm bán hiện có · hệ thống &amp; dữ liệu là <b>của Đại Việt</b> (chỉ nối API sàn + công cụ đo) · giữ chân khách minh bạch · làm đúng luật dữ liệu cá nhân (Nghị định 13) và luật của sàn.</p>
+    </div>
+    <div class="cores">
+      <div class="core-card">
+        <h3><span class="dot" style="background:var(--accent)"></span>Lõi thương mại</h3>
+        <p>Một chỗ quản hàng — đơn — giá, để nhiều thương hiệu / nhiều sàn / affiliate không loạn giá và không phá giá đại lý.</p>
+        <div class="tags"><span class="tag">Danh mục hàng</span><span class="tag">Giá / giá sàn</span><span class="tag">Quản lý đơn</span><span class="tag">Tồn kho</span><span class="tag">Thanh toán</span></div>
+      </div>
+      <div class="core-card">
+        <h3><span class="dot" style="background:var(--retain)"></span>Lõi dữ liệu khách</h3>
+        <p>Gom khách theo số điện thoại. Là nơi lead đổ về, chia việc cho telesale, đo affiliate và chăm khách. Thiếu lõi này thì mọi kênh đều "mù".</p>
+        <div class="tags"><span class="tag">Nhận diện theo SĐT</span><span class="tag">Đồng ý nhận tin</span><span class="tag">Khách mới/cũ/sắp rời</span><span class="tag">Chu kỳ thay lõi</span><span class="tag">Nhắc tự động</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ai làm gì</span>
+      <h2>Team D2C làm · Đại Việt hỗ trợ &amp; đầu tư</h2>
+      <p>Team D2C xây nền tảng và chạy bán hàng; Đại Việt cấp sản phẩm, chính sách, dữ liệu, và hỗ trợ — đầu tư để team vận hành.</p>
+    </div>
+    <div class="split">
+      <div class="rolecard partner">
+        <h3>Team D2C làm</h3>
+        <div class="sub">Xây nền tảng · chạy bán hàng</div>
+        <ul>
+          <li>Xây và chạy 2 lõi: hàng–đơn–giá–tồn–thanh toán + dữ liệu khách.</li>
+          <li>Website nhiều thương hiệu, trang bán (landing), nơi quản nội dung.</li>
+          <li>Nền tảng telesale + nền tảng affiliate cho KOC/cộng tác viên.</li>
+          <li>Nối API sàn, gắn công cụ đo (Pixel/CAPI/GA4), làm báo cáo.</li>
+          <li>Chạy nội dung · quảng cáo · SEO · social · chăm khách sau bán.</li>
+        </ul>
+      </div>
+      <div class="rolecard client">
+        <h3>Đại Việt hỗ trợ &amp; đầu tư</h3>
+        <div class="sub">Sản phẩm · chính sách · dữ liệu · duyệt</div>
+        <ul>
+          <li>Thông tin sản phẩm, giá bán &amp; giá sàn, chính sách bán · bảo hành · đổi trả.</li>
+          <li>Tệp khách bảo hành / kích hoạt sau bán (nền để chăm &amp; bán thêm).</li>
+          <li>Pháp nhân &amp; giấy phép: website bán hàng, SMS brandname, Zalo OA, đầu số tổng đài.</li>
+          <li>Kết nối dữ liệu kho (MISA): mở quyền để hệ thống D2C lấy tồn kho tổng để đồng bộ.</li>
+          <li>Duyệt ngân sách và nội dung quan trọng (công nghệ/bằng sáng chế, cam kết sản phẩm).</li>
+          <li>Người phối hợp: kho, giao lắp, bảo hành, quan hệ với đại lý.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Danh mục thương hiệu</span>
+      <h2>7 thương hiệu · 852 sản phẩm (theo catalog 11/12)</h2>
+      <p>Nguồn: website tapdoandaiviet.com.vn. Giai đoạn 1 làm <b>Daikiosan</b> trước rồi nhân ra các thương hiệu khác. Bảng này để cùng chốt thương hiệu nào đưa lên D2C.</p>
+    </div>
+    <div class="brands">
+      <div class="bcard lead">
+        <div class="bn">⭐ Daikiosan</div>
+        <div class="cnt">393</div>
+        <div class="dom">daikio.vn · làm trước</div>
+        <div class="desc">Rộng nhất, cao cấp nhất. Lọc nước RO / ion kiềm · ghế massage 47 · quạt điều hoà 62 · máy làm mát · bếp · máy chạy bộ.</div>
+      </div>
+      <div class="bcard">
+        <div class="bn">Makano</div>
+        <div class="cnt">259</div>
+        <div class="desc">Phổ thông, nặng lọc nước (RO 71 · ion kiềm 15) · ghế massage · quạt điều hoà · bếp.</div>
+      </div>
+      <div class="bcard">
+        <div class="bn">Takasa</div>
+        <div class="cnt">31</div>
+        <div class="dom">takasa.vn</div>
+        <div class="desc">Chuyên máy lọc nước RO (~5–12tr) + ít quạt điều hoà.</div>
+      </div>
+      <div class="bcard">
+        <div class="bn">Kasuto</div>
+        <div class="cnt">30</div>
+        <div class="desc">Lọc nước · quạt điều hoà · hút mùi.</div>
+      </div>
+      <div class="bcard">
+        <div class="bn">Achisa</div>
+        <div class="cnt">11</div>
+        <div class="desc">Thuần máy lọc nước RO (~5,2–12,9tr).</div>
+      </div>
+      <div class="bcard">
+        <div class="bn">Đại Việt</div>
+        <div class="cnt">14</div>
+        <div class="desc">Massage · bếp · khung treo · xe đạp tập.</div>
+      </div>
+      <div class="bcard">
+        <div class="bn">Daikin</div>
+        <div class="cnt">10</div>
+        <div class="desc">Phân phối — chủ yếu linh kiện / lõi.</div>
+      </div>
+      <div class="bcard">
+        <div class="bn">Lõi &amp; linh kiện</div>
+        <div class="cnt">104</div>
+        <div class="desc">Hàng tiêu hao (lõi lọc 87) → nền để bán lại &amp; bán thêm sau bán.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Dữ liệu Đại Việt đang có sẵn</span>
+      <h2>Tệp khách bảo hành / kích hoạt — đầu vào để chăm &amp; bán thêm</h2>
+      <p>Hàng bán qua ~10.000 điểm phân phối nên khách thường <b>vô danh với hãng</b>. Lúc kích hoạt bảo hành là lần <b>duy nhất</b> hãng biết ai đang dùng máy → biến khách vô danh thành <b>khách có tên, không tốn tiền quảng cáo để có</b>. Đây là tài sản D2C quý nhất đang có — nên dùng ngay từ đầu.</p>
+    </div>
+    <div class="asset">
+      <div class="col">
+        <h3>⭐ Dùng để làm gì</h3>
+        <p><b>Chăm khách:</b> nhắc bảo trì định kỳ · nhắc thay lõi đúng chu kỳ · bảo hành điện tử · đo mức hài lòng.</p>
+        <p><b>Bán thêm:</b> biết khách đang dùng máy nào → gợi đúng thứ cần: lõi thay (104 mã) · lên đời máy · bán thêm sản phẩm khác · mời lại khách cũ.</p>
+        <div class="flow">Tệp bảo hành → làm sạch + gộp trùng + kiểm tra SĐT → lõi dữ liệu khách → nhắc tự động → việc cho telesale + tin nhắn nhắc bảo trì/thay lõi</div>
+      </div>
+      <div class="col">
+        <h3>Các trường cần có</h3>
+        <ul>
+          <li>Số điện thoại — để gom khách</li>
+          <li>Họ tên</li>
+          <li>Sản phẩm + model + serial</li>
+          <li>Ngày kích hoạt / mua</li>
+          <li>Nơi mua / đại lý</li>
+        </ul>
+      </div>
+      <div class="warn-note"><b>⚠ Cần rà trước khi bán thêm:</b> khi kích hoạt bảo hành, khách thường chỉ đồng ý cho việc bảo hành — muốn gọi/nhắn <b>bán thêm</b> thì cần xin lại sự đồng ý (Nghị định 13); và làm sao để không giẫm chân đại lý. ✅ Điểm hay: đây là <b>khách thật, đã có quan hệ</b> (không phải số lạ) → telesale có tệp ấm để chạy ngay.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Nhìn tổng thể</span>
+      <h2>Sơ đồ đo lường tổng quát</h2>
+      <p>Team D2C mở gian hàng/website <b>mới</b> và tự vận hành — tách khỏi shop Đại Việt đang chạy để không dẫm chân nhau.</p>
+    </div>
+    <div class="map">
+
+      <div class="band" style="--band:var(--accent)">
+        <div class="bl"><span class="eyebrow">Mặt tiền nhiều thương hiệu</span><small>Daikiosan làm trước, rồi nhân ra</small></div>
+        <div class="chips">
+          <span class="chip soft">⭐ daikio.vn · Daikiosan (393 SP · làm trước)</span>
+          <span class="chip soft">takasa.vn · Takasa (31 SP lọc nước)</span>
+          <span class="chip">Makano · Kasuto · Achisa (làm sau)</span>
+        </div>
+      </div>
+
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M6 14l6 6 6-6"/></svg></div>
+
+      <div class="band" style="--band:var(--demand)">
+        <div class="bl"><span class="eyebrow">Kéo khách · tạo lead</span><small>Sàn · social · affiliate · SEO</small></div>
+        <div class="chips">
+          <span class="chip"><span class="k">Sàn</span>Shopee · TikTok Shop · Lazada</span>
+          <span class="chip"><span class="k">Social</span>TikTok · FB · IG · YouTube · Zalo</span>
+          <span class="chip"><span class="k">Affiliate</span>Cổng cho KOC / cộng tác viên</span>
+          <span class="chip"><span class="k">SEO</span>Kho nội dung theo thương hiệu</span>
+        </div>
+      </div>
+
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M6 14l6 6 6-6"/></svg>đơn · lead · SĐT</div>
+
+      <div class="band" style="--band:var(--convert)">
+        <div class="bl"><span class="eyebrow">Chốt đơn</span><small>Nơi ra đơn / chốt lead</small></div>
+        <div class="chips">
+          <span class="chip">Mua trên sàn</span>
+          <span class="chip">Website thương hiệu</span>
+          <span class="chip">Trang bán (affiliate)</span>
+          <span class="chip">TELESALE — gọi chốt lead</span>
+        </div>
+      </div>
+
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M6 14l6 6 6-6"/></svg></div>
+
+      <div class="band" style="--band:var(--good)">
+        <div class="bl"><span class="eyebrow" style="color:var(--good)">⭐ Data sẵn có</span><small>Đổ thẳng vào lõi ngay từ đầu — không chờ sàn/web</small></div>
+        <div class="chips">
+          <span class="chip" style="border-color:var(--good)">Tệp khách BẢO HÀNH / KÍCH HOẠT sau bán (bán qua đại lý) &nbsp;──►&nbsp; Lõi dữ liệu khách</span>
+        </div>
+      </div>
+
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M6 14l6 6 6-6"/></svg></div>
+
+      <div class="band band--core" style="--band:var(--accent)">
+        <div class="bl"><span class="eyebrow" style="color:var(--accent-ink)">★ Lõi dùng chung</span><small>Một hệ thống cho tất cả</small></div>
+        <div class="chips">
+          <span class="chip">Danh mục</span><span class="chip">Giá / giá sàn</span><span class="chip">Quản đơn</span><span class="chip">Tồn kho ⇄ MISA</span><span class="chip">Thanh toán</span>
+          <span class="chip" style="background:var(--accent);color:#fff;border-color:transparent">Lõi dữ liệu khách · gom theo SĐT · đồng ý nhận tin · phân nhóm · nhắc tự động</span>
+        </div>
+      </div>
+
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M6 14l6 6 6-6"/></svg>lệnh ra</div>
+
+      <div class="band" style="--band:var(--retain)">
+        <div class="bl"><span class="eyebrow">Giữ chân · sau bán</span><small>Chăm khách sau khi mua</small></div>
+        <div class="chips">
+          <span class="chip">Zalo OA / tin nhắn</span>
+          <span class="chip">Đăng ký lõi định kỳ</span>
+          <span class="chip">Ưu đãi: giới thiệu · tích điểm · dịch vụ</span>
+          <span class="chip">Trợ lý AI</span>
+          <span class="chip">Telesale bán thêm/bán chéo</span>
+        </div>
+      </div>
+
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M6 14l6 6 6-6"/></svg></div>
+
+      <div class="band" style="--band:var(--measure)">
+        <div class="bl"><span class="eyebrow">Đo lường</span><small>Để rót tiền đúng chỗ</small></div>
+        <div class="chips">
+          <span class="chip">Khách đáng giá bao nhiêu (LTV) / chi phí có 1 khách (CAC)</span>
+          <span class="chip">Đo nguồn đa kênh</span>
+          <span class="chip">Trả thưởng affiliate</span>
+          <span class="chip">KPI telesale</span>
+          <span class="chip">% khách chuyển từ sàn về kênh nhà</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Cách làm</span>
+      <h2>Năm kênh bán</h2>
+    </div>
+    <div class="pillars">
+
+      <div class="pcard">
+        <div class="top"><span class="num">1</span><h3>Sàn TMĐT</h3></div>
+        <span class="role">Shopee · TikTok Shop · Lazada — kênh ra đơn lớn nhất hiện nay.</span>
+        <ul>
+          <li><b>Team D2C mở gian hàng mới và tự vận hành</b> — tách khỏi shop Đại Việt đang chạy để không dẫm chân nhau.</li>
+          <li>Mỗi thương hiệu một gian hàng chính hãng / mall trên từng sàn.</li>
+          <li>Thêm Lazada: LazMall tạo niềm tin cho hàng giá cao; chạy sau khi gian hàng đã chuẩn.</li>
+          <li>Gian hàng chuẩn + ghi rõ giá lõi/chi phí dùng + đủ đánh giá + video thật trước khi chạy quảng cáo.</li>
+          <li>Nối API sàn để kéo đơn/tồn/giá về hệ thống.</li>
+        </ul>
+        <div class="flag"><b>Lưu ý:</b> 3 sàn × nhiều thương hiệu = rất nhiều gian hàng → cần người + quy trình để nhân ra nhanh.</div>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">2</span><h3>Website nhiều thương hiệu</h3></div>
+        <span class="role">⭐ daikio.vn làm trước → takasa.vn… — vừa xây hình ảnh, vừa bán, vừa là nhà của trang affiliate và là đích đổ quảng cáo.</span>
+        <ul>
+          <li>Một hệ thống, nhiều mặt tiền: chung hàng · giá · đơn · khách.</li>
+          <li>SEO theo ngách riêng từng thương hiệu → không giành từ khoá của nhau.</li>
+          <li>Trang affiliate theo tên miền + gắn mã đo (nối kênh affiliate).</li>
+          <li>Gắn GA4 + Pixel/CAPI + UTM để đo cho chuẩn.</li>
+        </ul>
+        <div class="flag"><b>Vai trò website:</b> vừa <b>bán</b> vừa <b>nhận quảng cáo đổ về</b>, không chỉ là trang nội dung SEO.</div>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">3</span><h3>Affiliate / KOC</h3></div>
+        <span class="role">Đề xuất: cổng <b>mở cho KOC / ai cũng tham gia được</b> — trả tiền theo kết quả.</span>
+        <ul>
+          <li><b>Mỗi người nhận một bộ kit:</b> thông tin sản phẩm + trang bán + chính sách hợp tác.</li>
+          <li><b>2 cách tính công:</b> (a) <b>lấy được contact qua form</b> → thành việc cho telesale; (b) <b>bán trực tiếp</b> → tính khi <b>đơn đã chốt</b>.</li>
+          <li>Nối affiliate → đơn &amp; → lead telesale trong lõi dữ liệu.</li>
+          <li>Cổng <b>tự xây</b> để Đại Việt làm chủ dữ liệu; có thể mượn mạng lưới sẵn để chạy thử.</li>
+        </ul>
+        <div class="flag"><b>Còn phải chốt cùng Đại Việt:</b> mức hoa hồng/bậc · chống phá giá · thuế &amp; hoá đơn · cấm nói sai về sản phẩm · giữ an toàn dữ liệu khách.</div>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">4</span><h3>Social</h3></div>
+        <span class="role">TikTok · FB · IG · YouTube · Zalo — xây hình ảnh + lấy lead đổ về telesale.</span>
+        <ul>
+          <li>2 làn nội dung: hình ảnh thương hiệu &amp; lấy lead (form, nhắn tin, bình luận).</li>
+          <li>Lead → lõi dữ liệu (ghi nguồn + thương hiệu) → chia cho telesale.</li>
+          <li>Gọi lại lead trong 5–15 phút = yếu tố sống còn.</li>
+          <li>KOC / livestream gắn với kênh affiliate.</li>
+        </ul>
+        <div class="flag"><b>Lưu ý:</b> social đổi đích từ "đổ về sàn" sang <b>đổ lead về telesale</b> → telesale phải sẵn sàng trước khi đẩy mạnh.</div>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">5</span><h3>Telesale</h3></div>
+        <span class="role">Đề xuất: nền tảng telesale + <b>đội nhân viên</b> — vừa gọi chốt lead vừa chăm &amp; bán thêm.</span>
+        <ul>
+          <li><b>Làm theo việc giao sẵn:</b> mỗi ngày nhân viên nhận <b>danh sách đã chia sẵn + kịch bản</b> để gọi chăm/khai thác.</li>
+          <li>Việc đến từ đâu: lead form (social/affiliate/web) · tệp bảo hành/kích hoạt · nhắc từ lõi dữ liệu.</li>
+          <li>Lead vào → gọi nhanh → tư vấn → chốt (hàng giá cao cần gọi mới chốt được).</li>
+          <li><b>⭐ Tệp bảo hành = tệp ấm chạy ngay:</b> chăm + bán thêm (lõi/lên đời) cho khách đã mua.</li>
+          <li>Ưu tiên người hiểu sản phẩm (để không tư vấn sai).</li>
+        </ul>
+        <div class="flag"><b>Nguyên tắc:</b> chỉ gọi <b>khách có nhu cầu / khách đã có quan hệ</b>, không gọi số lạ; tôn trọng việc khách đồng ý nhận tin &amp; khung giờ gọi.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Phạm vi hệ thống</span>
+      <h2>Các module nền tảng D2C cần có</h2>
+      <p>Liệt kê theo module, chia 3 tầng: lõi dùng chung · kênh bán &amp; tiếp cận · giữ chân &amp; vận hành. Danh sách này để cùng Đại Việt chốt phạm vi và thứ tự xây.</p>
+    </div>
+    <div class="pillars">
+
+      <div class="pcard">
+        <div class="top"><span class="num">A</span><h3>Lõi dùng chung</h3></div>
+        <span class="role">Nền phía sau — mọi kênh dùng chung.</span>
+        <ul>
+          <li><b>Quản lý hàng hóa (catalog):</b> danh mục · thông tin · ảnh · thuộc tính · nhiều thương hiệu.</li>
+          <li><b>Giá &amp; khuyến mãi:</b> bảng giá theo kênh · giá sàn · mã giảm · chương trình KM.</li>
+          <li><b>Quản lý đơn (OMS):</b> gom đơn mọi kênh · trạng thái · phân luồng xử lý · đối soát.</li>
+          <li><b>⭐ Tồn kho + kết nối kho Đại Việt (MISA):</b> lấy tồn kho tổng từ MISA → chia tồn cho từng kênh · cảnh báo hết/sắp hết · tránh bán vượt tồn.</li>
+          <li><b>Dữ liệu khách:</b> gom theo SĐT · đồng ý nhận tin · phân nhóm · chu kỳ thay lõi · nhắc tự động.</li>
+          <li><b>Thanh toán:</b> cổng thanh toán · trả góp · đối soát tiền về.</li>
+        </ul>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">B</span><h3>Kênh bán &amp; tiếp cận</h3></div>
+        <span class="role">Nơi gặp khách và ra đơn.</span>
+        <ul>
+          <li><b>Kết nối sàn TMĐT:</b> API Shopee / TikTok Shop / Lazada · đồng bộ đơn–tồn–giá · quản nhiều gian hàng.</li>
+          <li><b>Website &amp; quản nội dung:</b> nhiều mặt tiền thương hiệu · trang bán (landing) · SEO.</li>
+          <li><b>Affiliate / cộng tác viên:</b> cổng đăng ký · link/mã theo dõi · tính hoa hồng · đối soát · trả thưởng.</li>
+          <li><b>Telesale / tổng đài:</b> chia việc theo danh sách · kịch bản · ghi nhận cuộc gọi · KPI · nối đầu số.</li>
+        </ul>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">C</span><h3>Giữ chân &amp; vận hành</h3></div>
+        <span class="role">Chăm khách · đo lường · quản trị.</span>
+        <ul>
+          <li><b>Tin nhắn &amp; tự động hóa:</b> Zalo OA/ZNS · SMS brandname · email · kịch bản nhắc bảo trì/thay lõi.</li>
+          <li><b>Chăm sóc &amp; bảo hành sau bán:</b> bảo hành điện tử · lịch bảo trì · ticket CSKH · đăng ký lõi định kỳ.</li>
+          <li><b>Đo lường &amp; báo cáo:</b> Pixel/CAPI/GA4 · đo đa kênh · LTV/CAC/ROAS · dashboard.</li>
+          <li><b>Quản trị &amp; phân quyền:</b> tài khoản · vai trò · nhật ký · bảo mật dữ liệu (Nghị định 13).</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="asset" style="grid-template-columns:1fr;margin-top:16px">
+      <div class="col">
+        <h3>🔗 Kết nối kho Đại Việt (MISA) ⇄ hệ thống D2C</h3>
+        <p>Đại Việt đang vận hành trên <b>MISA</b>. Hệ thống D2C lấy <b>tồn kho tổng</b> từ MISA để cả 5 kênh (sàn · web · telesale · affiliate) bán trên cùng một con số tồn — <b>không bán trùng, không bán vượt</b>. Chiều ngược lại: đơn chốt từ D2C báo về để trừ tồn / ghi nhận.</p>
+        <div class="flow">MISA (kho tổng + kế toán) ──► đồng bộ tồn ──► hệ thống D2C ──► chia tồn cho từng kênh · cảnh báo hết hàng &nbsp;&nbsp;|&nbsp;&nbsp; đơn D2C ──► báo về MISA để trừ tồn</div>
+        <div class="warn-note" style="margin-top:12px"><b>Cần Đại Việt xác nhận:</b> đang dùng bản MISA nào (AMIS / SME…) và cách lấy dữ liệu tồn (API sẵn có / xuất file định kỳ / middleware), ai là đầu mối kỹ thuật để nối.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Lộ trình</span>
+      <h2>Phát triển theo từng giai đoạn, và đánh giá</h2>
+      <p>Đề xuất: làm trọn 5 kênh cho <b>Daikiosan (daikio.vn) trước</b> cho chắc, rồi nhân sang các thương hiệu khác — thay vì làm nhiều thương hiệu cùng lúc.</p>
+    </div>
+    <div class="road">
+      <div class="rcard">
+        <div class="ph"><span class="dot" style="background:var(--good)"></span>Bước 1 — Khởi động</div>
+        <span class="when">Tháng 1–3</span>
+        <ul>
+          <li><b>⭐ Đổ tệp bảo hành vào lõi + xin lại đồng ý → chạy thử telesale chăm khách (data có sẵn).</b></li>
+          <li>Chuẩn hoá gian hàng <b>Daikiosan</b> trên sàn (Shopee trước).</li>
+          <li>Lõi dữ liệu bản nhẹ + chia lead + telesale chạy thử trên lead có nhu cầu.</li>
+          <li><b>daikio.vn</b> làm website mẫu.</li>
+          <li>Chạy thử affiliate trên mạng lưới có sẵn.</li>
+          <li>Social 2 làn + lead form · Zalo OA + đăng ký mẫu tin nhắn.</li>
+        </ul>
+      </div>
+      <div class="rcard">
+        <div class="ph"><span class="dot" style="background:var(--accent)"></span>Bước 2 — Mở rộng</div>
+        <span class="when">Tháng 4–9</span>
+        <ul>
+          <li>Nhân khuôn Daikiosan sang thương hiệu khác (chung hệ thống).</li>
+          <li>Tự xây cổng affiliate riêng.</li>
+          <li>Telesale mở quy mô, có KPI.</li>
+          <li>Đo lường phía máy chủ + gom tệp khách để chạy quảng cáo.</li>
+          <li>Sau bán: bảo hành điện tử + đăng ký lõi định kỳ (khi đủ dữ liệu giá/chu kỳ).</li>
+        </ul>
+      </div>
+      <div class="rcard">
+        <div class="ph"><span class="dot" style="background:var(--retain)"></span>Bước 3 — Tăng tốc</div>
+        <span class="when">Tháng 10+</span>
+        <ul>
+          <li>Trợ lý AI: chăm · giữ chân · bán thêm/bán chéo.</li>
+          <li>Tự động chia việc + chấm điểm lead.</li>
+          <li>Kéo doanh thu từ sàn về web nhà.</li>
+          <li>Đo bằng chỉ số % khách chuyển về kênh nhà.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Cùng chốt</span>
+      <h2>Những điểm cần chốt với Đại Việt</h2>
+      <p><span style="color:var(--good);font-weight:700">✓ xanh</span> = hướng team đề xuất, xin Đại Việt gật. Số = thông tin / quyết định cần Đại Việt cho.</p>
+    </div>
+    <div class="decs">
+
+      <div class="grouplabel g">✓ Hướng team đề xuất — xin Đại Việt gật</div>
+      <div class="dec ok"><span class="n">✓</span><p><b>Telesale:</b> xây nền tảng telesale + đội nhân viên, làm theo danh sách chia sẵn + kịch bản mỗi ngày.</p></div>
+      <div class="dec ok"><span class="n">✓</span><p><b>Affiliate:</b> cổng mở, tự xây + bộ kit + 2 cách tính công (lấy contact / đơn chốt).</p></div>
+      <div class="dec ok"><span class="n">✓</span><p><b>Tự xây hệ thống:</b> để Đại Việt làm chủ dữ liệu — lõi dữ liệu khách · quản đơn · quản nội dung · trang bán.</p></div>
+      <div class="dec ok"><span class="n">✓</span><p><b>Website nhiều thương hiệu:</b> vừa bán vừa nhận quảng cáo đổ về (không chỉ là trang SEO).</p></div>
+      <div class="dec ok"><span class="n">✓</span><p><b>Thứ tự:</b> làm trọn 5 kênh cho Daikiosan trước rồi nhân ra.</p></div>
+
+      <div class="grouplabel">Thông tin / quyết định cần Đại Việt cho</div>
+      <div class="dec"><span class="n">1</span><p><b>Cách đặt thương hiệu:</b> (a) để các thương hiệu đứng độc lập hay gắn "by Đại Việt"? (b) Makano/Kasuto/Achisa có làm web/affiliate riêng hay chỉ bán qua sàn? (c) tên miền nakami.vn định làm gì (hiện chưa có sản phẩm → để sau)?</p></div>
+      <div class="dec"><span class="n">2</span><p><b>⭐ Tệp bảo hành/kích hoạt:</b> có bao nhiêu khách &amp; gồm trường gì (SĐT/model/serial)? Khách đã đồng ý cho gọi/nhắn bán thêm chưa, hay phải xin lại?</p></div>
+      <div class="dec"><span class="n">3</span><p><b>Chi tiết sản phẩm:</b> giá lõi · bao lâu thay · lãi · thông số — lấy từ dữ liệu bảo hành/bảo trì + hồ sơ sản phẩm (cập nhật sau, không chặn việc khởi động).</p></div>
+      <div class="dec"><span class="n">4</span><p><b>Chính sách bán &amp; giá:</b> bảng giá + giá sàn, phân chia giá/ưu đãi giữa kênh online và đại lý (để không đụng nhau).</p></div>
+      <div class="dec"><span class="n">5</span><p><b>Người phối hợp:</b> ai chạy 3 sàn × nhiều thương hiệu, đầu mối kho/giao lắp/bảo hành sắp xếp thế nào?</p></div>
+      <div class="dec"><span class="n">6</span><p><b>Kết nối MISA (kho):</b> Đại Việt đang dùng bản MISA nào và cho lấy dữ liệu tồn kho qua cách nào (API / xuất file / middleware)? Ai là đầu mối kỹ thuật để nối tồn kho tổng với hệ thống D2C?</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Việc cần xong để chốt</span>
+      <h2>Checklist cần làm trước khi triển khai</h2>
+      <p>5 nhóm việc cần xong để chốt kế hoạch. Nhãn: <span class="owner p" style="padding:2px 7px">Team D2C</span> <span class="owner c" style="padding:2px 7px">Đại Việt</span> <span class="owner j" style="padding:2px 7px">Cùng làm</span>.</p>
+    </div>
+    <div class="pillars">
+
+      <div class="pcard">
+        <div class="top"><span class="num">1</span><h3>Chính sách bán hàng</h3></div>
+        <span class="owner c">Đại Việt chủ trì · team góp ý</span>
+        <ul>
+          <li>Bảng giá chuẩn + <b>giá sàn</b> thống nhất sàn · web · đại lý · affiliate.</li>
+          <li>Giao hàng · lắp đặt · đổi trả · điều kiện bảo hành · thanh toán/trả góp.</li>
+          <li>Chia giá &amp; ưu đãi giữa online và đại lý (để không đụng nhau).</li>
+          <li>Quy tắc giá theo tuyến thương hiệu (cao cấp vs phổ thông).</li>
+        </ul>
+        <div class="flag">ℹ️ Giá lõi/chu kỳ/chi phí dùng theo từng SP: lấy sau từ dữ liệu bảo hành/bảo trì + hồ sơ sản phẩm.</div>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">2</span><h3>Chính sách Affiliate</h3></div>
+        <span class="owner j">Cùng làm — team lo hệ thống · Đại Việt lo chính sách</span>
+        <ul>
+          <li><b>Mức hoa hồng</b> theo SP/nhóm + <b>bậc</b> (KOC lớn vs cộng tác viên).</li>
+          <li>Thế nào là <b>lead hợp lệ</b> &amp; <b>đơn hợp lệ</b> + ghi nhận · đối soát · trả tiền.</li>
+          <li><b>Bộ kit chuẩn:</b> thông tin SP · trang bán · chính sách · nội dung mẫu.</li>
+          <li>Cấm phá giá · cấm trùng từ khoá thương hiệu · cấm nói sai + cách xử lý vi phạm.</li>
+          <li>Thuế thu nhập cá nhân / hoá đơn hoa hồng.</li>
+        </ul>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">3</span><h3>Pháp nhân &amp; hạ tầng kênh</h3></div>
+        <span class="owner c">Đại Việt chủ trì · team lo kỹ thuật</span>
+        <ul>
+          <li><b>Website bán hàng:</b> đăng ký Bộ Công Thương + pháp nhân + điều khoản + chính sách bảo mật.</li>
+          <li><b>Đầu số gọi / tổng đài</b> telesale (đã có hotline → xác nhận có kham nổi quy mô mới không).</li>
+          <li><b>SMS Brandname</b> — đăng ký tên hiện khi nhắn tin.</li>
+          <li><b>Zalo OA</b> xác thực doanh nghiệp + đăng ký mẫu tin nhắn.</li>
+        </ul>
+        <div class="flag">⚠️ Đây là điều kiện để chạy telesale/affiliate/tin nhắn hợp lệ → nên làm sớm ngay bước 1.</div>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">4</span><h3>Kịch bản telesale khách cũ</h3></div>
+        <span class="owner p">Team D2C chủ trì · Đại Việt cho dữ liệu + duyệt</span>
+        <ul>
+          <li><b>Chia tệp</b> bảo hành/khách cũ theo máy đang dùng · thời gian · tình trạng lõi.</li>
+          <li>Kịch bản: nhắc bảo trì/thay lõi · bán thêm lõi/lên đời · bán chéo · mời lại khách cũ.</li>
+          <li>Cách xử khi khách từ chối + tôn trọng đồng ý / giờ gọi / tần suất.</li>
+          <li>Mẫu tin nhắn Zalo đi kèm từng kịch bản.</li>
+        </ul>
+        <div class="flag">⚠️ Phụ thuộc <b>#3 (đồng ý của tệp bảo hành)</b>. Giá lõi/chu kỳ để bán thêm: lấy sau từ dữ liệu bảo hành/SP.</div>
+      </div>
+
+      <div class="pcard">
+        <div class="top"><span class="num">5</span><h3>Chương trình khuyến mãi</h3></div>
+        <span class="owner j">Cùng làm — Đại Việt duyệt · team lên kế hoạch &amp; đo</span>
+        <ul>
+          <li><b>Lịch khuyến mãi</b> theo mùa + <b>có thời hạn rõ</b> (không phá giá trị thương hiệu).</li>
+          <li>Ưu đãi <b>đồng bộ các kênh</b> (sàn/web/affiliate), tôn trọng giá sàn.</li>
+          <li>Combo (máy + lõi) · giới thiệu bạn bè · tích điểm lõi.</li>
+          <li>Ngân sách + mục tiêu + cách đo (chi phí/đơn · hiệu quả quảng cáo · doanh thu KM).</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Tài liệu để team D2C cùng Đại Việt xem lại và chốt kế hoạch triển khai (11/12/2026).</p>
+    <p>Các con số về quy mô/hệ thống là đề xuất ban đầu, sẽ chỉnh lại theo dữ liệu &amp; thông tin Đại Việt cung cấp. Ngân sách và nội dung đưa ra ngoài do Đại Việt duyệt.</p>
+  </div>
+</footer>
