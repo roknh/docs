@@ -230,7 +230,7 @@
   <div class="mark">Đ</div>
   <div>
     <h1>Spec Nền tảng D2C Đại Việt</h1>
-    <div class="meta">v1.0 · 2026-12-11 · BA: AI Business Analyst</div>
+    <div class="meta">v1.1 · 2026-12-11 · BA: Business Analyst Team</div>
   </div>
   <div class="spacer"></div>
   <span class="status">🟡 Chờ @sếp confirm</span>
@@ -276,11 +276,29 @@
       <h4>1.1 Mục đích</h4>
       <p>Xây dựng nền tảng vận hành <strong>D2C (Direct-to-Consumer)</strong> cho Tập đoàn Đại Việt — ngành chính <strong>máy lọc nước Daikiosan</strong> (hero <strong>DN068</strong> ion kiềm), mở rộng cả hệ sinh thái (Makano, ghế massage…). Vấn đề cốt lõi: hiện CDP/CRM/tracking đều <strong>chưa có</strong> → doanh nghiệp "mù" về khách, không đo được LTV/CAC, không chủ động giữ chân.</p>
       <h4>1.2 Đối tượng người dùng</h4>
-      <ul>
-        <li><strong>Primary (khách mua):</strong> người tiêu dùng máy lọc nước &amp; gia dụng Đại Việt — tech-savvy trung bình, chủ yếu dùng điện thoại, quen Shopee/TikTok/Zalo.</li>
-        <li><strong>Secondary (nội bộ):</strong> telesale/CSKH, đội KOC/affiliate, marketer/ads, kỹ thuật lắp đặt/bảo trì, quản lý/@sếp.</li>
-        <li><strong>Gián tiếp:</strong> 10.000 điểm bán đại lý — nguồn first-party data lớn nhất (qua kích hoạt bảo hành), ràng buộc không phá giá.</li>
-      </ul>
+      <p><strong>A. Primary — khách hàng (người dùng cuối).</strong> Đặc điểm chung: đa dạng độ tuổi, tech-savvy trung bình, chủ yếu dùng điện thoại, quen Shopee/TikTok/Zalo. Chia theo <strong>vòng đời</strong> vì hệ phục vụ 2 trạng thái rất khác nhau:</p>
+      <div class="tw"><table>
+        <tr><th>Phân khúc</th><th>Mô tả</th><th>Phục vụ chính bởi</th></tr>
+        <tr><td><strong>P1 — Khách tiềm năng</strong><br>(pre-sale)</td><td>Đang tìm hiểu/so sánh; quan tâm nguồn nước, số người, chi phí lâu dài. Hộ gia đình là chính.</td><td>NT2 web/SEO, AG2 chatbot tư vấn (TCO), NT6 lead/telesale</td></tr>
+        <tr><td><strong>P2 — Khách đã mua</strong><br>(owner, post-sale)</td><td>Đã sở hữu máy; cần bảo hành/thay lõi/dịch vụ. Đối tượng giữ chân &amp; tăng LTV.</td><td>NT5 Aftercare, NT4 Zalo, AG3 nhắc lõi, AG4</td></tr>
+        <tr><td><strong>P3 — Subscription/Loyalty</strong></td><td>P2 đã opt-in gói lõi hoặc loyalty/referral. Giá trị cao nhất.</td><td>NT5 subscription + loyalty, AG4</td></tr>
+      </table></div>
+      <div class="note"><strong>Giả định cần @sếp xác nhận:</strong> phần lớn khách là hộ gia đình (B2C). Nếu có nhóm <strong>B2B / văn phòng / dự án</strong> → cần persona riêng.</div>
+      <p><strong>B. Secondary — người dùng nội bộ</strong></p>
+      <div class="tw"><table>
+        <tr><th>Nhóm</th><th>Vai trò chính</th></tr>
+        <tr><td>Telesale</td><td>Gọi theo trigger/opt-in, chốt đơn, cập nhật trạng thái</td></tr>
+        <tr><td>CSKH / Care</td><td>Trực inbox đa kênh, bảo hành/khiếu nại; 2 OA tách vai (Tư vấn / Bảo hành–CSKH)</td></tr>
+        <tr><td>Người duyệt AI (Approver)</td><td>Duyệt &amp; gửi tin do AI draft trước khi ra ngoài (<em>human-in-the-loop</em>) — <span class="ph">cần chốt ai duyệt loại nào</span></td></tr>
+        <tr><td>KOC / Affiliate</td><td>Link/mã, livestream, theo dõi hiệu suất</td></tr>
+        <tr><td>Marketer / Ads</td><td>Tracking, audience first-party, điều phối ads, attribution</td></tr>
+        <tr><td>Kỹ thuật / Service</td><td>Lắp đặt, bảo trì, điều phối ticket theo vùng (2 center HCM/HN)</td></tr>
+        <tr><td>Quản lý / @sếp</td><td>Xem BI/insight (AG6); <strong>phê duyệt</strong> hành động ra ngoài &amp; chính sách giá/consent</td></tr>
+        <tr><td>Đội Dev / Vận hành</td><td>Xây &amp; bảo trì hệ tự build, hạ tầng, self-host LLM</td></tr>
+        <tr><td>Phụ trách tuân thủ (DPO)</td><td>Quản lý <code>consent_log</code>, access control, audit, thu hồi dữ liệu (NĐ13) — <span class="ph">vai riêng hay gộp Admin?</span></td></tr>
+      </table></div>
+      <p><strong>C. Actor tại điểm bán (cần làm rõ).</strong> Nguồn nêu kích hoạt bảo hành "kể cả từ 10.000 điểm bán offline". <span class="ph">Cần @sếp xác nhận:</span> nhân viên điểm bán có <strong>tự quét QR/kích hoạt hộ khách</strong> không? Nếu có → là <strong>user trực tiếp</strong> flow e-Warranty (cần role + màn riêng); nếu không → chỉ là nơi khách tự kích hoạt. Dù vai nào, điểm bán vẫn là nguồn first-party data lớn nhất &amp; ràng buộc không phá giá.</p>
+      <p><strong>D. System actor (không phải người).</strong> <strong>AI Agent (AG1–AG6)</strong> đọc Customer 360, draft &amp; đề xuất — nhưng mọi hành động ra ngoài <strong>qua người duyệt</strong> (guardrail F9). Connector kênh ngoài &amp; tracking là ống dẫn, không có quyền quyết định.</p>
       <h4>1.3 Mục tiêu kinh doanh</h4>
       <ul>
         <li><strong>Đo được:</strong> từ "bán được" → "đo &amp; tối ưu được" (LTV/CAC, cohort, attribution).</li>
@@ -304,14 +322,20 @@
       <h3 class="sec"><span class="n">2</span> Yêu cầu chức năng</h3>
       <h4>2.1 User roles</h4>
       <div class="tw"><table>
-        <tr><th>Role</th><th>Quyền hạn</th><th>Ghi chú</th></tr>
-        <tr><td>Guest</td><td>Xem web/blog SEO, product page, FAQ, tra cứu bảo hành theo serial</td><td>Chưa định danh</td></tr>
-        <tr><td>Khách định danh</td><td>Kích hoạt bảo hành, đăng ký/hủy subscription, loyalty/punch card, đặt lịch dịch vụ, chat đa kênh</td><td>Khóa = SĐT (E.164) + consent</td></tr>
-        <tr><td>Telesale/CSKH</td><td>Xem Customer 360, xử lý ticket/lead theo trigger, duyệt &amp; gửi tin draft của AI</td><td>Chỉ gọi khi opt-in</td></tr>
-        <tr><td>KOC/Affiliate</td><td>Link/mã affiliate, hiệu suất, lịch livestream/campaign</td><td>Kênh K3</td></tr>
-        <tr><td>Marketer/Ads</td><td>Tracking, audience first-party, điều phối ads, attribution</td><td>Nhóm tăng trưởng</td></tr>
-        <tr><td>Kỹ thuật/Service</td><td>Điều phối ticket lắp đặt/bảo trì theo vùng</td><td>2 service center HCM/HN</td></tr>
-        <tr><td>Admin/@sếp</td><td>Xem BI, duyệt hành động ra ngoài, cấu hình giá/consent/guardrail</td><td>Nội bộ, có audit</td></tr>
+        <tr><th>Role</th><th>Loại</th><th>Quyền hạn</th><th>Ghi chú</th></tr>
+        <tr><td>Guest</td><td>Khách</td><td>Xem web/blog SEO, product page, FAQ, tra cứu bảo hành theo serial</td><td>Chưa định danh (P1)</td></tr>
+        <tr><td>Khách định danh</td><td>Khách</td><td>Kích hoạt bảo hành, đăng ký/hủy subscription, loyalty/punch card, đặt lịch dịch vụ, chat đa kênh</td><td>Khóa = SĐT (E.164) + consent (P2/P3)</td></tr>
+        <tr><td>Telesale</td><td>Nội bộ</td><td>Xem Customer 360, xử lý lead/ticket theo trigger, chốt đơn, ghi nhận consent</td><td>Chỉ gọi khi opt-in</td></tr>
+        <tr><td>CSKH / Care</td><td>Nội bộ</td><td>Trực inbox đa kênh, bảo hành/khiếu nại, tra cứu Customer 360</td><td>2 OA tách vai</td></tr>
+        <tr><td>Người duyệt AI (Approver)</td><td>Nội bộ</td><td><strong>Duyệt &amp; gửi</strong> tin do AI draft trước khi ra ngoài</td><td>Có thể trùng Telesale/CSKH/@sếp — <span class="ph">cần chốt</span></td></tr>
+        <tr><td>KOC/Affiliate</td><td>Nội bộ/đối tác</td><td>Link/mã affiliate, hiệu suất, lịch livestream/campaign</td><td>Kênh K3</td></tr>
+        <tr><td>Marketer/Ads</td><td>Nội bộ</td><td>Tracking, audience first-party, điều phối ads, attribution</td><td>Nhóm tăng trưởng</td></tr>
+        <tr><td>Kỹ thuật/Service</td><td>Nội bộ</td><td>Điều phối ticket lắp đặt/bảo trì theo vùng</td><td>2 service center HCM/HN</td></tr>
+        <tr><td>Nhân viên điểm bán</td><td>Đối tác <span class="ph">(cần chốt)</span></td><td><em>Nếu được bật:</em> quét QR/kích hoạt bảo hành hộ khách</td><td>Cần @sếp xác nhận có vai này</td></tr>
+        <tr><td>Đội Dev / Vận hành</td><td>Nội bộ kỹ thuật</td><td>Xây &amp; bảo trì hệ tự build, hạ tầng, self-host LLM</td><td>Không truy cập PII trừ khi cấp quyền</td></tr>
+        <tr><td>Phụ trách tuân thủ (DPO)</td><td>Nội bộ</td><td>Quản lý consent, access control, audit, thu hồi dữ liệu (NĐ13)</td><td><span class="ph">vai riêng hay gộp Admin?</span></td></tr>
+        <tr><td>Admin / @sếp</td><td>Nội bộ</td><td>Xem BI/insight, phê duyệt hành động ra ngoài, cấu hình giá/consent/guardrail</td><td>Nội bộ, có audit</td></tr>
+        <tr><td>AI Agent (AG1–AG6)</td><td>System actor</td><td>Đọc Customer 360, phân loại, <strong>draft &amp; đề xuất</strong></td><td>Hành động ra ngoài qua người duyệt (F9)</td></tr>
       </table></div>
 
       <h4>2.2 Danh sách tính năng</h4>
@@ -659,7 +683,8 @@ Mọi tin chủ động qua consent_log + ZNS ≤3/năm</pre>
       <h3 class="sec"><span class="n">12</span> Changelog &amp; Signoff</h3>
       <div class="tw"><table>
         <tr><th>Version</th><th>Ngày</th><th>Thay đổi</th><th>Author</th></tr>
-        <tr><td>1.0</td><td>2026-12-11</td><td>Initial draft — chuẩn hóa 3 tài liệu 2026-12-09 thành spec NT1–NT8 + AI Agent; phạm vi full, cả hệ sinh thái, giá lõi placeholder, ưu tiên self-host LLM</td><td>AI BA (Sap)</td></tr>
+        <tr><td>1.0</td><td>2026-12-11</td><td>Initial draft — chuẩn hóa 3 tài liệu 2026-12-09 thành spec NT1–NT8 + AI Agent; phạm vi full, cả hệ sinh thái, giá lõi placeholder, ưu tiên self-host LLM</td><td>BA Team</td></tr>
+        <tr><td>1.1</td><td>2026-12-11</td><td>Mở rộng 1.2 + 2.1: phân khúc khách theo vòng đời (P1/P2/P3), thêm vai Approver, Dev/Vận hành, DPO (NĐ13), nhân viên điểm bán (cần chốt), AI Agent như system actor</td><td>BA Team</td></tr>
       </table></div>
       <div class="note"><strong>Signoff:</strong> ☐ @sếp đã đọc và đồng ý ·  ☐ Ngày confirm: __________ ·  ☐ Người confirm: __________</div>
     </section>
